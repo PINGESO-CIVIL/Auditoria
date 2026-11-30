@@ -5,23 +5,13 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"log"
 	"net/http"
-	"os"
 	"time"
 
 	"auditoria/config"
 	"auditoria/models"
 )
-
-func setCORS(w http.ResponseWriter) {
-	origin := os.Getenv("ALLOWED_ORIGIN")
-	if origin == "" {
-		origin = "http://localhost:5173"
-	}
-	w.Header().Set("Access-Control-Allow-Origin", origin)
-	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-}
 
 func newID() string {
 	b := make([]byte, 8)
@@ -30,10 +20,15 @@ func newID() string {
 }
 
 func GetTareas(w http.ResponseWriter, r *http.Request) {
-	setCORS(w)
+	SetCORS(w)
 
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	if config.DB == nil {
+		WriteProblem(w, r, http.StatusInternalServerError, "Error interno del servidor", "Base de datos no disponible")
 		return
 	}
 
@@ -42,7 +37,8 @@ func GetTareas(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := config.DB.QueryContext(ctx, "SELECT id, titulo, estado, fecha_creacion FROM tareas ORDER BY fecha_creacion DESC")
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		log.Printf("Error consultando tareas: %v", err)
+		WriteProblem(w, r, http.StatusInternalServerError, "Error interno del servidor", "No se pudieron obtener las tareas")
 		return
 	}
 	defer rows.Close()
@@ -51,7 +47,8 @@ func GetTareas(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var t models.Tarea
 		if err := rows.Scan(&t.ID, &t.Titulo, &t.Estado, &t.FechaCreacion); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			log.Printf("Error leyendo tarea: %v", err)
+			WriteProblem(w, r, http.StatusInternalServerError, "Error interno del servidor", "No se pudieron procesar las tareas")
 			return
 		}
 		tareas = append(tareas, t)
@@ -61,12 +58,11 @@ func GetTareas(w http.ResponseWriter, r *http.Request) {
 		tareas = []models.Tarea{}
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(tareas)
+	WriteJSON(w, http.StatusOK, tareas)
 }
 
 func CreateTarea(w http.ResponseWriter, r *http.Request) {
-	setCORS(w)
+	SetCORS(w)
 
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
@@ -79,17 +75,22 @@ func CreateTarea(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "JSON inválido", http.StatusBadRequest)
+		WriteProblem(w, r, http.StatusBadRequest, "JSON inválido", "El cuerpo de la petición no contiene un JSON válido")
 		return
 	}
 
 	if req.Titulo == "" {
-		http.Error(w, "El campo 'titulo' es obligatorio", http.StatusBadRequest)
+		WriteProblem(w, r, http.StatusBadRequest, "Solicitud inválida", "El campo 'titulo' es obligatorio")
 		return
 	}
 
 	if req.Estado == "" {
 		req.Estado = "pendiente"
+	}
+
+	if config.DB == nil {
+		WriteProblem(w, r, http.StatusInternalServerError, "Error interno del servidor", "Base de datos no disponible")
+		return
 	}
 
 	t := models.Tarea{
@@ -104,11 +105,10 @@ func CreateTarea(w http.ResponseWriter, r *http.Request) {
 
 	_, err := config.DB.ExecContext(ctx, "INSERT INTO tareas (id, titulo, estado, fecha_creacion) VALUES ($1, $2, $3, $4)", t.ID, t.Titulo, t.Estado, t.FechaCreacion)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		log.Printf("Error creando tarea: %v", err)
+		WriteProblem(w, r, http.StatusInternalServerError, "Error interno del servidor", "No se pudo registrar la tarea")
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	_ = json.NewEncoder(w).Encode(t)
+	WriteJSON(w, http.StatusCreated, t)
 }

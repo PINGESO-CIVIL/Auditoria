@@ -47,14 +47,36 @@ func TestReadyz(t *testing.T) {
 func TestRouterRoutes(t *testing.T) {
 	mux := setupRouter()
 
-	// Probar OPTIONS en /api/tareas y /api/v1/tareas
-	for _, path := range []string{"/api/tareas", "/api/v1/tareas"} {
+	// Probar OPTIONS en rutas existentes y nuevas de Auditoría
+	for _, path := range []string{
+		"/api/tareas",
+		"/api/v1/tareas",
+		"/api/v1/events",
+		"/api/v1/events/batch",
+		"/api/v1/dashboard/summary",
+		"/api/v1/dashboard/timeline",
+		"/api/v1/logs/prueba",
+	} {
 		req := httptest.NewRequest(http.MethodOptions, path, nil)
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)
 		if rec.Code != http.StatusOK {
 			t.Errorf("esperaba status 200 para OPTIONS %s, obtuve %d", path, rec.Code)
 		}
+		if rec.Header().Get("Access-Control-Allow-Origin") == "" {
+			t.Errorf("esperaba cabecera CORS en OPTIONS %s", path)
+		}
+	}
+}
+
+func TestResolveAPIPort(t *testing.T) {
+	t.Setenv("API_PORT", "")
+	if got := resolveAPIPort(); got != "8080" {
+		t.Errorf("esperaba puerto por defecto 8080, obtuve %q", got)
+	}
+	t.Setenv("API_PORT", "9090")
+	if got := resolveAPIPort(); got != "9090" {
+		t.Errorf("esperaba puerto configurado 9090, obtuve %q", got)
 	}
 }
 

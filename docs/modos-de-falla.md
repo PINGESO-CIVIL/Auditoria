@@ -1,6 +1,6 @@
-# Modos de Falla — Servicio Tareas
+# Modos de Falla — Servicio Auditoría
 
-Documento de resiliencia y modos de falla del microservicio de tareas según el estándar **DAS (Desarrollo de Microservicios)**.
+Documento de resiliencia y modos de falla del microservicio de auditoría según el estándar **DAS (Desarrollo de Microservicios)**.
 
 ---
 
@@ -8,12 +8,16 @@ Documento de resiliencia y modos de falla del microservicio de tareas según el 
 
 | ID | Modo de Falla | Causa Raíz Potencial | Mitigación / Qué la Impide | Código HTTP / Comportamiento | Cómo se Verifica |
 |:---|:---|:---|:---|:---:|:---|
-| **MF-01** | Base de datos PostgreSQL no disponible o caída | Problemas de red, contenedor apagado, credenciales erróneas | Conexión con timeout explícito (5s), reintento transparente por petición y endpoint `/readyz` | `503 Service Unavailable` / `500 Internal Server Error` (sin exponer trazas internas) | `GET /readyz` devuelve 503; pruebas en `db_test.go` |
-| **MF-02** | Payload JSON inválido o malformado | Peticiones HTTP con sintaxis JSON corrupta | Validación temprana en el handler mediante `json.NewDecoder` | `400 Bad Request` | `POST /api/tareas` con body `{invalido}` en `tarea_controller_test.go` |
-| **MF-03** | Campo obligatorio faltante (`titulo` vacío) | Cliente envía objeto sin el campo requerido | Validación explícita de campos antes de invocar la capa de persistencia | `400 Bad Request` | `POST /api/tareas` con `{"titulo": ""}` en `tarea_controller_test.go` |
-| **MF-04** | Solicitud OPTIONS / CORS desde orígenes externos | Peticiones preflight desde navegadores de orígenes no autorizados | Handler centralizado de cabeceras CORS (`setCORS`) con origen específico (`ALLOWED_ORIGIN`) | `200 OK` para preflight autorizado | `OPTIONS /api/tareas` en `tarea_controller_test.go` y `main_test.go` |
-| **MF-05** | Fallo en lectura o timeouts en conexiones | Consultas lentas o bloqueo de tablas | Uso obligatorio de `context.WithTimeout` (máximo 5 segundos) en toda llamada a la base de datos | `500 Internal Server Error` (timeout cancelado) | Cancelación de contexto probada en `context.WithTimeout` |
-| **MF-06** | Inyección SQL | Entrada maliciosa del usuario en campos de texto | Consultas 100% parametrizadas con marcadores de posición nativos (`$1, $2, ...`) | Prevención total a nivel de driver | Verificación estática SonarQube y pruebas unitarias |
+| **MF-01** | Base de datos PostgreSQL no disponible o caída | Problemas de red, contenedor apagado, credenciales erróneas | Pool con reintentos por solicitud, timeout explícito de 5 s y probe `/readyz` (2 s); respuesta RFC 9457 genérica sin exponer detalles internos | `503 Service Unavailable` (`/readyz`) / `500 Internal Server Error` (`application/problem+json`) | `GET /readyz` y `TestEventController_IngestEvent/internal_error_500_does_not_leak_db_details` |
+| **MF-02** | Payload JSON inválido o malformado | Peticiones HTTP con sintaxis JSON corrupta | Decodificación temprana en el handler con `ReadJSONLimited` | `400 Bad Request` (`application/problem+json`) | `POST /api/v1/events` con JSON corrupto en `event_controller_test.go` |
+| **MF-03** | Carga útil excesiva (payload / lote demasiado grande) | Cliente envía un evento > 1 MiB o un lote > 10 MiB / > 1000 eventos | Límite estricto con `http.MaxBytesReader` y validación `MaxBatchSize` en servicio | `413 Request Entity Too Large` / `422 Unprocessable Entity` | `TestIngestEventsBatch/batch_too_large` en `event_service_test.go` |
+| **MF-04** | Datos semánticamente inválidos en eventos | Falta `timestamp`, `service`, `event_type`, `message`, `level` fuera de enum o lote vacío | Validación explícita en `EventService` previa a persistencia | `422 Unprocessable Entity` (`application/problem+json`) | `TestIngestEvent_ValidationErrors` y `TestEventController_IngestEvent/validation_error_422_RFC_9457` |
+| **MF-05** | Parámetros de consulta o cursor inválidos | Fechas no ISO 8601, `from > to`, `limit` fuera de `[1, 500]`, `interval`/`group_by` inválidos o `cursor` corrupto | Validación estricta de query params y decodificación segura de cursor en `EventService` | `400 Bad Request` (`application/problem+json`) | `TestListEvents`, `TestGetDashboardSummaryAndTimeline`, `TestEventController_ListEvents` |
+| **MF-06** | Evento inexistente en consulta puntual | Consulta de un `eventId` que no existe en `audit_events` | Mapeo explícito de `sql.ErrNoRows` a `ErrEventNotFound` | `404 Not Found` (`application/problem+json`) | `TestEventController_GetEventByID` |
+| **MF-07** | Solicitud OPTIONS / CORS desde orígenes externos | Peticiones preflight desde navegadores de orígenes no autorizados | Middleware centralizado `CORSMiddleware` (`ALLOWED_ORIGIN` con fallback a `FRONTEND_URL`) | `200 OK` en preflight con cabecera `Access-Control-Allow-Origin` | `TestAllowedOriginAndCORSMiddleware` y `TestRouterRoutes` en `main_test.go` |
+| **MF-08** | Fallo en lectura o timeouts en conexiones | Consultas lentas o bloqueo de tablas | Uso obligatorio de `context.WithTimeout` (máximo 5 s) en todas las consultas y transacciones | `500 Internal Server Error` (`application/problem+json`) | Cancelación por contexto en `PostgresEventRepository` |
+| **MF-09** | Inyección SQL en filtros o agregaciones temporales | Entrada maliciosa en query params (`service`, `interval`, `group_by`) | Consultas 100 % parametrizadas (`$1, $2...`) y mapeo por lista blanca (`IntervalToSQL` + ramas fijas) | Prevención total a nivel de driver y capa de repositorio | `TestIntervalToSQL`, `event_repository_test.go` y análisis SonarQube |
+| **MF-10** | Saturación de memoria en endpoint temporal `/api/v1/logs/prueba` o caída del backend en SPA | Polling frecuente o acumulación indefinida en buffer | Buffer circular acotado a 100 registros protegido con `sync.RWMutex`; el frontend usa `AbortController` y botón de reintento ante fallos | `200 OK` (máx. 100 registros) / alerta recuperable en `LogsPrueba.jsx` | `TestGeneradorLogsPruebaEmitePeriodicamente` y `TestGetLogsPrueba` |
 
 ---
 
@@ -26,4 +30,3 @@ Documento de resiliencia y modos de falla del microservicio de tareas según el 
 2. **Salud de la Dependencia (`GET /readyz`):**
    * Realiza un ping activo a PostgreSQL con timeout de 2 segundos.
    * Retorna `200 OK` (`ready`) si la base contesta, o `503 Service Unavailable` si PostgreSQL está temporalmente caído.
-

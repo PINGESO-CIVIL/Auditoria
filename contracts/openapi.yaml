@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  title: API Gestor de Tareas
-  description: Microservicio de ejemplo para la gestión de tareas, diseñado para enseñar el estándar OpenAPI y la integración con Go, React y PostgreSQL.
+  title: API de Auditoría de Eventos
+  description: >-
+    API genérica para recibir, almacenar y consultar logs estructurados de eventos
+    provenientes de distintos servicios de un ecosistema, y entregar información
+    agregada para alimentar un dashboard de auditoría y monitoreo.
   version: 1.0.0
   contact:
-    name: Equipo Docente
+    name: Equipo de Desarrollo
 
 servers:
+  - url: http://localhost:5180
+    description: Entorno de desarrollo local (Docker Compose)
   - url: http://localhost:8080
-    description: Entorno de Desarrollo Local
+    description: Entorno de desarrollo local (API directa)
   - url: https://api.midominio.cl
-    description: Entorno de Producción
+    description: Entorno de producción (reemplazar por el dominio correspondiente)
 
 tags:
-  - name: Tareas
-    description: Operaciones CRUD completas para la entidad Tareas
+  - name: Eventos
+    description: Ingesta y consulta de logs estructurados de eventos
+  - name: Dashboard
+    description: Métricas y series agregadas para visualizar la actividad del ecosistema
   - name: Logs
-    description: Registros de prueba emitidos por el backend
+    description: Registros de prueba emitidos en memoria por el backend
   - name: Salud
     description: Verificaciones de salud y observabilidad mínima
 
@@ -27,6 +34,7 @@ paths:
         - Salud
       summary: Liveness check
       description: Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo.
+      operationId: getHealthz
       responses:
         '200':
           description: Servicio vivo
@@ -34,7 +42,7 @@ paths:
             text/plain:
               schema:
                 type: string
-                example: "ok"
+                example: ok
 
   /readyz:
     get:
@@ -42,6 +50,7 @@ paths:
         - Salud
       summary: Readiness check
       description: Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
+      operationId: getReadyz
       responses:
         '200':
           description: Base de datos lista
@@ -49,110 +58,192 @@ paths:
             text/plain:
               schema:
                 type: string
-                example: "ready"
+                example: ready
         '503':
           description: Base de datos no disponible
 
-  /api/v1/tareas:
+  /api/v1/events:
+    post:
+      tags:
+        - Eventos
+      summary: Registra un evento
+      description: Recibe un log estructurado enviado por un servicio del ecosistema.
+      operationId: ingestEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+      responses:
+        '202':
+          description: Evento recibido para su procesamiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
     get:
       tags:
-        - Tareas
-      summary: Lista todas las tareas
-      description: Retorna un listado de tareas. Permite filtrar por estado mediante parámetros de query.
+        - Eventos
+      summary: Lista eventos registrados
+      description: Retorna eventos con filtros opcionales y paginación por cursor.
+      operationId: listEvents
       parameters:
-        - name: estado
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/LogLevel'
+        - $ref: '#/components/parameters/ServiceName'
+        - $ref: '#/components/parameters/EventType'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Eventos obtenidos exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/events/batch:
+    post:
+      tags:
+        - Eventos
+      summary: Registra un lote de eventos
+      description: >-
+        Recibe múltiples logs estructurados en una sola petición. Es útil para
+        integraciones y procesos que envían grandes volúmenes de eventos.
+      operationId: ingestEventsBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventBatchRequest'
+      responses:
+        '202':
+          description: Lote recibido para su procesamiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBatchAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/events/{eventId}:
+    get:
+      tags:
+        - Eventos
+      summary: Obtiene un evento específico
+      description: Busca un evento utilizando su identificador único.
+      operationId: getEventById
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Evento encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/dashboard/summary:
+    get:
+      tags:
+        - Dashboard
+      summary: Obtiene un resumen de actividad
+      description: >-
+        Entrega métricas agregadas de los eventos registrados durante el período
+        indicado. Si no se especifica un período, considera todos los eventos
+        registrados.
+      operationId: getDashboardSummary
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Resumen del dashboard obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummaryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/dashboard/timeline:
+    get:
+      tags:
+        - Dashboard
+      summary: Obtiene la evolución temporal de los eventos
+      description: >-
+        Retorna conteos de eventos agrupados por intervalos de tiempo. De forma
+        opcional, permite separar las series por nivel de log o por servicio.
+      operationId: getDashboardTimeline
+      parameters:
+        - name: from
           in: query
-          description: Filtra las tareas por su estado actual
+          description: Inicio del período consultado, en formato ISO 8601.
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: '2026-10-30T00:00:00Z'
+        - name: to
+          in: query
+          description: Fin del período consultado, en formato ISO 8601.
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: '2026-10-30T23:59:59Z'
+        - name: interval
+          in: query
+          description: Tamaño de cada intervalo de agrupación.
           required: false
           schema:
             type: string
-            enum: [pendiente, en_progreso, completado]
+            enum: [minute, five_minutes, fifteen_minutes, hour, day]
+            default: hour
+        - name: group_by
+          in: query
+          description: Campo opcional para separar los resultados en distintas series.
+          required: false
+          schema:
+            type: string
+            enum: [none, level, service]
+            default: none
       responses:
         '200':
-          description: Lista de tareas obtenida exitosamente
+          description: Serie temporal obtenida exitosamente
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TareaResponse'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-
-    post:
-      tags:
-        - Tareas
-      summary: Crea una nueva tarea
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TareaRequest'
-      responses:
-        '201':
-          description: Tarea creada exitosamente
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TareaResponse'
+                $ref: '#/components/schemas/DashboardTimelineResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
-
-  /api/v1/tareas/{id}:
-    get:
-      tags:
-        - Tareas
-      summary: Obtiene una tarea específica por su ID
-      parameters:
-        - $ref: '#/components/parameters/TareaId'
-      responses:
-        '200':
-          description: Tarea encontrada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TareaResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    put:
-      tags:
-        - Tareas
-      summary: Actualiza el estado o título de una tarea
-      parameters:
-        - $ref: '#/components/parameters/TareaId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TareaRequest'
-      responses:
-        '200':
-          description: Tarea actualizada exitosamente
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TareaResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - Tareas
-      summary: Elimina una tarea del sistema
-      parameters:
-        - $ref: '#/components/parameters/TareaId'
-      responses:
-        '204':
-          description: Tarea eliminada exitosamente (No devuelve contenido)
-        '404':
-          $ref: '#/components/responses/NotFound'
 
   /api/v1/logs/prueba:
     get:
@@ -160,6 +251,7 @@ paths:
         - Logs
       summary: Obtiene registros de prueba del backend
       description: Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
+      operationId: getLogsPrueba
       responses:
         '200':
           description: Snapshot de los registros de prueba más recientes; puede estar vacío durante los primeros segundos.
@@ -172,46 +264,348 @@ paths:
 
 components:
   parameters:
-    TareaId:
-      name: id
+    EventId:
+      name: eventId
       in: path
       required: true
-      description: ID único de la tarea
+      description: Identificador único del evento.
       schema:
         type: string
-        example: "1"
+      example: evt_01JBF8K7Q2M4X9
+
+    From:
+      name: from
+      in: query
+      required: false
+      description: Inicio del período de consulta, en formato ISO 8601.
+      schema:
+        type: string
+        format: date-time
+      example: '2026-10-30T00:00:00Z'
+
+    To:
+      name: to
+      in: query
+      required: false
+      description: Fin del período de consulta, en formato ISO 8601.
+      schema:
+        type: string
+        format: date-time
+      example: '2026-10-30T23:59:59Z'
+
+    LogLevel:
+      name: level
+      in: query
+      required: false
+      description: Filtra eventos por nivel de severidad.
+      schema:
+        $ref: '#/components/schemas/LogLevel'
+
+    ServiceName:
+      name: service
+      in: query
+      required: false
+      description: Filtra eventos por el nombre del servicio que los generó.
+      schema:
+        type: string
+
+    EventType:
+      name: event_type
+      in: query
+      required: false
+      description: Filtra eventos por su tipo o categoría.
+      schema:
+        type: string
+
+    RequestId:
+      name: request_id
+      in: query
+      required: false
+      description: Filtra eventos asociados a una petición global o transacción.
+      schema:
+        type: string
+
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Cantidad máxima de eventos por página.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 500
+        default: 50
+
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Cursor recibido en la respuesta anterior para continuar la paginación.
+      schema:
+        type: string
 
   schemas:
-    # Lo que el usuario envía para crear o editar
-    TareaRequest:
-      type: object
-      required:
-        - titulo
-      properties:
-        titulo:
-          type: string
-          description: El título o descripción breve de la tarea
-          example: "Configurar contenedores Docker"
-        estado:
-          type: string
-          enum: [pendiente, en_progreso, completado]
-          default: pendiente
-          example: "en_progreso"
+    LogLevel:
+      type: string
+      description: Nivel de severidad del evento.
+      enum: [debug, info, warn, error, fatal]
 
-    # Lo que el backend devuelve (Incluye lo enviado + campos autogenerados)
-    TareaResponse:
+    EventRequest:
+      type: object
+      description: Datos estructurados enviados por el servicio que origina el evento.
+      required:
+        - timestamp
+        - level
+        - service
+        - event_type
+        - message
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Fecha y hora en que ocurrió el evento, en formato ISO 8601.
+          example: '2026-10-30T14:30:00Z'
+        level:
+          $ref: '#/components/schemas/LogLevel'
+        service:
+          type: string
+          description: Nombre del servicio que generó el evento.
+          example: servicio-autenticacion
+        event_type:
+          type: string
+          description: Categoría o nombre del evento.
+          example: user_login
+        message:
+          type: string
+          description: Descripción legible del evento.
+          example: Inicio de sesión de usuario exitoso.
+        request_id:
+          type: string
+          description: Identificador para relacionar eventos de una misma petición.
+          example: req_8f31a2
+        trace_id:
+          type: string
+          description: Identificador de trazabilidad distribuida, si está disponible.
+          example: trace_31c9bd
+        source:
+          type: string
+          description: Componente o módulo que originó el evento.
+          example: auth-controller
+        metadata:
+          type: object
+          description: Datos adicionales específicos del evento.
+          additionalProperties: true
+          example:
+            user_id: 'user-123'
+            outcome: success
+
+    Event:
       allOf:
-        - $ref: '#/components/schemas/TareaRequest'
+        - $ref: '#/components/schemas/EventRequest'
         - type: object
+          required:
+            - event_id
+            - received_at
           properties:
-            id:
+            event_id:
               type: string
-              description: Identificador único autogenerado en la base de datos
-              example: "1"
-            fecha_creacion:
+              description: Identificador asignado por el sistema al evento.
+              example: evt_01JBF8K7Q2M4X9
+            received_at:
               type: string
               format: date-time
-              example: "2026-10-30T14:30:00Z"
+              description: Fecha y hora en que la API recibió el evento.
+              example: '2026-10-30T14:30:02Z'
+
+    EventBatchRequest:
+      type: object
+      required:
+        - events
+      properties:
+        events:
+          type: array
+          minItems: 1
+          description: Conjunto de eventos que se enviarán en una única petición.
+          items:
+            $ref: '#/components/schemas/EventRequest'
+
+    EventAcceptedResponse:
+      type: object
+      required:
+        - event_id
+        - status
+        - received_at
+      properties:
+        event_id:
+          type: string
+          description: Identificador asignado al evento recibido.
+          example: evt_01JBF8K7Q2M4X9
+        status:
+          type: string
+          enum: [accepted]
+          example: accepted
+        received_at:
+          type: string
+          format: date-time
+          example: '2026-10-30T14:30:02Z'
+
+    EventBatchAcceptedResponse:
+      type: object
+      required:
+        - batch_id
+        - status
+        - accepted_count
+        - received_at
+      properties:
+        batch_id:
+          type: string
+          description: Identificador asignado al lote recibido.
+          example: batch_01JBF8K7Q2M4X9
+        status:
+          type: string
+          enum: [accepted]
+          example: accepted
+        accepted_count:
+          type: integer
+          minimum: 0
+          description: Cantidad de eventos aceptados en el lote.
+          example: 250
+        received_at:
+          type: string
+          format: date-time
+          example: '2026-10-30T14:30:02Z'
+
+    EventListResponse:
+      type: object
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        pagination:
+          type: object
+          required:
+            - limit
+          properties:
+            limit:
+              type: integer
+              example: 50
+            next_cursor:
+              type: [string, 'null']
+              description: Cursor para obtener la siguiente página; null cuando no hay más resultados.
+              example: next_page_cursor
+
+    DashboardSummaryResponse:
+      type: object
+      required:
+        - generated_at
+        - total_events
+        - by_level
+        - by_service
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+          description: Fecha y hora en que se generó el resumen.
+          example: '2026-10-30T14:35:00Z'
+        period:
+          type: object
+          description: Período considerado para calcular las métricas.
+          properties:
+            from:
+              type: [string, 'null']
+              format: date-time
+            to:
+              type: [string, 'null']
+              format: date-time
+        total_events:
+          type: integer
+          minimum: 0
+          description: Número total de eventos registrados en el período.
+          example: 12500
+        by_level:
+          type: array
+          description: Cantidad de eventos agrupados por nivel de severidad.
+          items:
+            $ref: '#/components/schemas/CountByKey'
+        by_service:
+          type: array
+          description: Cantidad de eventos agrupados por servicio de origen.
+          items:
+            $ref: '#/components/schemas/CountByKey'
+
+    CountByKey:
+      type: object
+      required:
+        - key
+        - count
+      properties:
+        key:
+          type: string
+          description: Nombre del nivel, servicio o categoría de agrupación.
+          example: info
+        count:
+          type: integer
+          minimum: 0
+          example: 8400
+
+    DashboardTimelineResponse:
+      type: object
+      required:
+        - interval
+        - series
+      properties:
+        period:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date-time
+            to:
+              type: string
+              format: date-time
+        interval:
+          type: string
+          enum: [minute, five_minutes, fifteen_minutes, hour, day]
+          example: hour
+        group_by:
+          type: string
+          enum: [none, level, service]
+          example: level
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeSeries'
+
+    TimeSeries:
+      type: object
+      required:
+        - group
+        - points
+      properties:
+        group:
+          type: string
+          description: Valor de agrupación; por ejemplo, info, error o un nombre de servicio.
+          example: error
+        points:
+          type: array
+          items:
+            type: object
+            required:
+              - timestamp
+              - count
+            properties:
+              timestamp:
+                type: string
+                format: date-time
+                example: '2026-10-30T14:00:00Z'
+              count:
+                type: integer
+                minimum: 0
+                example: 42
 
     LogPrueba:
       type: object
@@ -236,35 +630,53 @@ components:
           type: boolean
           const: true
 
-    ErrorEstandar:
+    ProblemDetails:
       type: object
+      description: Payload de error estructurado conforme a RFC 9457 (Problem Details).
+      required:
+        - type
+        - title
+        - status
       properties:
-        codigo:
+        type:
+          type: string
+          format: uri
+          example: about:blank
+        title:
+          type: string
+          example: Solicitud inválida
+        status:
           type: integer
           example: 400
-        mensaje:
+        detail:
           type: string
-          example: "Datos de entrada inválidos."
-        detalles:
+          example: El campo timestamp debe tener formato ISO 8601.
+        instance:
           type: string
-          example: "El campo 'titulo' es obligatorio."
+          example: /api/v1/events
 
   responses:
     BadRequest:
-      description: Petición mal formada (ej. JSON inválido o falta un campo requerido)
+      description: Petición mal formada o parámetros inválidos.
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/ErrorEstandar'
+            $ref: '#/components/schemas/ProblemDetails'
+    ValidationError:
+      description: Los datos recibidos no cumplen con el esquema esperado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
     NotFound:
-      description: El recurso con el ID indicado no existe en la base de datos
+      description: No existe un evento con el identificador indicado.
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/ErrorEstandar'
+            $ref: '#/components/schemas/ProblemDetails'
     InternalServerError:
-      description: Error interno del servidor (ej. pérdida de conexión con PostgreSQL)
+      description: Error interno durante la recepción o consulta de eventos.
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/ErrorEstandar'
+            $ref: '#/components/schemas/ProblemDetails'

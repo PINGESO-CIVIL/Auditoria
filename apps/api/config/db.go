@@ -41,6 +41,45 @@ func ConnectDB() {
 }
 
 func initSchema() {
+	if DB == nil {
+		return
+	}
+	if err := InitAuditSchema(DB); err != nil {
+		log.Printf("Aviso al inicializar esquema de auditoría: %v", err)
+	}
+	initLegacyTareasSchema()
+}
+
+// InitAuditSchema crea la tabla audit_events e índices necesarios para el microservicio de auditoría.
+func InitAuditSchema(db *sql.DB) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	query := `
+	CREATE TABLE IF NOT EXISTS audit_events (
+		event_id VARCHAR(64) PRIMARY KEY,
+		timestamp TIMESTAMP WITH TIME ZONE NOT NULL,
+		level VARCHAR(16) NOT NULL,
+		service VARCHAR(128) NOT NULL,
+		event_type VARCHAR(128) NOT NULL,
+		message TEXT NOT NULL,
+		request_id VARCHAR(128),
+		trace_id VARCHAR(128),
+		source VARCHAR(128),
+		metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+		received_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+	CREATE INDEX IF NOT EXISTS idx_audit_events_timestamp_id ON audit_events (timestamp DESC, event_id DESC);
+	CREATE INDEX IF NOT EXISTS idx_audit_events_service ON audit_events (service);
+	CREATE INDEX IF NOT EXISTS idx_audit_events_level ON audit_events (level);
+	CREATE INDEX IF NOT EXISTS idx_audit_events_event_type ON audit_events (event_type);
+	CREATE INDEX IF NOT EXISTS idx_audit_events_request_id ON audit_events (request_id) WHERE request_id IS NOT NULL AND request_id <> '';
+	`
+	_, err := db.ExecContext(ctx, query)
+	return err
+}
+
+func initLegacyTareasSchema() {
 	query := `
 	CREATE TABLE IF NOT EXISTS tareas (
 		id VARCHAR(36) PRIMARY KEY,
@@ -51,7 +90,7 @@ func initSchema() {
 
 	_, err := DB.Exec(query)
 	if err != nil {
-		log.Printf("Aviso al inicializar esquema: %v", err)
+		log.Printf("Aviso al inicializar esquema de tareas: %v", err)
 		return
 	}
 

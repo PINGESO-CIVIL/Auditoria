@@ -106,6 +106,7 @@ func iniciarGeneradorLogsPrueba(
 }
 
 func GetLogsPrueba(w http.ResponseWriter, r *http.Request) {
+	SetCORS(w)
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(logsPrueba.obtenerRecientes()); err != nil {
 		log.Printf("Error al responder logs de prueba: %v", err)

@@ -1,6 +1,6 @@
-# Microservicio Ejemplo — Tareas (DAS)
+# Microservicio de Auditoría (DAS)
 
-Repositorio base del microservicio de gestión de tareas siguiendo los lineamientos técnicos del curso **DAS (Desarrollo de Microservicios)**.
+Repositorio del **microservicio de Auditoría de Eventos** siguiendo los lineamientos técnicos del curso **DAS (Desarrollo de Microservicios)**. Recibe, almacena y consulta logs estructurados de eventos provenientes de los distintos servicios del ecosistema y entrega métricas agregadas para el panel de auditoría.
 
 ### Enlaces de Evidencia
 * **Pipeline de CI (GitHub Actions):** [https://github.com/PINGESO-CIVIL/Auditoria/actions](https://github.com/PINGESO-CIVIL/Auditoria/actions)
@@ -21,45 +21,68 @@ El proyecto implementa una arquitectura desacoplada basada en contratos (**API-F
 ```text
 auditoria/
 ├── apps/
-│   ├── api/                          # Backend en Go
-│   │   ├── config/                   # Conexión e inicialización de PostgreSQL (pgx/v5)
-│   │   │   ├── db.go                 # Conexión sql.DB, timeouts y pool de conexiones
-│   │   │   └── db_test.go            # Pruebas de integración de base de datos y esquema
-│   │   ├── controllers/              # Controladores HTTP y CORS seguro
-│   │   │   ├── tarea_controller.go   # Handlers REST con sentencias SQL parametrizadas
-│   │   │   └── tarea_controller_test.go # Pruebas unitarias de endpoints, validaciones y CORS
-│   │   ├── models/                   # Estructuras de datos nativas
-│   │   │   ├── tarea.go              # Entidad Tarea (ID UUID, Título, Estado)
-│   │   │   └── tarea_test.go         # Pruebas de estructura y parseo de datos
-│   │   ├── Dockerfile                # Multi-stage build con usuario no-root numérico (10001:10001)
-│   │   ├── go.mod                    # Módulos Go (Go 1.26.0 + toolchain go1.26.10, pgx v5.10.0)
-│   │   ├── go.sum                    # Checksums verificados de dependencias
-│   │   ├── main.go                   # Punto de entrada de la API (/healthz, /readyz, /api/tareas)
-│   │   └── main_test.go              # Pruebas de liveness, readiness y enrutamiento
-│   └── web/                          # Frontend SPA (React / Vite)
-│       ├── src/                      # Componentes React y estilos
-│       ├── Dockerfile                # Multi-stage build con nginx-unprivileged (USER 101:101)
-│       ├── nginx.conf                # Configuración Nginx escuchando en puerto 8080
-│       └── package.json              # Dependencias y scripts de frontend
+│   ├── api/                                  # Backend en Go
+│   │   ├── config/                           # Conexión e inicialización de PostgreSQL (pgx/v5)
+│   │   │   ├── db.go                         # Conexión sql.DB, esquema audit_events y pool de conexiones
+│   │   │   └── db_test.go                    # Pruebas de inicialización de BD y esquema
+│   │   ├── controllers/                      # Handlers HTTP, RFC 9457 y middleware CORS
+│   │   │   ├── event_controller.go           # Endpoints de ingesta, consulta y dashboard de eventos
+│   │   │   ├── event_controller_test.go      # Pruebas unitarias de handlers, validaciones y RFC 9457
+│   │   │   ├── log_controller.go             # Generador temporal en memoria para /api/v1/logs/prueba
+│   │   │   ├── log_controller_test.go        # Pruebas del buffer circular de logs de prueba
+│   │   │   ├── response.go                   # Helpers JSON, ProblemDetails (RFC 9457) y CORSMiddleware
+│   │   │   ├── tarea_controller.go           # Handlers heredados de plantilla (coexistencia temporal)
+│   │   │   └── tarea_controller_test.go      # Pruebas unitarias/integración de tareas
+│   │   ├── internal/
+│   │   │   ├── repository/                   # Capa de persistencia en PostgreSQL
+│   │   │   │   ├── event_repository.go       # Consultas parametrizadas, paginación cursor y agregaciones
+│   │   │   │   └── event_repository_test.go  # Pruebas de cursor, intervalos e integración PostgreSQL
+│   │   │   └── service/                      # Reglas de negocio y validación de eventos
+│   │   │       ├── event_service.go          # Validación de ingesta, lotes, filtros y series temporales
+│   │   │       └── event_service_test.go     # Pruebas unitarias del servicio de eventos
+│   │   ├── models/                           # Estructuras de datos del dominio
+│   │   │   ├── event.go                      # Entidades Event, Batch, Dashboard, Pagination y ProblemDetails
+│   │   │   ├── event_test.go                 # Pruebas de validación de enums del dominio
+│   │   │   ├── log.go                        # Estructura LogPrueba (en memoria)
+│   │   │   ├── tarea.go                      # Entidad heredada Tarea
+│   │   │   └── tarea_test.go                 # Pruebas de estructura Tarea
+│   │   ├── Dockerfile                        # Multi-stage build con usuario no-root numérico (10001:10001)
+│   │   ├── go.mod                            # Módulos Go (Go 1.26.0 + toolchain go1.26.10, pgx v5.10.0)
+│   │   ├── go.sum                            # Checksums verificados de dependencias
+│   │   ├── main.go                           # Punto de entrada de la API (/healthz, /readyz, /api/v1/*)
+│   │   └── main_test.go                      # Pruebas de liveness, readiness, CORS y enrutamiento
+│   └── web/                                  # Frontend SPA (React / Vite)
+│       ├── src/
+│       │   ├── components/
+│       │   │   ├── DashboardAuditoria.jsx    # Vista general del panel de auditoría (maqueta actual)
+│       │   │   └── LogsPrueba.jsx            # Vista conectada a GET /api/v1/logs/prueba
+│       │   ├── App.jsx                       # Shell principal y navegación entre vistas
+│       │   ├── main.jsx                      # Punto de entrada React
+│       │   └── style.css                     # Estilos de la SPA
+│       ├── Dockerfile                        # Multi-stage build con nginx-unprivileged (USER 101:101)
+│       ├── index.html                        # Documento HTML raíz
+│       ├── nginx.conf                        # Nginx en puerto 8080 con proxy /api/ hacia backend:8080
+│       ├── package.json                      # Dependencias y scripts de frontend
+│       └── vite.config.js                    # Proxy de desarrollo local /api -> http://localhost:5180
 ├── contracts/
-│   └── openapi.yaml                  # Contrato OpenAPI 3.1 publicado (API-First, con /healthz y /readyz)
+│   └── openapi.yaml                          # Contrato OpenAPI 3.1 unificado (Auditoría + /healthz, /readyz)
 ├── docs/
-│   └── modos-de-falla.md             # Matriz de resiliencia y modos de falla (Sección 9)
+│   └── modos-de-falla.md                     # Matriz de resiliencia y modos de falla
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                    # Pipeline de CI con servicio PostgreSQL para tests de cobertura
-├── .dockerignore                     # Archivos excluidos del contexto Docker (.git, .env*, coverage.out)
-├── .env.example                      # Plantilla de variables de entorno con valores replace-with-*
-├── .gitignore                        # Exclusiones de Git (.env, coverage.out, .scannerwork/)
-├── .nvmrc                            # Versión de Node.js fijada
-├── .npmrc                            # Configuración npm compatible con pnpm
-├── .trivyignore.yaml                 # Excepciones autorizadas para Trivy (con CVE y fecha)
-├── docker-compose.yaml               # Orquestación local (PostgreSQL 17, API y Web con name fijo)
-├── package.json                      # Gestor pnpm y versión de Node.js del workspace
-├── pnpm-lock.yaml                    # Lockfile reproducible del workspace
-├── pnpm-workspace.yaml               # Workspace y catálogo de dependencias frontend
-├── sonar-project.properties          # Configuración SonarQube (rutas de cobertura y exclusión de tests)
-└── README.md                         # Documentación general y evidencias del proyecto
+│       └── ci.yml                            # Pipeline de CI con servicio PostgreSQL para tests de cobertura
+├── .dockerignore                             # Archivos excluidos del contexto Docker (.git, .env*, coverage.out)
+├── .env.example                              # Plantilla de variables de entorno
+├── .gitignore                                # Exclusiones de Git (.env, coverage.out, .scannerwork/)
+├── .npmrc                                    # Configuración compatible con pnpm
+├── .nvmrc                                    # Versión de Node.js fijada
+├── .trivyignore.yaml                         # Excepciones autorizadas para Trivy (con CVE y fecha)
+├── docker-compose.yaml                       # Orquestación local (PostgreSQL 17, API y Web)
+├── package.json                              # Gestor pnpm y versión de Node.js del workspace
+├── pnpm-lock.yaml                            # Lockfile reproducible del workspace
+├── pnpm-workspace.yaml                       # Workspace y catálogo de dependencias frontend
+├── sonar-project.properties                  # Configuración SonarQube (rutas de cobertura y exclusión de tests)
+└── README.md                                 # Documentación general y evidencias del proyecto
 ```
 
 ---
@@ -71,11 +94,11 @@ auditoria/
 | **Backend** | Go `1.26.10` | `go 1.26.0` con `toolchain go1.26.10` para subsanar vulnerabilidades de la biblioteca estándar (`crypto/x509` y `net/http`). |
 | **Driver BD** | `github.com/jackc/pgx/v5` `v5.10.0` | Versión exacta exigida en la pauta oficial, libre de vulnerabilidades críticas. |
 | **Frontend** | React `19.2.8` + Vite `8.1.5` | Dependencias fijadas en el catálogo pnpm; servido por Nginx no privilegiado (`UID 101:101`) en `8080`. |
-| **Base de Datos** | PostgreSQL `17-alpine` | Contenedor aislado en Compose con healthcheck `pg_isready` y migración completa desde MongoDB. |
-| **Contrato** | OpenAPI `3.1.0` | Especificación estricta de rutas, parámetros, respuestas de error RFC 9457 y endpoints `/healthz` y `/readyz`. |
+| **Base de Datos** | PostgreSQL `17` | Contenedor aislado en Compose con healthcheck `pg_isready` y tabla `audit_events` con índices y columna `JSONB`. |
+| **Contrato** | OpenAPI `3.1.0` | Especificación estricta de rutas en `contracts/openapi.yaml`, respuestas RFC 9457 y endpoints `/healthz` y `/readyz`. |
 | **Observabilidad** | Healthchecks nativos | `GET /healthz` (liveness del proceso) y `GET /readyz` (readiness verificando conexión activa a PostgreSQL). |
 | **Contenedores** | Docker Multi-Stage | Puertos internos siempre en `8080`. Imágenes ejecutadas con usuarios sin privilegios (`UID 10001:10001` y `UID 101:101`). |
-| **Resiliencia** | Modos de Falla | Matriz documentada en [`docs/modos-de-falla.md`](./docs/modos-de-falla.md) con timeouts explícitos de 5s. |
+| **Resiliencia** | Modos de Falla | Matriz documentada en [`docs/modos-de-falla.md`](./docs/modos-de-falla.md) con timeouts explícitos de 5 s. |
 
 ---
 
@@ -86,15 +109,18 @@ Los endpoints publicados cumplen con el contrato OpenAPI 3.1 definido en [`contr
 | Método | Ruta | Propósito | Autenticación | Códigos de Respuesta |
 | :--- | :--- | :--- | :---: | :--- |
 | `GET` | `/healthz` | **Liveness Probe**: Indica si el proceso de la API está vivo. | No | `200 OK` |
-| `GET` | `/readyz` | **Readiness Probe**: Verifica la conexión activa con PostgreSQL con timeout de 2s. | No | `200 OK`, `503 Service Unavailable` |
-| `GET` | `/api/tareas` | Retorna la lista de todas las tareas almacenadas. | No | `200 OK`, `500 Internal Server Error` |
-| `GET` | `/api/v1/logs/prueba` | Retorna los últimos 100 logs generados cada 2 segundos en memoria (no persistidos); la interfaz muestra 10 por página. | No | `200 OK` |
-| `POST` | `/api/tareas` | Crea una nueva tarea (valida `titulo` no vacío y genera UUID v4). | No | `201 Created`, `400 Bad Request`, `500 Internal Server Error` |
-| `PUT` | `/api/tareas/{id}` | Actualiza el estado (`completada`) o título de una tarea existente. | No | `200 OK`, `400 Bad Request`, `404 Not Found`, `500 Error` |
-| `DELETE` | `/api/tareas/{id}` | Elimina una tarea de la base de datos por su identificador UUID. | No | `200 OK`, `404 Not Found`, `500 Internal Server Error` |
-| `OPTIONS` | `/api/tareas` | Soporte preflight CORS con cabeceras de origen restringidas. | No | `200 OK` |
+| `GET` | `/readyz` | **Readiness Probe**: Verifica la conexión activa con PostgreSQL con timeout de 2 s. | No | `200 OK`, `503 Service Unavailable` |
+| `POST` | `/api/v1/events` | Registra y persiste un evento de auditoría individual en PostgreSQL. | No | `202 Accepted`, `400`, `413`, `422`, `500` |
+| `GET` | `/api/v1/events` | Lista eventos persistidos con filtros (`from`, `to`, `level`, `service`, `event_type`, `request_id`) y paginación por cursor. | No | `200 OK`, `400`, `500` |
+| `POST` | `/api/v1/events/batch` | Registra un lote transaccional de eventos (hasta 1000 eventos / 10 MiB). | No | `202 Accepted`, `400`, `413`, `422`, `500` |
+| `GET` | `/api/v1/events/{eventId}` | Obtiene el detalle de un evento específico por su ID. | No | `200 OK`, `404 Not Found`, `500` |
+| `GET` | `/api/v1/dashboard/summary` | Entrega conteos agregados (`total_events`, `by_level`, `by_service`) para un período opcional. | No | `200 OK`, `400`, `500` |
+| `GET` | `/api/v1/dashboard/timeline` | Serie temporal agrupada por intervalo (`minute`, `five_minutes`, `fifteen_minutes`, `hour`, `day`) y `group_by` (`none`, `level`, `service`). | No | `200 OK`, `400`, `500` |
+| `GET` | `/api/v1/logs/prueba` | Retorna los últimos 100 logs generados cada 2 s en memoria (temporal para la vista homónima del frontend). | No | `200 OK` |
 
-Todos los errores retornan un payload estructurado conforme a **RFC 9457** (`application/problem+json`), sin exponer trazas de depuración ni detalles internos de la base de datos.
+Todos los errores de la API retornan un payload estructurado conforme a **RFC 9457** (`application/problem+json`), sin exponer trazas de depuración ni detalles internos de la base de datos.
+
+*(Nota: Las rutas heredadas `/api/tareas` y `/api/v1/tareas` permanecen activas temporalmente por compatibilidad durante la transición).*
 
 ---
 
@@ -249,9 +275,6 @@ sonar.go.coverage.reportPaths=coverage.out
 sonar.javascript.lcov.reportPaths=apps/web/coverage/lcov.info
 ```
 
-* **Calificaciones alcanzadas:** Reliability A, Security A, Security Review A (100% de hotspots revisados), Maintainability A.
-* **Cobertura en código nuevo:** Supera ampliamente el 80% gracias a las pruebas unitarias y de integración ejecutadas contra PostgreSQL en CI.
-
 ---
 
 ## 8. Verificaciones de Seguridad Local (Shift-Left)
@@ -263,7 +286,7 @@ Para verificar el cumplimiento antes de realizar commits o pushes:
 gitleaks detect --source . -v
 
 # 2. Analizar vulnerabilidades de dependencias Go
-cd apps/api && go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./... && cd ../..
+cd apps/api && go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./... && cd ../..
 
 # 3. Validar sintaxis y seguridad de Dockerfiles con Hadolint
 docker run --rm -i hadolint/hadolint:v2.15.1 hadolint - < apps/api/Dockerfile
@@ -307,6 +330,6 @@ docker compose up --build -d
 docker compose logs -f
 ```
 
-* **Frontend SPA**: `http://localhost:3000`
-* **Backend API**: `http://localhost:8080` (endpoints `/healthz`, `/readyz`, `/api/tareas`)
-* **PostgreSQL**: `127.0.0.1:5433` (Base de datos: `tareas_db`, Usuario: `postgres`)
+* **Frontend SPA (Nginx):** `http://localhost:5181` (en desarrollo con Vite: `http://localhost:5173`, con proxy `/api` → `http://localhost:5180`)
+* **Backend API:** `http://localhost:5180` (puerto interno `8080`; endpoints `/healthz`, `/readyz`, `/api/v1/events`, `/api/v1/dashboard/*`, `/api/v1/logs/prueba`)
+* **PostgreSQL:** `127.0.0.1:5433` (Base de datos actual: `tareas_db`, Usuario: `postgres`)
