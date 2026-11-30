@@ -1,5 +1,34 @@
 # Microservicio de Auditoría (DAS)
 
+## Alineación funcional con DAS
+
+La API se inicia desde `apps/api/cmd/api`, compone sus rutas en `apps/api/internal/api`
+y separa las reglas de negocio del repositorio PostgreSQL. El esquema persistente se
+aplica mediante `apps/api/Dockerfile.migrate` y `db/migrations/` antes de iniciar el
+backend; la API no crea tablas al arrancar.
+
+La vista general del frontend consulta los eventos reales y los agregados del backend:
+
+- `GET /api/v1/events`
+- `GET /api/v1/dashboard/summary`
+- `GET /api/v1/dashboard/timeline`
+
+La pestaña `Logs de prueba` continúa siendo temporal y en memoria, separada de la
+bitácora persistente de auditoría.
+
+Para levantar el entorno local:
+
+```bash
+pnpm install --frozen-lockfile
+docker compose up --build -d
+```
+
+El orden de arranque es PostgreSQL, migraciones, seed demo, API y frontend. El seed
+de `db/seeds/dev_events.sql` se ejecuta dentro del flujo normal de Compose, es
+idempotente y mantiene eventos locales visibles para revisar el dashboard después de
+clonar el repositorio. La documentación interactiva de la API está disponible en
+`http://localhost:5180/api/docs` durante el desarrollo.
+
 Repositorio del **microservicio de Auditoría de Eventos** siguiendo los lineamientos técnicos del curso **DAS (Desarrollo de Microservicios)**. Recibe, almacena y consulta logs estructurados de eventos provenientes de los distintos servicios del ecosistema y entrega métricas agregadas para el panel de auditoría.
 
 ### Enlaces de Evidencia

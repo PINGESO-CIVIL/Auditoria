@@ -1,5 +1,11 @@
 # Modos de Falla — Servicio Auditoría
 
+## Flujo funcional principal
+
+El despliegue local aplica `db/migrations/` en el servicio `migrate` antes de iniciar
+la API. La vista general consulta la API persistente; los logs de prueba son un flujo
+independiente en memoria y no deben usarse como evidencia de persistencia.
+
 Documento de resiliencia y modos de falla del microservicio de auditoría según el estándar **DAS (Desarrollo de Microservicios)**.
 
 ---

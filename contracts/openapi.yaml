@@ -62,6 +62,39 @@ paths:
         '503':
           description: Base de datos no disponible
 
+  /api/docs:
+    get:
+      tags:
+        - Salud
+      summary: Documentación interactiva de la API
+      description: Disponible únicamente en entornos de desarrollo.
+      operationId: getApiDocs
+      responses:
+        '200':
+          description: Página HTML de documentación
+          content:
+            text/html:
+              schema:
+                type: string
+        '404':
+          description: Documentación deshabilitada
+
+  /api/docs/openapi.yaml:
+    get:
+      tags:
+        - Salud
+      summary: Especificación OpenAPI publicada
+      operationId: getOpenApiSpec
+      responses:
+        '200':
+          description: Contrato OpenAPI 3.1
+          content:
+            text/yaml:
+              schema:
+                type: string
+        '404':
+          description: Contrato no disponible
+
   /api/v1/events:
     post:
       tags:

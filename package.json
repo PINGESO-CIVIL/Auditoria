@@ -2,8 +2,26 @@
   "name": "auditoria",
   "private": true,
   "packageManager": "pnpm@10.13.1",
+  "scripts": {
+    "build": "pnpm --filter frontend build",
+    "test:api": "cd apps/api && go test ./...",
+    "codegen": "pnpm --filter frontend codegen",
+    "typecheck": "pnpm build",
+    "test": "pnpm verify",
+    "verify": "pnpm build && pnpm test:api"
+  },
+  "devDependencies": {
+    "lefthook": "2.1.10",
+    "oxlint": "1.75.0",
+    "prettier": "3.9.6"
+  },
   "engines": {
     "node": "22.22.0",
     "pnpm": "10.13.1"
+  },
+  "devDependencies": {
+    "lefthook": "2.1.10",
+    "oxlint": "1.75.0",
+    "prettier": "3.9.6"
   }
 }

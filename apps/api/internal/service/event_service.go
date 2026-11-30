@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"auditoria/internal/repository"
+	"auditoria/internal/store"
 	"auditoria/models"
 )
 
@@ -31,11 +32,11 @@ type BadRequestError struct {
 func (e *BadRequestError) Error() string { return e.Message }
 
 type EventService struct {
-	repo repository.EventRepository
+	repo store.EventStore
 	now  func() time.Time
 }
 
-func NewEventService(repo repository.EventRepository) *EventService {
+func NewEventService(repo store.EventStore) *EventService {
 	return &EventService{
 		repo: repo,
 		now:  func() time.Time { return time.Now().UTC() },

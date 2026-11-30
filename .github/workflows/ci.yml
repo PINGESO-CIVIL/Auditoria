@@ -9,7 +9,7 @@ permissions:
 
 env:
   TRIVY_VERSION: v0.76.1
-  GOVULNCHECK_VERSION: v1.1.4
+  GOVULNCHECK_VERSION: v1.9.0
   OASDIFF_VERSION: v1.35.0
   DOCKLE_VERSION: v0.4.15
 
@@ -22,7 +22,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: tareas_db
+          POSTGRES_DB: auditoria_db
         ports:
           - 5432:5432
         options: >-
@@ -33,21 +33,29 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with: { node-version: 22 }
+        with: { node-version-file: .nvmrc, cache: pnpm }
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: apps/api/go.mod
           cache-dependency-path: apps/api/go.sum
+      - run: pnpm install --frozen-lockfile
       - run: cd apps/api && go mod verify
+      - run: pnpm --filter frontend build
+      - run: pnpm codegen && git diff --exit-code -- apps/web/src/api/generated/openapi.d.ts
       - name: Ejecutar pruebas y generar cobertura
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/tareas_db?sslmode=disable
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/auditoria_db?sslmode=disable
         run: |
           cd apps/api
           go test -v -coverprofile=../../coverage.out ./...
           cd ../..
           sed -i 's|auditoria/|apps/api/|g' coverage.out
+      - name: Validar contrato OpenAPI
+        run: |
+          git show origin/main:contracts/openapi.yaml > /tmp/base-openapi.yaml
+          go run github.com/oasdiff/oasdiff@${OASDIFF_VERSION} breaking /tmp/base-openapi.yaml contracts/openapi.yaml --fail-on ERR
       - name: Sanitizar variables SonarQube
         run: |
           CLEAN_URL=$(echo "${{ secrets.SONAR_HOST_URL }}" | tr -d '[:space:]')
@@ -76,7 +84,6 @@ jobs:
         run: docker run --rm -v ${{ github.workspace }}:/path zricethezav/gitleaks:v8.30.1 detect --source="/path" --verbose --redact
       - name: Govulncheck
         run: cd apps/api && go run golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION} ./...
-        continue-on-error: true
       - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0 (hadolint v2.15.1)
         with: { recursive: true, failure-threshold: error }
       - uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
@@ -86,17 +93,32 @@ jobs:
           scanners: vuln,misconfig,secret
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: "1"
+          exit-code: '1'
 
   imagen:
-    needs: [seguridad]
+    needs: [calidad, seguridad]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build --pull -f apps/api/Dockerfile --build-arg VERSION=${GITHUB_SHA::7} -t api:ci .
       - run: docker build --pull -f apps/web/Dockerfile -t web:ci .
       - uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
-        with: { version: "${{ env.TRIVY_VERSION }}", image-ref: api:ci, severity: "HIGH,CRITICAL", ignore-unfixed: true, exit-code: "1" }
+        with:
+          {
+            version: '${{ env.TRIVY_VERSION }}',
+            image-ref: api:ci,
+            severity: 'HIGH,CRITICAL',
+            ignore-unfixed: true,
+            exit-code: '1',
+          }
       - uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
-        with: { version: "${{ env.TRIVY_VERSION }}", image-ref: web:ci, severity: "HIGH,CRITICAL", ignore-unfixed: true, exit-code: "1" }
+        with:
+          {
+            version: '${{ env.TRIVY_VERSION }}',
+            image-ref: web:ci,
+            severity: 'HIGH,CRITICAL',
+            ignore-unfixed: true,
+            exit-code: '1',
+          }
       - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:${DOCKLE_VERSION} --exit-code 1 --exit-level warn api:ci
+      - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:${DOCKLE_VERSION} --exit-code 1 --exit-level warn web:ci

@@ -1,0 +1,8 @@
+FROM golang:1.26.5-alpine3.23@sha256:622e56dbc11a8cfe87cafa2331e9a201877271cbff918af53d3be315f3da88cc AS build
+RUN CGO_ENABLED=0 go install github.com/pressly/goose/v3/cmd/goose@v3.24.1
+
+FROM alpine:3.23.7@sha256:ff7f0c727dd796aa36787bfcd9a64bf35a6ce72a73451b3359fde849b6703d63
+WORKDIR /app
+COPY --from=build /go/bin/goose /usr/local/bin/goose
+COPY db/migrations /app/db/migrations
+ENTRYPOINT ["/bin/sh", "-c", "goose -dir /app/db/migrations postgres \"$DATABASE_URL\" up"]

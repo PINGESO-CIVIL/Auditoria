@@ -1,12 +1,18 @@
 package controllers
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"os"
+	"time"
 
 	"auditoria/models"
 )
+
+var requestLogger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 
 const (
 	MaxEventBodyBytes int64 = 1 << 20  // 1 MiB
@@ -40,6 +46,58 @@ func CORSMiddleware(next http.Handler) http.Handler {
 			return
 		}
 		next.ServeHTTP(w, r)
+	})
+}
+
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (r *statusRecorder) WriteHeader(status int) {
+	r.status = status
+	r.ResponseWriter.WriteHeader(status)
+}
+
+func (r *statusRecorder) Write(body []byte) (int, error) {
+	if r.status == 0 {
+		r.WriteHeader(http.StatusOK)
+	}
+	return r.ResponseWriter.Write(body)
+}
+
+func newRequestID() string {
+	var bytes [16]byte
+	if _, err := rand.Read(bytes[:]); err != nil {
+		return "request-unknown"
+	}
+	return hex.EncodeToString(bytes[:])
+}
+
+// RequestIDMiddleware agrega X-Request-Id y deja un log estructurado por request.
+func RequestIDMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestID := r.Header.Get("X-Request-Id")
+		if requestID == "" {
+			requestID = newRequestID()
+		}
+		w.Header().Set("X-Request-Id", requestID)
+
+		recorder := &statusRecorder{ResponseWriter: w}
+		started := time.Now()
+		next.ServeHTTP(recorder, r)
+		status := recorder.status
+		if status == 0 {
+			status = http.StatusOK
+		}
+		requestLogger.Info("http_request",
+			"servicio", "auditoria",
+			"request_id", requestID,
+			"metodo", r.Method,
+			"ruta", r.URL.Path,
+			"estado", status,
+			"duracion_ms", time.Since(started).Milliseconds(),
+		)
 	})
 }
 

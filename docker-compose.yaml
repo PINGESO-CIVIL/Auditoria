@@ -7,14 +7,14 @@ services:
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=tareas_db
+      - POSTGRES_DB=auditoria_db
     # PostgreSQL local de Windows ya usa 5432; dentro del contenedor sigue en 5432.
     ports:
-      - "127.0.0.1:5433:5432"
+      - '127.0.0.1:5433:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d tareas_db"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d auditoria_db']
       interval: 5s
       timeout: 5s
       retries: 5
@@ -25,26 +25,45 @@ services:
       dockerfile: apps/api/Dockerfile
     container_name: go_backend
     ports:
-      - "127.0.0.1:5180:8080"
+      - '127.0.0.1:5180:8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 5
     environment:
       - API_PORT=8080
       - API_ENV=dev
-      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/tareas_db?sslmode=disable
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/auditoria_db?sslmode=disable
       - FRONTEND_URL=http://localhost:5181
-      - SMTP_HOST=mailpit
-      - SMTP_PORT=1025
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile.migrate
+    container_name: auditoria_migrate
+    restart: 'no'
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/auditoria_db?sslmode=disable
     depends_on:
       postgres:
         condition: service_healthy
-      mailpit:
-        condition: service_started
 
-  mailpit:
-    image: axllent/mailpit:v1.31.3@sha256:ed9b00c609e77e99c79b93f1178255ebc271868920f2c69a8d166bd5634ed10d
-    container_name: mailpit
-    ports:
-      - "127.0.0.1:1025:1025"
-      - "127.0.0.1:8025:8025"
+  seed:
+    image: postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
+    container_name: auditoria_seed
+    restart: 'no'
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/auditoria_db?sslmode=disable
+    command: ['sh', '-c', 'psql "$$DATABASE_URL" -v ON_ERROR_STOP=1 -f /seed/dev_events.sql']
+    volumes:
+      - ./db/seeds/dev_events.sql:/seed/dev_events.sql:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   frontend:
     build:
@@ -52,9 +71,15 @@ services:
       dockerfile: apps/web/Dockerfile
     container_name: react_frontend
     ports:
-      - "127.0.0.1:5181:8080"
+      - '127.0.0.1:5181:8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 5
     depends_on:
-      - backend
+      backend:
+        condition: service_started
 
 volumes:
   postgres_data:

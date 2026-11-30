@@ -1,5 +1,5 @@
 # golang 1.26-alpine
-FROM golang@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS build
+FROM golang:1.26.5-alpine3.23@sha256:622e56dbc11a8cfe87cafa2331e9a201877271cbff918af53d3be315f3da88cc AS build
 
 WORKDIR /app
 
@@ -9,7 +9,8 @@ RUN go mod download
 
 # Copiar el código fuente y compilar
 COPY apps/api/ ./
-RUN CGO_ENABLED=0 go build -o /app/auditoria-api .
+COPY contracts/openapi.yaml /app/contracts/openapi.yaml
+RUN CGO_ENABLED=0 go build -o /app/auditoria-api ./cmd/api
 
 # Runtime ligero
 # alpine 3.23.7
@@ -18,6 +19,7 @@ WORKDIR /app
 RUN apk update && apk upgrade --no-cache && \
     addgroup -S nonroot -g 10001 && adduser -S nonroot -G nonroot -u 10001
 COPY --from=build --chown=10001:10001 /app/auditoria-api /app/auditoria-api
+COPY --from=build --chown=10001:10001 /app/contracts /app/contracts
 
 USER 10001:10001
 EXPOSE 8080

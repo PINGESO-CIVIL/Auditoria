@@ -19,7 +19,8 @@ func TestConnectDB(t *testing.T) {
 
 	if err := DB.PingContext(ctx); err == nil {
 		// Si la base de datos está disponible (ej. en CI con service postgres)
-		initSchema()
+		if err := InitAuditSchema(DB); err != nil {
+			t.Fatalf("error inicializando esquema de auditoria: %v", err)
+		}
 	}
 }
-
