@@ -1,101 +1,70 @@
 package models
 
-import "time"
+import (
+	"time"
 
-const (
-	LevelDebug = "debug"
-	LevelInfo  = "info"
-	LevelWarn  = "warn"
-	LevelError = "error"
-	LevelFatal = "fatal"
+	contract "auditoria/internal/api"
 )
 
 const (
-	IntervalMinute         = "minute"
-	IntervalFiveMinutes    = "five_minutes"
-	IntervalFifteenMinutes = "fifteen_minutes"
-	IntervalHour           = "hour"
-	IntervalDay            = "day"
+	LevelDebug = contract.LevelDebug
+	LevelInfo  = contract.LevelInfo
+	LevelWarn  = contract.LevelWarn
+	LevelError = contract.LevelError
+	LevelFatal = contract.LevelFatal
 )
 
 const (
-	GroupByNone    = "none"
-	GroupByLevel   = "level"
-	GroupByService = "service"
+	IntervalMinute         = contract.IntervalMinute
+	IntervalFiveMinutes    = contract.IntervalFiveMinutes
+	IntervalFifteenMinutes = contract.IntervalFifteenMinutes
+	IntervalHour           = contract.IntervalHour
+	IntervalDay            = contract.IntervalDay
 )
 
-// IsValidLogLevel verifica si el nivel de severidad pertenece al contrato OpenAPI.
-func IsValidLogLevel(level string) bool {
-	switch level {
-	case LevelDebug, LevelInfo, LevelWarn, LevelError, LevelFatal:
-		return true
-	default:
-		return false
-	}
-}
+const (
+	GroupByNone    = contract.GroupByNone
+	GroupByLevel   = contract.GroupByLevel
+	GroupByService = contract.GroupByService
+)
 
-// IsValidTimelineInterval verifica si el intervalo de agrupación es válido.
+const (
+	MaxServiceLength   = contract.MaxServiceLength
+	MaxEventTypeLength = contract.MaxEventTypeLength
+	MaxRequestIDLength = contract.MaxRequestIDLength
+	MaxCursorLength    = contract.MaxCursorLength
+)
+
+func IsValidLogLevel(level string) bool { return contract.IsValidLogLevel(level) }
+
 func IsValidTimelineInterval(interval string) bool {
-	switch interval {
-	case IntervalMinute, IntervalFiveMinutes, IntervalFifteenMinutes, IntervalHour, IntervalDay:
-		return true
-	default:
-		return false
-	}
+	return contract.IsValidTimelineInterval(interval)
 }
 
-// IsValidTimelineGroupBy verifica si el criterio de agrupación es válido.
 func IsValidTimelineGroupBy(groupBy string) bool {
-	switch groupBy {
-	case GroupByNone, GroupByLevel, GroupByService:
-		return true
-	default:
-		return false
-	}
+	return contract.IsValidTimelineGroupBy(groupBy)
 }
 
-type EventRequest struct {
-	Timestamp time.Time      `json:"timestamp"`
-	Level     string         `json:"level"`
-	Service   string         `json:"service"`
-	EventType string         `json:"event_type"`
-	Message   string         `json:"message"`
-	RequestID string         `json:"request_id,omitempty"`
-	TraceID   string         `json:"trace_id,omitempty"`
-	Source    string         `json:"source,omitempty"`
-	Metadata  map[string]any `json:"metadata,omitempty"`
+func IsUUID(value string) bool { return contract.IsUUID(value) }
+
+func ValidateOptionalText(name, value string, max int) error {
+	return contract.ValidateOptionalText(name, value, max)
 }
 
-type Event struct {
-	EventID    string         `json:"event_id"`
-	Timestamp  time.Time      `json:"timestamp"`
-	Level      string         `json:"level"`
-	Service    string         `json:"service"`
-	EventType  string         `json:"event_type"`
-	Message    string         `json:"message"`
-	RequestID  string         `json:"request_id,omitempty"`
-	TraceID    string         `json:"trace_id,omitempty"`
-	Source     string         `json:"source,omitempty"`
-	Metadata   map[string]any `json:"metadata,omitempty"`
-	ReceivedAt time.Time      `json:"received_at"`
-}
-
-type EventBatchRequest struct {
-	Events []EventRequest `json:"events"`
-}
-
-type EventAcceptedResponse struct {
-	EventID    string    `json:"event_id"`
-	Status     string    `json:"status"`
-	ReceivedAt time.Time `json:"received_at"`
-}
-
-type EventBatchAcceptedResponse struct {
-	BatchID       string    `json:"batch_id"`
-	Status        string    `json:"status"`
-	AcceptedCount int       `json:"accepted_count"`
-	ReceivedAt    time.Time `json:"received_at"`
-}
+type EventRequest = contract.EventRequest
+type Event = contract.Event
+type EventBatchRequest = contract.EventBatchRequest
+type EventAcceptedResponse = contract.EventAcceptedResponse
+type EventBatchAcceptedResponse = contract.EventBatchAcceptedResponse
+type Pagination = contract.Pagination
+type EventListResponse = contract.EventListResponse
+type CountByKey = contract.CountByKey
+type DashboardPeriod = contract.DashboardPeriod
+type DashboardSummaryResponse = contract.DashboardSummaryResponse
+type TimelinePoint = contract.TimelinePoint
+type TimeSeries = contract.TimeSeries
+type DashboardTimelineResponse = contract.DashboardTimelineResponse
+type ProblemDetails = contract.ProblemDetails
 
 type EventFilter struct {
 	From      *time.Time
@@ -106,58 +75,4 @@ type EventFilter struct {
 	RequestID string
 	Limit     int
 	Cursor    string
-}
-
-type Pagination struct {
-	Limit      int     `json:"limit"`
-	NextCursor *string `json:"next_cursor"`
-}
-
-type EventListResponse struct {
-	Data       []Event    `json:"data"`
-	Pagination Pagination `json:"pagination"`
-}
-
-type CountByKey struct {
-	Key   string `json:"key"`
-	Count int    `json:"count"`
-}
-
-type DashboardPeriod struct {
-	From *time.Time `json:"from"`
-	To   *time.Time `json:"to"`
-}
-
-type DashboardSummaryResponse struct {
-	GeneratedAt time.Time       `json:"generated_at"`
-	Period      DashboardPeriod `json:"period"`
-	TotalEvents int             `json:"total_events"`
-	ByLevel     []CountByKey    `json:"by_level"`
-	ByService   []CountByKey    `json:"by_service"`
-}
-
-type TimelinePoint struct {
-	Timestamp time.Time `json:"timestamp"`
-	Count     int       `json:"count"`
-}
-
-type TimeSeries struct {
-	Group  string          `json:"group"`
-	Points []TimelinePoint `json:"points"`
-}
-
-type DashboardTimelineResponse struct {
-	Period   DashboardPeriod `json:"period"`
-	Interval string          `json:"interval"`
-	GroupBy  string          `json:"group_by"`
-	Series   []TimeSeries    `json:"series"`
-}
-
-// ProblemDetails implementa el formato estándar RFC 9457 (application/problem+json).
-type ProblemDetails struct {
-	Type     string `json:"type"`
-	Title    string `json:"title"`
-	Status   int    `json:"status"`
-	Detail   string `json:"detail,omitempty"`
-	Instance string `json:"instance,omitempty"`
 }

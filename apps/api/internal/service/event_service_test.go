@@ -105,8 +105,8 @@ func TestIngestEvent_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("no esperaba error, obtuve %v", err)
 	}
-	if !strings.HasPrefix(resp.EventID, "evt_") {
-		t.Errorf("esperaba prefijo evt_, obtuve %q", resp.EventID)
+	if !models.IsUUID(resp.EventID) {
+		t.Errorf("esperaba UUID para el evento, obtuve %q", resp.EventID)
 	}
 	if resp.Status != "accepted" {
 		t.Errorf("esperaba status accepted, obtuve %q", resp.Status)
@@ -116,6 +116,29 @@ func TestIngestEvent_Success(t *testing.T) {
 	}
 	if len(repo.inserted) != 1 || repo.inserted[0].Service != "servicio-autenticacion" {
 		t.Fatalf("el evento no fue normalizado o guardado correctamente: %+v", repo.inserted)
+	}
+}
+
+func TestLegacyEventServicePreservesInputCompatibility(t *testing.T) {
+	storedEvent := &models.Event{EventID: "evt_0123456789abcdef01234567"}
+	repo := &stubEventRepo{getEvent: storedEvent}
+	legacy := NewLegacyEventService(repo)
+	current := NewEventService(repo)
+	ctx := context.Background()
+
+	request := validEventReq()
+	request.Message = strings.Repeat("a", 2049)
+	if _, err := current.IngestEvent(ctx, request); err == nil {
+		t.Fatal("la ruta nueva debe rechazar un mensaje de más de 2048 caracteres")
+	}
+	if _, err := legacy.IngestEvent(ctx, request); err != nil {
+		t.Fatalf("la ruta anterior debe aceptar el mensaje: %v", err)
+	}
+	if _, err := current.GetEventByID(ctx, storedEvent.EventID); err == nil {
+		t.Fatal("la ruta nueva debe exigir un UUID")
+	}
+	if event, err := legacy.GetEventByID(ctx, storedEvent.EventID); err != nil || event != storedEvent {
+		t.Fatalf("la ruta anterior debe admitir el identificador existente: %v, %v", event, err)
 	}
 }
 
@@ -189,23 +212,23 @@ func TestIngestEventsBatch(t *testing.T) {
 		if err != nil {
 			t.Fatalf("no esperaba error, obtuve %v", err)
 		}
-		if !strings.HasPrefix(resp.BatchID, "batch_") || resp.AcceptedCount != 2 || resp.Status != "accepted" {
+		if !models.IsUUID(resp.BatchID) || resp.AcceptedCount != 2 || resp.Status != "accepted" {
 			t.Errorf("respuesta batch inesperada: %+v", resp)
 		}
 	})
 }
 
 func TestGetEventByID(t *testing.T) {
-	ev := &models.Event{EventID: "evt_1"}
+	ev := &models.Event{EventID: "550e8400-e29b-41d4-a716-446655440010"}
 	svc := NewEventService(&stubEventRepo{getEvent: ev})
 
-	if _, err := svc.GetEventByID(context.Background(), "   "); err == nil {
-		t.Fatal("esperaba error por ID vacío")
+	if _, err := svc.GetEventByID(context.Background(), "no-es-un-uuid"); err == nil {
+		t.Fatal("esperaba error por UUID inválido")
 	}
 
-	got, err := svc.GetEventByID(context.Background(), "evt_1")
-	if err != nil || got.EventID != "evt_1" {
-		t.Fatalf("esperaba evento evt_1, obtuve %+v, err=%v", got, err)
+	got, err := svc.GetEventByID(context.Background(), "550e8400-e29b-41d4-a716-446655440010")
+	if err != nil || got.EventID != "550e8400-e29b-41d4-a716-446655440010" {
+		t.Fatalf("esperaba evento UUID, obtuve %+v, err=%v", got, err)
 	}
 }
 
@@ -225,11 +248,23 @@ func TestListEvents(t *testing.T) {
 	if _, err := svc.ListEvents(context.Background(), models.EventFilter{Limit: 501}); err == nil {
 		t.Error("esperaba error por limit > 500")
 	}
+	if _, err := svc.ListEvents(context.Background(), models.EventFilter{Service: strings.Repeat("x", models.MaxServiceLength+1)}); err == nil {
+		t.Error("esperaba error por service demasiado largo")
+	}
+	if _, err := svc.ListEvents(context.Background(), models.EventFilter{EventType: strings.Repeat("x", models.MaxEventTypeLength+1)}); err == nil {
+		t.Error("esperaba error por event_type demasiado largo")
+	}
+	if _, err := svc.ListEvents(context.Background(), models.EventFilter{RequestID: strings.Repeat("x", models.MaxRequestIDLength+1)}); err == nil {
+		t.Error("esperaba error por request_id demasiado largo")
+	}
+	if _, err := svc.ListEvents(context.Background(), models.EventFilter{Cursor: strings.Repeat("a", models.MaxCursorLength+1)}); err == nil {
+		t.Error("esperaba error por cursor demasiado largo")
+	}
 	if _, err := svc.ListEvents(context.Background(), models.EventFilter{Cursor: "not-base64!"}); err == nil {
 		t.Error("esperaba error por cursor inválido")
 	}
 
-	validCursor := repository.EncodeCursor(t0, "evt_1")
+	validCursor := repository.EncodeCursor(t0, "550e8400-e29b-41d4-a716-446655440010")
 	resp, err := svc.ListEvents(context.Background(), models.EventFilter{Cursor: validCursor})
 	if err != nil {
 		t.Fatalf("no esperaba error, obtuve %v", err)

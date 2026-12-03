@@ -102,7 +102,7 @@ func TestAllowedOriginAndCORSMiddleware(t *testing.T) {
 		w.WriteHeader(http.StatusTeapot)
 	}))
 
-	req := httptest.NewRequest(http.MethodOptions, "/api/v1/events", nil)
+	req := httptest.NewRequest(http.MethodOptions, "/api/v1/eventos", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 
@@ -119,7 +119,7 @@ func TestEventController_IngestEvent(t *testing.T) {
 		repo := &mockRepo{}
 		ctrl := newTestEventController(repo)
 		body := `{"timestamp":"2026-10-30T14:30:00Z","level":"info","service":"auth","event_type":"login","message":"ok"}`
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/events", bytes.NewBufferString(body))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/eventos", bytes.NewBufferString(body))
 		rec := httptest.NewRecorder()
 
 		ctrl.IngestEvent(rec, req)
@@ -131,14 +131,14 @@ func TestEventController_IngestEvent(t *testing.T) {
 		if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
 			t.Fatalf("JSON inválido: %v", err)
 		}
-		if !strings.HasPrefix(resp.EventID, "evt_") || resp.Status != "accepted" {
+		if !models.IsUUID(resp.EventID) || resp.Status != "accepted" {
 			t.Errorf("respuesta inesperada: %+v", resp)
 		}
 	})
 
 	t.Run("bad json 400 RFC 9457", func(t *testing.T) {
 		ctrl := newTestEventController(&mockRepo{})
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/events", bytes.NewBufferString("{bad"))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/eventos", bytes.NewBufferString("{bad"))
 		rec := httptest.NewRecorder()
 
 		ctrl.IngestEvent(rec, req)
@@ -154,7 +154,7 @@ func TestEventController_IngestEvent(t *testing.T) {
 	t.Run("validation error 422 RFC 9457", func(t *testing.T) {
 		ctrl := newTestEventController(&mockRepo{})
 		body := `{"timestamp":"2026-10-30T14:30:00Z","level":"invalid","service":"auth","event_type":"login","message":"ok"}`
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/events", bytes.NewBufferString(body))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/eventos", bytes.NewBufferString(body))
 		rec := httptest.NewRecorder()
 
 		ctrl.IngestEvent(rec, req)
@@ -170,7 +170,7 @@ func TestEventController_IngestEvent(t *testing.T) {
 	t.Run("internal error 500 does not leak db details", func(t *testing.T) {
 		ctrl := newTestEventController(&mockRepo{err: errors.New("pq: password authentication failed for postgres")})
 		body := `{"timestamp":"2026-10-30T14:30:00Z","level":"info","service":"auth","event_type":"login","message":"ok"}`
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/events", bytes.NewBufferString(body))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/eventos", bytes.NewBufferString(body))
 		rec := httptest.NewRecorder()
 
 		ctrl.IngestEvent(rec, req)
@@ -185,7 +185,7 @@ func TestEventController_IngestEvent(t *testing.T) {
 		if err := json.NewDecoder(rec.Body).Decode(&problem); err != nil {
 			t.Fatalf("esperaba JSON RFC 9457 válido: %v", err)
 		}
-		if problem.Status != http.StatusInternalServerError || problem.Instance != "/api/v1/events" {
+		if problem.Status != http.StatusInternalServerError || problem.Instance != "/api/v1/eventos" {
 			t.Errorf("problem details inesperado: %+v", problem)
 		}
 	})
@@ -195,7 +195,7 @@ func TestEventController_IngestEventsBatch(t *testing.T) {
 	ctrl := newTestEventController(&mockRepo{})
 
 	body := `{"events":[{"timestamp":"2026-10-30T14:30:00Z","level":"warn","service":"api","event_type":"rate_limit","message":"limit"}]}`
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/events/batch", bytes.NewBufferString(body))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/eventos/lotes", bytes.NewBufferString(body))
 	rec := httptest.NewRecorder()
 	ctrl.IngestEventsBatch(rec, req)
 
@@ -203,7 +203,7 @@ func TestEventController_IngestEventsBatch(t *testing.T) {
 		t.Fatalf("esperaba 202, obtuve %d: %s", rec.Code, rec.Body.String())
 	}
 
-	reqEmpty := httptest.NewRequest(http.MethodPost, "/api/v1/events/batch", bytes.NewBufferString(`{"events":[]}`))
+	reqEmpty := httptest.NewRequest(http.MethodPost, "/api/v1/eventos/lotes", bytes.NewBufferString(`{"events":[]}`))
 	recEmpty := httptest.NewRecorder()
 	ctrl.IngestEventsBatch(recEmpty, reqEmpty)
 	if recEmpty.Code != http.StatusUnprocessableEntity {
@@ -213,7 +213,7 @@ func TestEventController_IngestEventsBatch(t *testing.T) {
 
 func TestEventController_GetEventByID(t *testing.T) {
 	ev := models.Event{
-		EventID:   "evt_abc",
+		EventID:   "550e8400-e29b-41d4-a716-446655440010",
 		Timestamp: time.Now().UTC(),
 		Level:     models.LevelInfo,
 		Service:   "auth",
@@ -223,16 +223,16 @@ func TestEventController_GetEventByID(t *testing.T) {
 	ctrl := newTestEventController(&mockRepo{events: []models.Event{ev}})
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /api/v1/events/{eventId}", ctrl.GetEventByID)
+	mux.HandleFunc("GET /api/v1/eventos/{id}", ctrl.GetEventByID)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/events/evt_abc", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/eventos/550e8400-e29b-41d4-a716-446655440010", nil)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("esperaba 200, obtuve %d", rec.Code)
 	}
 
-	req404 := httptest.NewRequest(http.MethodGet, "/api/v1/events/evt_missing", nil)
+	req404 := httptest.NewRequest(http.MethodGet, "/api/v1/eventos/550e8400-e29b-41d4-a716-446655440011", nil)
 	rec404 := httptest.NewRecorder()
 	mux.ServeHTTP(rec404, req404)
 	if rec404.Code != http.StatusNotFound {
@@ -243,7 +243,7 @@ func TestEventController_GetEventByID(t *testing.T) {
 func TestEventController_ListEvents(t *testing.T) {
 	ctrl := newTestEventController(&mockRepo{events: []models.Event{}})
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/events?limit=10&level=info", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/eventos?limit=10&level=info", nil)
 	rec := httptest.NewRecorder()
 	ctrl.ListEvents(rec, req)
 	if rec.Code != http.StatusOK {
@@ -251,11 +251,11 @@ func TestEventController_ListEvents(t *testing.T) {
 	}
 
 	for _, badQuery := range []string{
-		"/api/v1/events?from=no-es-fecha",
-		"/api/v1/events?to=no-es-fecha",
-		"/api/v1/events?limit=abc",
-		"/api/v1/events?limit=999",
-		"/api/v1/events?level=INVALID",
+		"/api/v1/eventos?from=no-es-fecha",
+		"/api/v1/eventos?to=no-es-fecha",
+		"/api/v1/eventos?limit=abc",
+		"/api/v1/eventos?limit=999",
+		"/api/v1/eventos?level=INVALID",
 	} {
 		r := httptest.NewRequest(http.MethodGet, badQuery, nil)
 		w := httptest.NewRecorder()
@@ -275,28 +275,28 @@ func TestEventController_Dashboard(t *testing.T) {
 		},
 	})
 
-	reqSum := httptest.NewRequest(http.MethodGet, "/api/v1/dashboard/summary?from=2026-10-30T00:00:00Z", nil)
+	reqSum := httptest.NewRequest(http.MethodGet, "/api/v1/tableros/resumen?from=2026-10-30T00:00:00Z", nil)
 	recSum := httptest.NewRecorder()
 	ctrl.GetDashboardSummary(recSum, reqSum)
 	if recSum.Code != http.StatusOK {
 		t.Fatalf("esperaba 200 en summary, obtuve %d", recSum.Code)
 	}
 
-	reqSumBad := httptest.NewRequest(http.MethodGet, "/api/v1/dashboard/summary?from=bad", nil)
+	reqSumBad := httptest.NewRequest(http.MethodGet, "/api/v1/tableros/resumen?from=bad", nil)
 	recSumBad := httptest.NewRecorder()
 	ctrl.GetDashboardSummary(recSumBad, reqSumBad)
 	if recSumBad.Code != http.StatusBadRequest {
 		t.Fatalf("esperaba 400 en summary con fecha inválida, obtuve %d", recSumBad.Code)
 	}
 
-	reqTLMissing := httptest.NewRequest(http.MethodGet, "/api/v1/dashboard/timeline", nil)
+	reqTLMissing := httptest.NewRequest(http.MethodGet, "/api/v1/tableros/linea-tiempo", nil)
 	recTLMissing := httptest.NewRecorder()
 	ctrl.GetDashboardTimeline(recTLMissing, reqTLMissing)
 	if recTLMissing.Code != http.StatusBadRequest {
 		t.Fatalf("esperaba 400 cuando faltan from/to en timeline, obtuve %d", recTLMissing.Code)
 	}
 
-	reqTL := httptest.NewRequest(http.MethodGet, "/api/v1/dashboard/timeline?from=2026-10-30T00:00:00Z&to=2026-10-30T23:59:59Z&interval=hour&group_by=level", nil)
+	reqTL := httptest.NewRequest(http.MethodGet, "/api/v1/tableros/linea-tiempo?from=2026-10-30T00:00:00Z&to=2026-10-30T23:59:59Z&interval=hour&group_by=level", nil)
 	recTL := httptest.NewRecorder()
 	ctrl.GetDashboardTimeline(recTL, reqTL)
 	if recTL.Code != http.StatusOK {

@@ -15,7 +15,7 @@ INSERT INTO audit_events (
 )
 VALUES
     (
-        'demo-event-info',
+        '550e8400-e29b-41d4-a716-446655440000',
         CURRENT_TIMESTAMP - INTERVAL '15 minutes',
         'info',
         'usuarios-service',
@@ -28,7 +28,7 @@ VALUES
         CURRENT_TIMESTAMP - INTERVAL '15 minutes'
     ),
     (
-        'demo-event-warn',
+        '550e8400-e29b-41d4-a716-446655440001',
         CURRENT_TIMESTAMP - INTERVAL '1 hour',
         'warn',
         'pagos-service',
@@ -41,7 +41,7 @@ VALUES
         CURRENT_TIMESTAMP - INTERVAL '1 hour'
     ),
     (
-        'demo-event-error',
+        '550e8400-e29b-41d4-a716-446655440002',
         CURRENT_TIMESTAMP - INTERVAL '2 hours',
         'error',
         'notificaciones-service',
@@ -54,7 +54,7 @@ VALUES
         CURRENT_TIMESTAMP - INTERVAL '2 hours'
     ),
     (
-        'demo-event-debug',
+        '550e8400-e29b-41d4-a716-446655440003',
         CURRENT_TIMESTAMP - INTERVAL '1 day',
         'debug',
         'auditoria-service',
@@ -67,7 +67,7 @@ VALUES
         CURRENT_TIMESTAMP - INTERVAL '1 day'
     ),
     (
-        'demo-event-fatal',
+        '550e8400-e29b-41d4-a716-446655440004',
         CURRENT_TIMESTAMP - INTERVAL '2 days',
         'fatal',
         'reportes-service',

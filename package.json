@@ -6,6 +6,7 @@
     "build": "pnpm --filter frontend build",
     "test:api": "cd apps/api && go test ./...",
     "codegen": "pnpm --filter frontend codegen",
+    "test:externos": "node scripts/test-externos.mjs",
     "typecheck": "pnpm build",
     "test": "pnpm verify",
     "verify": "pnpm build && pnpm test:api"

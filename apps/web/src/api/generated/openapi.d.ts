@@ -81,7 +81,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/events": {
+    "/api/v1/eventos": {
         parameters: {
             query?: never;
             header?: never;
@@ -105,7 +105,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/events/batch": {
+    "/api/v1/eventos/lotes": {
         parameters: {
             query?: never;
             header?: never;
@@ -125,7 +125,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/events/{eventId}": {
+    "/api/v1/eventos/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -145,7 +145,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/dashboard/summary": {
+    "/api/v1/tableros/resumen": {
         parameters: {
             query?: never;
             header?: never;
@@ -165,7 +165,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/dashboard/timeline": {
+    "/api/v1/tableros/linea-tiempo": {
         parameters: {
             query?: never;
             header?: never;
@@ -185,7 +185,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/logs/prueba": {
+    "/api/v1/registros/prueba": {
         parameters: {
             query?: never;
             header?: never;
@@ -205,10 +205,213 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista eventos registrados
+         * @description Retorna eventos con filtros opcionales y paginación por cursor.
+         */
+        get: operations["listEventsLegacy"];
+        put?: never;
+        /**
+         * Registra un evento
+         * @description Recibe un log estructurado enviado por un servicio del ecosistema.
+         */
+        post: operations["ingestEventLegacy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registra un lote de eventos
+         * @description Recibe múltiples logs estructurados en una sola petición. Es útil para integraciones y procesos que envían grandes volúmenes de eventos.
+         */
+        post: operations["ingestEventsBatchLegacy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtiene un evento específico
+         * @description Busca un evento utilizando su identificador único.
+         */
+        get: operations["getEventByIdLegacy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtiene un resumen de actividad
+         * @description Entrega métricas agregadas de los eventos registrados durante el período indicado. Si no se especifica un período, considera todos los eventos registrados.
+         */
+        get: operations["getDashboardSummaryLegacy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtiene la evolución temporal de los eventos
+         * @description Retorna conteos de eventos agrupados por intervalos de tiempo. De forma opcional, permite separar las series por nivel de log o por servicio.
+         */
+        get: operations["getDashboardTimelineLegacy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/logs/prueba": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtiene registros de prueba del backend
+         * @description Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
+         */
+        get: operations["getLogsPruebaLegacy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Datos estructurados enviados por el servicio que origina el evento. */
+        LegacyEventRequest: {
+            /**
+             * Format: date-time
+             * @description Fecha y hora en que ocurrió el evento, en formato ISO 8601.
+             * @example 2026-10-30T14:30:00Z
+             */
+            timestamp: string;
+            level: components["schemas"]["LogLevel"];
+            /**
+             * @description Nombre del servicio que generó el evento.
+             * @example servicio-autenticacion
+             */
+            service: string;
+            /**
+             * @description Categoría o nombre del evento.
+             * @example user_login
+             */
+            event_type: string;
+            /**
+             * @description Descripción legible del evento.
+             * @example Inicio de sesión de usuario exitoso.
+             */
+            message: string;
+            /**
+             * @description Identificador para relacionar eventos de una misma petición.
+             * @example req_8f31a2
+             */
+            request_id?: string;
+            /**
+             * @description Identificador de trazabilidad distribuida, si está disponible.
+             * @example trace_31c9bd
+             */
+            trace_id?: string;
+            /**
+             * @description Componente o módulo que originó el evento.
+             * @example auth-controller
+             */
+            source?: string;
+            /**
+             * @description Datos adicionales específicos del evento.
+             * @example {
+             *       "user_id": "user-123",
+             *       "outcome": "success"
+             *     }
+             */
+            metadata?: {
+                [key: string]: unknown;
+            };
+        };
+        LegacyEvent: components["schemas"]["LegacyEventRequest"] & {
+            /**
+             * @description Identificador asignado por el sistema al evento.
+             * @example evt_01JBF8K7Q2M4X9
+             */
+            event_id: string;
+            /**
+             * Format: date-time
+             * @description Fecha y hora en que la API recibió el evento.
+             * @example 2026-10-30T14:30:02Z
+             */
+            received_at: string;
+        };
+        LegacyEventListResponse: {
+            data: components["schemas"]["LegacyEvent"][];
+            pagination: {
+                /** @example 50 */
+                limit: number;
+                /**
+                 * @description Cursor para obtener la siguiente página; null cuando no hay más resultados.
+                 * @example next_page_cursor
+                 */
+                next_cursor?: string | null;
+            };
+        };
+        LegacyEventBatchRequest: {
+            /** @description Conjunto de hasta 1000 eventos que se enviarán en una única petición. */
+            events: components["schemas"]["LegacyEventRequest"][];
+        };
         /**
          * @description Nivel de severidad del evento.
          * @enum {string}
@@ -266,8 +469,9 @@ export interface components {
         };
         Event: components["schemas"]["EventRequest"] & {
             /**
+             * Format: uuid
              * @description Identificador asignado por el sistema al evento.
-             * @example evt_01JBF8K7Q2M4X9
+             * @example 550e8400-e29b-41d4-a716-446655440000
              */
             event_id: string;
             /**
@@ -278,13 +482,25 @@ export interface components {
             received_at: string;
         };
         EventBatchRequest: {
-            /** @description Conjunto de eventos que se enviarán en una única petición. */
+            /**
+             * @description Conjunto de eventos que se enviarán en una única petición.
+             * @example [
+             *       {
+             *         "timestamp": "2026-10-30T14:30:00Z",
+             *         "level": "info",
+             *         "service": "api",
+             *         "event_type": "login",
+             *         "message": "ok"
+             *       }
+             *     ]
+             */
             events: components["schemas"]["EventRequest"][];
         };
         EventAcceptedResponse: {
             /**
+             * Format: uuid
              * @description Identificador asignado al evento recibido.
-             * @example evt_01JBF8K7Q2M4X9
+             * @example 550e8400-e29b-41d4-a716-446655440000
              */
             event_id: string;
             /**
@@ -300,8 +516,9 @@ export interface components {
         };
         EventBatchAcceptedResponse: {
             /**
+             * Format: uuid
              * @description Identificador asignado al lote recibido.
-             * @example batch_01JBF8K7Q2M4X9
+             * @example 550e8400-e29b-41d4-a716-446655440001
              */
             batch_id: string;
             /**
@@ -427,7 +644,7 @@ export interface components {
             status: number;
             /** @example El campo timestamp debe tener formato ISO 8601. */
             detail?: string;
-            /** @example /api/v1/events */
+            /** @example /api/v1/eventos */
             instance?: string;
         };
     };
@@ -472,7 +689,7 @@ export interface components {
     parameters: {
         /**
          * @description Identificador único del evento.
-         * @example evt_01JBF8K7Q2M4X9
+         * @example 550e8400-e29b-41d4-a716-446655440000
          */
         EventId: string;
         /**
@@ -497,6 +714,14 @@ export interface components {
         Limit: number;
         /** @description Cursor recibido en la respuesta anterior para continuar la paginación. */
         Cursor: string;
+        /** @description Filtra eventos por el nombre del servicio que los generó. */
+        LegacyServiceName: string;
+        /** @description Filtra eventos por su tipo o categoría. */
+        LegacyEventType: string;
+        /** @description Filtra eventos asociados a una petición global o transacción. */
+        LegacyRequestId: string;
+        /** @description Cursor recibido en la respuesta anterior para continuar la paginación. */
+        LegacyCursor: string;
     };
     requestBodies: never;
     headers: never;
@@ -711,9 +936,9 @@ export interface operations {
             path: {
                 /**
                  * @description Identificador único del evento.
-                 * @example evt_01JBF8K7Q2M4X9
+                 * @example 550e8400-e29b-41d4-a716-446655440000
                  */
-                eventId: components["parameters"]["EventId"];
+                id: components["parameters"]["EventId"];
             };
             cookie?: never;
         };
@@ -803,6 +1028,220 @@ export interface operations {
         };
     };
     getLogsPrueba: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Snapshot de los registros de prueba más recientes; puede estar vacío durante los primeros segundos. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogPrueba"][];
+                };
+            };
+        };
+    };
+    listEventsLegacy: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Inicio del período de consulta, en formato ISO 8601.
+                 * @example 2026-10-30T00:00:00Z
+                 */
+                from?: components["parameters"]["From"];
+                /**
+                 * @description Fin del período de consulta, en formato ISO 8601.
+                 * @example 2026-10-30T23:59:59Z
+                 */
+                to?: components["parameters"]["To"];
+                /** @description Filtra eventos por nivel de severidad. */
+                level?: components["parameters"]["LogLevel"];
+                /** @description Filtra eventos por el nombre del servicio que los generó. */
+                service?: components["parameters"]["LegacyServiceName"];
+                /** @description Filtra eventos por su tipo o categoría. */
+                event_type?: components["parameters"]["LegacyEventType"];
+                /** @description Filtra eventos asociados a una petición global o transacción. */
+                request_id?: components["parameters"]["LegacyRequestId"];
+                /** @description Cantidad máxima de eventos por página. */
+                limit?: components["parameters"]["Limit"];
+                /** @description Cursor recibido en la respuesta anterior para continuar la paginación. */
+                cursor?: components["parameters"]["LegacyCursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Eventos obtenidos exitosamente */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegacyEventListResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    ingestEventLegacy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegacyEventRequest"];
+            };
+        };
+        responses: {
+            /** @description Evento recibido para su procesamiento */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAcceptedResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    ingestEventsBatchLegacy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegacyEventBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Lote recibido para su procesamiento */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventBatchAcceptedResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    getEventByIdLegacy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador único del evento. */
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Evento encontrado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegacyEvent"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    getDashboardSummaryLegacy: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Inicio del período de consulta, en formato ISO 8601.
+                 * @example 2026-10-30T00:00:00Z
+                 */
+                from?: components["parameters"]["From"];
+                /**
+                 * @description Fin del período de consulta, en formato ISO 8601.
+                 * @example 2026-10-30T23:59:59Z
+                 */
+                to?: components["parameters"]["To"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen del dashboard obtenido exitosamente */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardSummaryResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    getDashboardTimelineLegacy: {
+        parameters: {
+            query: {
+                /**
+                 * @description Inicio del período consultado, en formato ISO 8601.
+                 * @example 2026-10-30T00:00:00Z
+                 */
+                from: string;
+                /**
+                 * @description Fin del período consultado, en formato ISO 8601.
+                 * @example 2026-10-30T23:59:59Z
+                 */
+                to: string;
+                /** @description Tamaño de cada intervalo de agrupación. */
+                interval?: "minute" | "five_minutes" | "fifteen_minutes" | "hour" | "day";
+                /** @description Campo opcional para separar los resultados en distintas series. */
+                group_by?: "none" | "level" | "service";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Serie temporal obtenida exitosamente */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardTimelineResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    getLogsPruebaLegacy: {
         parameters: {
             query?: never;
             header?: never;
