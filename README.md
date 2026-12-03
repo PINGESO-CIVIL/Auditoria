@@ -84,7 +84,7 @@ auditoria/
 │   │   │   ├── tarea.go                      # Entidad heredada Tarea
 │   │   │   └── tarea_test.go                 # Pruebas de estructura Tarea
 │   │   ├── Dockerfile                        # Multi-stage build con usuario no-root numérico (10001:10001)
-│   │   ├── go.mod                            # Módulos Go (Go 1.26.0 + toolchain go1.26.5, pgx v5.10.0)
+│   │   ├── go.mod                            # Módulos Go (Go 1.26.0 + toolchain go1.26.11, pgx v5.10.0)
 │   │   ├── go.sum                            # Checksums verificados de dependencias
 │   │   ├── main.go                           # Punto de entrada de la API (/healthz, /readyz, /api/v1/*)
 │   │   └── main_test.go                      # Pruebas de liveness, readiness, CORS y enrutamiento
@@ -128,7 +128,7 @@ auditoria/
 
 | Componente | Tecnología / Versión | Consideraciones del Estándar DAS |
 | :--- | :--- | :--- |
-| **Backend** | Go `1.26.5` | `go 1.26.0` con `toolchain go1.26.5`, según la versión exacta fijada por el DAS. |
+| **Backend** | Go `1.26.11` | `go 1.26.0` con `toolchain go1.26.11` para usar la versión del toolchain fijada para el backend. |
 | **Driver BD** | `github.com/jackc/pgx/v5` `v5.10.0` | Versión exacta exigida en la pauta oficial, libre de vulnerabilidades críticas. |
 | **Frontend** | React `19.2.8` + Vite `8.1.5` | Dependencias fijadas en el catálogo pnpm; servido por Nginx no privilegiado (`UID 101:101`) en `8080`. |
 | **Base de Datos** | PostgreSQL `17.11` | Contenedor aislado en Compose con healthcheck `pg_isready` y tabla `audit_events` con índices y columna `JSONB`. |
