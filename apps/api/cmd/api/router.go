@@ -33,6 +33,14 @@ func setupRouterWithAuthenticator(authenticator permissionAuthorizer) http.Handl
 	legacyEventCtrl := controllers.NewEventController(service.NewLegacyEventService(repo))
 
 	mux := http.NewServeMux()
+	mux.Handle("GET /api/v1/formularios/auditoria", requirePermission(authenticator, "auditoria:consultar",
+		controllers.NewAuditoriaFormulariosHandler(os.Getenv("FORMULARIOS_URL"))))
+	mux.Handle("GET /api/v1/eventos/{id}/lote-gestor-informacion", requirePermission(authenticator, "auditoria:consultar",
+		eventCtrl.LoteGestorInformacion(os.Getenv("GESTOR_INFORMACION_URL"))))
+	mux.Handle("GET /api/v1/eventos/{id}/extraccion-ocr", requirePermission(authenticator, "auditoria:consultar",
+		eventCtrl.ExtraccionOCR(os.Getenv("EXTRACTOR_OCR_URL"))))
+	mux.Handle("GET /api/v1/eventos/{id}/documento", requirePermission(authenticator, "auditoria:consultar",
+		eventCtrl.DocumentoGestor(os.Getenv("GESTOR_DOCUMENTAL_URL"))))
 	registerProtected := func(current, legacy, permission string, handler http.HandlerFunc) {
 		protected := requirePermission(authenticator, permission, handler)
 		mux.Handle(current, protected)
@@ -79,7 +87,8 @@ func requirePermission(authenticator permissionAuthorizer, permission string, ne
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if _, err := authenticator.Authorize(r, permission); err != nil {
+		subject, err := authenticator.Authorize(r, permission)
+		if err != nil {
 			if errors.Is(err, auth.ErrForbidden) {
 				controllers.WriteProblem(w, r, http.StatusForbidden, "Forbidden", "el token no tiene el permiso requerido")
 				return
@@ -87,7 +96,7 @@ func requirePermission(authenticator permissionAuthorizer, permission string, ne
 			controllers.WriteProblem(w, r, http.StatusUnauthorized, "Unauthorized", "se requiere un JWT válido")
 			return
 		}
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, r.WithContext(auth.WithActorSubject(r.Context(), subject)))
 	})
 }
 

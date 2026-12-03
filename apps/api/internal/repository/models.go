@@ -11,15 +11,16 @@ import (
 )
 
 type AuditEvent struct {
-	EventID    string
-	Timestamp  time.Time
-	Level      string
-	Service    string
-	EventType  string
-	Message    string
-	RequestID  sql.NullString
-	TraceID    sql.NullString
-	Source     sql.NullString
-	Metadata   json.RawMessage
-	ReceivedAt time.Time
+	EventID      string
+	Timestamp    time.Time
+	Level        string
+	Service      string
+	EventType    string
+	Message      string
+	RequestID    sql.NullString
+	TraceID      sql.NullString
+	Source       sql.NullString
+	Metadata     json.RawMessage
+	ReceivedAt   time.Time
+	ActorSubject sql.NullString
 }

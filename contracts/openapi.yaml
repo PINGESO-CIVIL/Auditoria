@@ -517,6 +517,190 @@ paths:
                 items:
                   $ref: '#/components/schemas/LogPrueba'
 
+  /api/v1/formularios/auditoria:
+    get:
+      summary: Consulta el historial de cambios de Formularios
+      operationId: consultarAuditoriaFormularios
+      x-permission: auditoria:consultar
+      description: Consulta de solo lectura. Formularios requiere además el permiso formularios:administrar.
+      parameters:
+        - name: recurso
+          in: query
+          schema: {type: string, enum: [formulario, version, respuesta]}
+        - name: recurso_id
+          in: query
+          schema: {type: string, format: uuid}
+        - name: actor_id
+          in: query
+          schema: {type: string, format: uuid}
+        - name: accion
+          in: query
+          schema: {type: string, maxLength: 40, pattern: '^[a-z_]+$'}
+        - name: limite
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        - name: desplazamiento
+          in: query
+          schema: {type: integer, minimum: 0, maximum: 10000, default: 0}
+      responses:
+        '200':
+          description: Página del historial de Formularios
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [elementos, limite, desplazamiento, total]
+                properties:
+                  elementos:
+                    type: array
+                    items:
+                      type: object
+                      required: [accion, actor_id, ocurrido_en, recurso, recurso_id]
+                      properties:
+                        accion: {type: string}
+                        actor_id: {type: string, format: uuid}
+                        ocurrido_en: {type: string, format: date-time}
+                        recurso: {type: string}
+                        recurso_id: {type: string, format: uuid}
+                        request_id: {type: string}
+                  limite: {type: integer}
+                  desplazamiento: {type: integer}
+                  total: {type: integer}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: Sesión ausente o rechazada
+        '403':
+          description: Permisos insuficientes
+        '502':
+          description: Fallo de comunicación o respuesta inesperada del proveedor
+        '503':
+          description: Consulta sin configurar o proveedor no disponible
+        '504':
+          description: Formularios no respondió dentro de cinco segundos
+
+  /api/v1/eventos/{id}/lote-gestor-informacion:
+    get:
+      summary: Consulta el resumen del lote de Gestor de Información vinculado al evento
+      operationId: consultarLoteGestorInformacion
+      x-permission: auditoria:consultar
+      description: Lectura externa con el permiso lotes:leer. El evento debe referenciar el lote en metadata.lote_id.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Resumen del lote vinculado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, creado_en, recibidos, aceptados, rechazados]
+                properties:
+                  id: {type: string, format: uuid}
+                  creado_en: {type: string, format: date-time}
+                  recibidos: {type: integer}
+                  aceptados: {type: integer}
+                  rechazados: {type: integer}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Sesión ausente o rechazada
+        '403':
+          description: Permisos insuficientes
+        '404':
+          description: Evento o lote inexistente, o evento sin vínculo
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Fallo de comunicación o respuesta inesperada del proveedor
+        '503':
+          description: Consulta sin configurar o proveedor no disponible
+        '504':
+          description: El proveedor no respondió dentro de cinco segundos
+
+  /api/v1/eventos/{id}/extraccion-ocr:
+    get:
+      summary: Consulta la extracción OCR vinculada al evento
+      operationId: consultarExtraccionOCR
+      x-permission: auditoria:consultar
+      description: Lectura con el permiso extracciones:leer. El evento de extractor-ocr referencia el UUID en metadata.extraccion_id.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Resumen de la extracción vinculada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, estado, fecha_creacion]
+                properties:
+                  id: {type: string, format: uuid}
+                  estado: {type: string, enum: [procesando, completado, fallido]}
+                  fecha_creacion: {type: string, format: date-time}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Sesión ausente o rechazada
+        '403':
+          description: Permisos insuficientes
+        '404':
+          description: Evento o extracción inexistente, o evento sin vínculo
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Fallo de comunicación o respuesta inesperada del proveedor
+        '503':
+          description: Consulta sin configurar o proveedor no disponible
+        '504':
+          description: El proveedor no respondió dentro de cinco segundos
+
+  /api/v1/eventos/{id}/documento:
+    get:
+      summary: Consulta el documento de Gestor Documental vinculado al evento
+      operationId: consultarDocumentoVinculado
+      x-permission: auditoria:consultar
+      description: Lectura con el permiso documentos:leer y el alcance de propietario del proveedor. El evento referencia el UUID en metadata.documento_id.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Resumen de metadatos del documento vinculado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, tipo, tamano, creado_en]
+                properties:
+                  id: {type: string, format: uuid}
+                  tipo: {type: string}
+                  tamano: {type: integer, minimum: 0, description: Tamaño en bytes}
+                  creado_en: {type: string, format: date-time}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Sesión ausente o rechazada
+        '403':
+          description: Permisos insuficientes
+        '404':
+          description: Evento o documento inaccesible, o evento sin vínculo
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Fallo de comunicación o respuesta inesperada del proveedor
+        '503':
+          description: Consulta sin configurar o proveedor no disponible
+        '504':
+          description: El proveedor no respondió dentro de cinco segundos
+
 components:
   parameters:
     EventId:

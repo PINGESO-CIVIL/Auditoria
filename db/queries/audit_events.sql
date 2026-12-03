@@ -1,8 +1,8 @@
 -- name: InsertEvent :exec
 INSERT INTO audit_events (
     event_id, timestamp, level, service, event_type, message,
-    request_id, trace_id, source, metadata, received_at
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+    request_id, trace_id, source, metadata, received_at, actor_subject
+) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
 
 -- name: GetEventByID :one
 SELECT * FROM audit_events

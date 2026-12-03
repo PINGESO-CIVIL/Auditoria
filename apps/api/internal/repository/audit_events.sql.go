@@ -115,7 +115,7 @@ func (q *Queries) CountEventsByService(ctx context.Context, arg CountEventsBySer
 }
 
 const getEventByID = `-- name: GetEventByID :one
-SELECT event_id, timestamp, level, service, event_type, message, request_id, trace_id, source, metadata, received_at FROM audit_events
+SELECT event_id, timestamp, level, service, event_type, message, request_id, trace_id, source, metadata, received_at, actor_subject FROM audit_events
 WHERE event_id = $1
 `
 
@@ -134,6 +134,7 @@ func (q *Queries) GetEventByID(ctx context.Context, eventID string) (AuditEvent,
 		&i.Source,
 		&i.Metadata,
 		&i.ReceivedAt,
+		&i.ActorSubject,
 	)
 	return i, err
 }
@@ -202,22 +203,23 @@ func (q *Queries) GetEventTimeline(ctx context.Context, arg GetEventTimelinePara
 const insertEvent = `-- name: InsertEvent :exec
 INSERT INTO audit_events (
     event_id, timestamp, level, service, event_type, message,
-    request_id, trace_id, source, metadata, received_at
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+    request_id, trace_id, source, metadata, received_at, actor_subject
+) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 `
 
 type InsertEventParams struct {
-	EventID    string
-	Timestamp  time.Time
-	Level      string
-	Service    string
-	EventType  string
-	Message    string
-	RequestID  sql.NullString
-	TraceID    sql.NullString
-	Source     sql.NullString
-	Metadata   json.RawMessage
-	ReceivedAt time.Time
+	EventID      string
+	Timestamp    time.Time
+	Level        string
+	Service      string
+	EventType    string
+	Message      string
+	RequestID    sql.NullString
+	TraceID      sql.NullString
+	Source       sql.NullString
+	Metadata     json.RawMessage
+	ReceivedAt   time.Time
+	ActorSubject sql.NullString
 }
 
 func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) error {
@@ -233,12 +235,13 @@ func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) error 
 		arg.Source,
 		arg.Metadata,
 		arg.ReceivedAt,
+		arg.ActorSubject,
 	)
 	return err
 }
 
 const listEvents = `-- name: ListEvents :many
-SELECT event_id, timestamp, level, service, event_type, message, request_id, trace_id, source, metadata, received_at FROM audit_events
+SELECT event_id, timestamp, level, service, event_type, message, request_id, trace_id, source, metadata, received_at, actor_subject FROM audit_events
 WHERE ($1::timestamptz IS NULL OR timestamp >= $1)
   AND ($2::timestamptz IS NULL OR timestamp <= $2)
   AND ($3::text IS NULL OR level = $3)
@@ -296,6 +299,7 @@ func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Audit
 			&i.Source,
 			&i.Metadata,
 			&i.ReceivedAt,
+			&i.ActorSubject,
 		); err != nil {
 			return nil, err
 		}

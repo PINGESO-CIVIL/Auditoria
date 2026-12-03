@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"auditoria/internal/auth"
 	"auditoria/internal/repository"
 	"auditoria/models"
 )
@@ -104,17 +105,18 @@ func insertEvent(ctx context.Context, queries *repository.Queries, event models.
 		return err
 	}
 	return queries.InsertEvent(ctx, repository.InsertEventParams{
-		EventID:    event.EventID,
-		Timestamp:  event.Timestamp.UTC(),
-		Level:      event.Level,
-		Service:    event.Service,
-		EventType:  event.EventType,
-		Message:    event.Message,
-		RequestID:  nullableString(event.RequestID),
-		TraceID:    nullableString(event.TraceID),
-		Source:     nullableString(event.Source),
-		Metadata:   metadata,
-		ReceivedAt: event.ReceivedAt.UTC(),
+		EventID:      event.EventID,
+		Timestamp:    event.Timestamp.UTC(),
+		Level:        event.Level,
+		Service:      event.Service,
+		EventType:    event.EventType,
+		Message:      event.Message,
+		RequestID:    nullableString(event.RequestID),
+		TraceID:      nullableString(event.TraceID),
+		Source:       nullableString(event.Source),
+		Metadata:     metadata,
+		ReceivedAt:   event.ReceivedAt.UTC(),
+		ActorSubject: nullableString(auth.ActorSubject(ctx)),
 	})
 }
 

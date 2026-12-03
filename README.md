@@ -17,6 +17,56 @@ La vista general del frontend consulta los eventos reales y los agregados del ba
 La pestaña `Logs de prueba` continúa siendo temporal y en memoria, separada de la
 bitácora persistente de auditoría.
 
+### Historial de Formularios
+
+`GET /api/v1/formularios/auditoria?limite=20&desplazamiento=0` consulta
+`GET /api/auditoria` en `FORMULARIOS_URL`. También acepta `recurso`,
+`recurso_id`, `actor_id` y `accion`. El JWT debe tener
+`auditoria:consultar` y `formularios:administrar`. Auditoría reenvía el JWT
+y `X-Request-Id` y devuelve la página del proveedor sin guardar los registros.
+Un proveedor inaccesible produce `502` y una espera superior a 5 segundos
+produce `504`.
+
+### Lotes de Gestor de Información
+
+`GET /api/v1/eventos/{id}/lote-gestor-informacion` busca el evento de
+Auditoría por su UUID. La convención de vínculo es `service: gestor-de-info`
+y `metadata.lote_id` con el UUID devuelto por Gestor de Información.
+Ese UUID corresponde al lote del proveedor, mientras que el `id` de la ruta
+corresponde al evento local. Los eventos sin vínculo se responden con `404`.
+
+La consulta usa `GESTOR_INFORMACION_URL` y requiere `auditoria:consultar` y
+`lotes:leer`. Devuelve el identificador, la fecha de creación y los conteos
+del lote. La llamada no importa registros ni guarda datos.
+
+### Extracciones OCR
+
+`GET /api/v1/eventos/{id}/extraccion-ocr` busca el evento local de Auditoría
+y usa `EXTRACTOR_OCR_URL` para consultar el detalle de la extracción.
+El productor debe registrar `service: extractor-ocr` y especificar en
+`metadata.extraccion_id` el UUID `id` devuelto al crear la extracción.
+El Extractor guarda su propia auditoría. La copia revisada no publica
+automáticamente esos eventos en Auditoría.
+
+Auditoría exige `auditoria:consultar`. Extractor OCR concede
+`extracciones:leer` a los roles `admin`, `operador` y `consulta` del JWT.
+La respuesta
+solo incluye el UUID externo, estado y fecha de creación. La consulta
+no guarda registros ni expone el texto reconocido.
+
+### Documentos vinculados
+
+`GET /api/v1/eventos/{id}/documento` busca el evento local y consulta
+`GET /api/v1/documentos/{id}` en `GESTOR_DOCUMENTAL_URL` con el UUID externo.
+El productor debe enviar `service: gestor-documental` y poner en
+`metadata.documento_id` el `id` que devuelve Gestor Documental al cargar
+el archivo. El Gestor registra la carga en su propia auditoría. La copia
+revisada no publica automáticamente ese evento en Auditoría.
+
+Auditoría exige `auditoria:consultar` y Gestor Documental exige
+`documentos:leer` y comprueba la propiedad del documento. El resumen
+incluye el UUID, tipo, tamaño en bytes y fecha de creación.
+
 Para levantar el entorno local:
 
 ```bash

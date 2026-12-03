@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"auditoria/internal/auth"
 	"auditoria/models"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -90,7 +91,7 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 		EventType:  "login",
 		Message:    "evento 1",
 		RequestID:  "req_test_1",
-		Metadata:   map[string]any{"ok": true},
+		Metadata:   map[string]any{"ok": true, "actor_subject": "suplantado"},
 		ReceivedAt: baseTS.Add(time.Second),
 	}
 	ev2 := models.Event{
@@ -100,21 +101,32 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 		Service:    "svc-test-int",
 		EventType:  "login_fail",
 		Message:    "evento 2",
+		Metadata:   map[string]any{"actor_subject": "suplantado"},
 		ReceivedAt: baseTS.Add(10*time.Minute + time.Second),
 	}
 
-	if err := repo.InsertEvent(context.Background(), ev1); err != nil {
+	const subject = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+	ctx := auth.WithActorSubject(context.Background(), subject)
+	if err := repo.InsertEvent(ctx, ev1); err != nil {
 		t.Fatalf("error en InsertEvent: %v", err)
 	}
 	t.Cleanup(func() {
 		_, _ = db.Exec("DELETE FROM audit_events WHERE event_id = $1", ev1.EventID)
 	})
-	if err := repo.InsertEventsBatch(context.Background(), []models.Event{ev2}); err != nil {
+	if err := repo.InsertEventsBatch(ctx, []models.Event{ev2}); err != nil {
 		t.Fatalf("error en InsertEventsBatch: %v", err)
 	}
 	t.Cleanup(func() {
 		_, _ = db.Exec("DELETE FROM audit_events WHERE event_id = $1", ev2.EventID)
 	})
+
+	for _, id := range []string{ev1.EventID, ev2.EventID} {
+		var actor sql.NullString
+		err := db.QueryRowContext(ctx, "SELECT actor_subject FROM audit_events WHERE event_id = $1", id).Scan(&actor)
+		if err != nil || !actor.Valid || actor.String != subject {
+			t.Fatalf("actor inesperado para %s: %v, error: %v", id, actor, err)
+		}
+	}
 
 	got, err := repo.GetEventByID(context.Background(), ev1.EventID)
 	if err != nil {

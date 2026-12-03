@@ -329,6 +329,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/formularios/auditoria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta el historial de cambios de Formularios
+         * @description Consulta de solo lectura. Formularios requiere además el permiso formularios:administrar.
+         */
+        get: operations["consultarAuditoriaFormularios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/lote-gestor-informacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta el resumen del lote de Gestor de Información vinculado al evento
+         * @description Lectura externa con el permiso lotes:leer. El evento debe referenciar el lote en metadata.lote_id.
+         */
+        get: operations["consultarLoteGestorInformacion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/extraccion-ocr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta la extracción OCR vinculada al evento
+         * @description Lectura con el permiso extracciones:leer. El evento de extractor-ocr referencia el UUID en metadata.extraccion_id.
+         */
+        get: operations["consultarExtraccionOCR"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/documento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta el documento de Gestor Documental vinculado al evento
+         * @description Lectura con el permiso documentos:leer y el alcance de propietario del proveedor. El evento referencia el UUID en metadata.documento_id.
+         */
+        get: operations["consultarDocumentoVinculado"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1258,6 +1338,321 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LogPrueba"][];
                 };
+            };
+        };
+    };
+    consultarAuditoriaFormularios: {
+        parameters: {
+            query?: {
+                recurso?: "formulario" | "version" | "respuesta";
+                recurso_id?: string;
+                actor_id?: string;
+                accion?: string;
+                limite?: number;
+                desplazamiento?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página del historial de Formularios */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        elementos: {
+                            accion: string;
+                            /** Format: uuid */
+                            actor_id: string;
+                            /** Format: date-time */
+                            ocurrido_en: string;
+                            recurso: string;
+                            /** Format: uuid */
+                            recurso_id: string;
+                            request_id?: string;
+                        }[];
+                        limite: number;
+                        desplazamiento: number;
+                        total: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Sesión ausente o rechazada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permisos insuficientes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            /** @description Fallo de comunicación o respuesta inesperada del proveedor */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Consulta sin configurar o proveedor no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Formularios no respondió dentro de cinco segundos */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarLoteGestorInformacion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Identificador único del evento.
+                 * @example 550e8400-e29b-41d4-a716-446655440000
+                 */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen del lote vinculado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        creado_en: string;
+                        recibidos: number;
+                        aceptados: number;
+                        rechazados: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Sesión ausente o rechazada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permisos insuficientes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Evento o lote inexistente, o evento sin vínculo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+            /** @description Fallo de comunicación o respuesta inesperada del proveedor */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Consulta sin configurar o proveedor no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El proveedor no respondió dentro de cinco segundos */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarExtraccionOCR: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Identificador único del evento.
+                 * @example 550e8400-e29b-41d4-a716-446655440000
+                 */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen de la extracción vinculada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        estado: "procesando" | "completado" | "fallido";
+                        /** Format: date-time */
+                        fecha_creacion: string;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Sesión ausente o rechazada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permisos insuficientes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Evento o extracción inexistente, o evento sin vínculo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+            /** @description Fallo de comunicación o respuesta inesperada del proveedor */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Consulta sin configurar o proveedor no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El proveedor no respondió dentro de cinco segundos */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarDocumentoVinculado: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Identificador único del evento.
+                 * @example 550e8400-e29b-41d4-a716-446655440000
+                 */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen de metadatos del documento vinculado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        tipo: string;
+                        /** @description Tamaño en bytes */
+                        tamano: number;
+                        /** Format: date-time */
+                        creado_en: string;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Sesión ausente o rechazada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permisos insuficientes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Evento o documento inaccesible, o evento sin vínculo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+            /** @description Fallo de comunicación o respuesta inesperada del proveedor */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Consulta sin configurar o proveedor no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El proveedor no respondió dentro de cinco segundos */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
