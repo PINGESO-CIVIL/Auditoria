@@ -81,7 +81,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/events": {
+    "/api/v1/eventos": {
         parameters: {
             query?: never;
             header?: never;
@@ -105,7 +105,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/events/batch": {
+    "/api/v1/eventos/lotes": {
         parameters: {
             query?: never;
             header?: never;
@@ -125,7 +125,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/events/{eventId}": {
+    "/api/v1/eventos/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -145,7 +145,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/dashboard/summary": {
+    "/api/v1/tableros/resumen": {
         parameters: {
             query?: never;
             header?: never;
@@ -165,7 +165,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/dashboard/timeline": {
+    "/api/v1/tableros/linea-tiempo": {
         parameters: {
             query?: never;
             header?: never;
@@ -185,7 +185,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/logs/prueba": {
+    "/api/v1/registros/prueba": {
         parameters: {
             query?: never;
             header?: never;
@@ -266,8 +266,9 @@ export interface components {
         };
         Event: components["schemas"]["EventRequest"] & {
             /**
+             * Format: uuid
              * @description Identificador asignado por el sistema al evento.
-             * @example evt_01JBF8K7Q2M4X9
+             * @example 550e8400-e29b-41d4-a716-446655440000
              */
             event_id: string;
             /**
@@ -278,13 +279,25 @@ export interface components {
             received_at: string;
         };
         EventBatchRequest: {
-            /** @description Conjunto de eventos que se enviarán en una única petición. */
+            /**
+             * @description Conjunto de eventos que se enviarán en una única petición.
+             * @example [
+             *       {
+             *         "timestamp": "2026-10-30T14:30:00Z",
+             *         "level": "info",
+             *         "service": "api",
+             *         "event_type": "login",
+             *         "message": "ok"
+             *       }
+             *     ]
+             */
             events: components["schemas"]["EventRequest"][];
         };
         EventAcceptedResponse: {
             /**
+             * Format: uuid
              * @description Identificador asignado al evento recibido.
-             * @example evt_01JBF8K7Q2M4X9
+             * @example 550e8400-e29b-41d4-a716-446655440000
              */
             event_id: string;
             /**
@@ -300,8 +313,9 @@ export interface components {
         };
         EventBatchAcceptedResponse: {
             /**
+             * Format: uuid
              * @description Identificador asignado al lote recibido.
-             * @example batch_01JBF8K7Q2M4X9
+             * @example 550e8400-e29b-41d4-a716-446655440001
              */
             batch_id: string;
             /**
@@ -427,7 +441,7 @@ export interface components {
             status: number;
             /** @example El campo timestamp debe tener formato ISO 8601. */
             detail?: string;
-            /** @example /api/v1/events */
+            /** @example /api/v1/eventos */
             instance?: string;
         };
     };
@@ -472,7 +486,7 @@ export interface components {
     parameters: {
         /**
          * @description Identificador único del evento.
-         * @example evt_01JBF8K7Q2M4X9
+         * @example 550e8400-e29b-41d4-a716-446655440000
          */
         EventId: string;
         /**
@@ -711,9 +725,9 @@ export interface operations {
             path: {
                 /**
                  * @description Identificador único del evento.
-                 * @example evt_01JBF8K7Q2M4X9
+                 * @example 550e8400-e29b-41d4-a716-446655440000
                  */
-                eventId: components["parameters"]["EventId"];
+                id: components["parameters"]["EventId"];
             };
             cookie?: never;
         };

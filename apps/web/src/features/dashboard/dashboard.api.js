@@ -24,10 +24,10 @@ export async function getDashboardData() {
   const period = periodForLastDays()
   const query = new URLSearchParams(period)
   const [events, summary, timeline] = await Promise.all([
-    requestJson(`/api/v1/events?${query.toString()}&limit=100`),
-    requestJson(`/api/v1/dashboard/summary?${query.toString()}`),
+    requestJson(`/api/v1/eventos?${query.toString()}&limit=100`),
+    requestJson(`/api/v1/tableros/resumen?${query.toString()}`),
     requestJson(
-      `/api/v1/dashboard/timeline?${query.toString()}&interval=day&group_by=level`,
+      `/api/v1/tableros/linea-tiempo?${query.toString()}&interval=day&group_by=level`,
     ),
   ])
 

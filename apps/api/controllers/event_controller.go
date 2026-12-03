@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"auditoria/internal/api"
 	"auditoria/internal/repository"
 	"auditoria/internal/service"
 	"auditoria/models"
@@ -67,7 +68,7 @@ func parseOptionalTimeParam(r *http.Request, name string) (*time.Time, error) {
 
 func (c *EventController) IngestEvent(w http.ResponseWriter, r *http.Request) {
 	SetCORS(w)
-	var req models.EventRequest
+	var req api.EventRequest
 	if err := ReadJSONLimited(w, r, &req, MaxEventBodyBytes); err != nil {
 		c.handleDecodeError(w, r, err)
 		return
@@ -83,7 +84,7 @@ func (c *EventController) IngestEvent(w http.ResponseWriter, r *http.Request) {
 
 func (c *EventController) IngestEventsBatch(w http.ResponseWriter, r *http.Request) {
 	SetCORS(w)
-	var req models.EventBatchRequest
+	var req api.EventBatchRequest
 	if err := ReadJSONLimited(w, r, &req, MaxBatchBodyBytes); err != nil {
 		c.handleDecodeError(w, r, err)
 		return
@@ -99,7 +100,7 @@ func (c *EventController) IngestEventsBatch(w http.ResponseWriter, r *http.Reque
 
 func (c *EventController) GetEventByID(w http.ResponseWriter, r *http.Request) {
 	SetCORS(w)
-	eventID := r.PathValue("eventId")
+	eventID := r.PathValue("id")
 	ev, err := c.service.GetEventByID(r.Context(), eventID)
 	if err != nil {
 		c.handleServiceError(w, r, err)

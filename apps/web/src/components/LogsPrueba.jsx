@@ -24,7 +24,7 @@ export default function LogsPrueba() {
 
     async function cargarLogs() {
       try {
-        const respuesta = await fetch('/api/v1/logs/prueba', {
+        const respuesta = await fetch('/api/v1/registros/prueba', {
           signal: controller.signal,
         })
         if (!respuesta.ok) {
@@ -115,7 +115,7 @@ export default function LogsPrueba() {
           <div className="panel-encabezado">
             <div>
               <h2 id="titulo-logs">Registros emitidos por el backend</h2>
-              <p>GET /api/v1/logs/prueba</p>
+              <p>GET /api/v1/registros/prueba</p>
             </div>
             <div className="acciones-logs">
               <span className="contador-eventos">

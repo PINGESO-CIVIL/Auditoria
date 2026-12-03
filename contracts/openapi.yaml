@@ -20,9 +20,9 @@ servers:
 tags:
   - name: Eventos
     description: Ingesta y consulta de logs estructurados de eventos
-  - name: Dashboard
+  - name: Tableros
     description: Métricas y series agregadas para visualizar la actividad del ecosistema
-  - name: Logs
+  - name: Registros
     description: Registros de prueba emitidos en memoria por el backend
   - name: Salud
     description: Verificaciones de salud y observabilidad mínima
@@ -35,6 +35,7 @@ paths:
       summary: Liveness check
       description: Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo.
       operationId: getHealthz
+      x-permission: public
       responses:
         '200':
           description: Servicio vivo
@@ -51,6 +52,7 @@ paths:
       summary: Readiness check
       description: Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
       operationId: getReadyz
+      x-permission: public
       responses:
         '200':
           description: Base de datos lista
@@ -69,6 +71,7 @@ paths:
       summary: Documentación interactiva de la API
       description: Disponible únicamente en entornos de desarrollo.
       operationId: getApiDocs
+      x-permission: public
       responses:
         '200':
           description: Página HTML de documentación
@@ -85,6 +88,7 @@ paths:
         - Salud
       summary: Especificación OpenAPI publicada
       operationId: getOpenApiSpec
+      x-permission: public
       responses:
         '200':
           description: Contrato OpenAPI 3.1
@@ -95,13 +99,14 @@ paths:
         '404':
           description: Contrato no disponible
 
-  /api/v1/events:
+  /api/v1/eventos:
     post:
       tags:
         - Eventos
       summary: Registra un evento
       description: Recibe un log estructurado enviado por un servicio del ecosistema.
       operationId: ingestEvent
+      x-permission: auditoria:operar
       requestBody:
         required: true
         content:
@@ -128,6 +133,7 @@ paths:
       summary: Lista eventos registrados
       description: Retorna eventos con filtros opcionales y paginación por cursor.
       operationId: listEvents
+      x-permission: auditoria:consultar
       parameters:
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
@@ -149,7 +155,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/events/batch:
+  /api/v1/eventos/lotes:
     post:
       tags:
         - Eventos
@@ -158,6 +164,7 @@ paths:
         Recibe múltiples logs estructurados en una sola petición. Es útil para
         integraciones y procesos que envían grandes volúmenes de eventos.
       operationId: ingestEventsBatch
+      x-permission: auditoria:operar
       requestBody:
         required: true
         content:
@@ -178,13 +185,14 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/events/{eventId}:
+  /api/v1/eventos/{id}:
     get:
       tags:
         - Eventos
       summary: Obtiene un evento específico
       description: Busca un evento utilizando su identificador único.
       operationId: getEventById
+      x-permission: auditoria:consultar
       parameters:
         - $ref: '#/components/parameters/EventId'
       responses:
@@ -199,16 +207,17 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/dashboard/summary:
+  /api/v1/tableros/resumen:
     get:
       tags:
-        - Dashboard
+        - Tableros
       summary: Obtiene un resumen de actividad
       description: >-
         Entrega métricas agregadas de los eventos registrados durante el período
         indicado. Si no se especifica un período, considera todos los eventos
         registrados.
       operationId: getDashboardSummary
+      x-permission: auditoria:consultar
       parameters:
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
@@ -224,15 +233,16 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/dashboard/timeline:
+  /api/v1/tableros/linea-tiempo:
     get:
       tags:
-        - Dashboard
+        - Tableros
       summary: Obtiene la evolución temporal de los eventos
       description: >-
         Retorna conteos de eventos agrupados por intervalos de tiempo. De forma
         opcional, permite separar las series por nivel de log o por servicio.
       operationId: getDashboardTimeline
+      x-permission: auditoria:consultar
       parameters:
         - name: from
           in: query
@@ -278,13 +288,14 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/logs/prueba:
+  /api/v1/registros/prueba:
     get:
       tags:
-        - Logs
+        - Registros
       summary: Obtiene registros de prueba del backend
       description: Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
       operationId: getLogsPrueba
+      x-permission: auditoria:consultar
       responses:
         '200':
           description: Snapshot de los registros de prueba más recientes; puede estar vacío durante los primeros segundos.
@@ -298,13 +309,14 @@ paths:
 components:
   parameters:
     EventId:
-      name: eventId
+      name: id
       in: path
       required: true
       description: Identificador único del evento.
       schema:
         type: string
-      example: evt_01JBF8K7Q2M4X9
+        format: uuid
+      example: 550e8400-e29b-41d4-a716-446655440000
 
     From:
       name: from
@@ -341,6 +353,7 @@ components:
       description: Filtra eventos por el nombre del servicio que los generó.
       schema:
         type: string
+        maxLength: 128
 
     EventType:
       name: event_type
@@ -349,6 +362,7 @@ components:
       description: Filtra eventos por su tipo o categoría.
       schema:
         type: string
+        maxLength: 128
 
     RequestId:
       name: request_id
@@ -357,6 +371,7 @@ components:
       description: Filtra eventos asociados a una petición global o transacción.
       schema:
         type: string
+        maxLength: 128
 
     Limit:
       name: limit
@@ -376,6 +391,8 @@ components:
       description: Cursor recibido en la respuesta anterior para continuar la paginación.
       schema:
         type: string
+        maxLength: 512
+        pattern: '^[A-Za-z0-9_-]+$'
 
   schemas:
     LogLevel:
@@ -403,26 +420,38 @@ components:
         service:
           type: string
           description: Nombre del servicio que generó el evento.
+          minLength: 1
+          maxLength: 128
+          pattern: '\S'
           example: servicio-autenticacion
         event_type:
           type: string
           description: Categoría o nombre del evento.
+          minLength: 1
+          maxLength: 128
+          pattern: '\S'
           example: user_login
         message:
           type: string
           description: Descripción legible del evento.
+          minLength: 1
+          maxLength: 2048
+          pattern: '\S'
           example: Inicio de sesión de usuario exitoso.
         request_id:
           type: string
           description: Identificador para relacionar eventos de una misma petición.
+          maxLength: 128
           example: req_8f31a2
         trace_id:
           type: string
           description: Identificador de trazabilidad distribuida, si está disponible.
+          maxLength: 128
           example: trace_31c9bd
         source:
           type: string
           description: Componente o módulo que originó el evento.
+          maxLength: 128
           example: auth-controller
         metadata:
           type: object
@@ -442,8 +471,9 @@ components:
           properties:
             event_id:
               type: string
+              format: uuid
               description: Identificador asignado por el sistema al evento.
-              example: evt_01JBF8K7Q2M4X9
+              example: 550e8400-e29b-41d4-a716-446655440000
             received_at:
               type: string
               format: date-time
@@ -458,7 +488,14 @@ components:
         events:
           type: array
           minItems: 1
+          maxItems: 1000
           description: Conjunto de eventos que se enviarán en una única petición.
+          example:
+            - timestamp: '2026-10-30T14:30:00Z'
+              level: info
+              service: api
+              event_type: login
+              message: ok
           items:
             $ref: '#/components/schemas/EventRequest'
 
@@ -471,8 +508,9 @@ components:
       properties:
         event_id:
           type: string
+          format: uuid
           description: Identificador asignado al evento recibido.
-          example: evt_01JBF8K7Q2M4X9
+          example: 550e8400-e29b-41d4-a716-446655440000
         status:
           type: string
           enum: [accepted]
@@ -492,8 +530,9 @@ components:
       properties:
         batch_id:
           type: string
+          format: uuid
           description: Identificador asignado al lote recibido.
-          example: batch_01JBF8K7Q2M4X9
+          example: 550e8400-e29b-41d4-a716-446655440001
         status:
           type: string
           enum: [accepted]
@@ -686,7 +725,7 @@ components:
           example: El campo timestamp debe tener formato ISO 8601.
         instance:
           type: string
-          example: /api/v1/events
+          example: /api/v1/eventos
 
   responses:
     BadRequest:

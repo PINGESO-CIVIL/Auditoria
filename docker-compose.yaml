@@ -36,6 +36,19 @@ services:
       - API_ENV=dev
       - DATABASE_URL=postgres://postgres:postgres@postgres:5432/auditoria_db?sslmode=disable
       - FRONTEND_URL=http://localhost:5181
+      - BOOKING_URL=${BOOKING_URL:-}
+      - FORMULARIOS_URL=${FORMULARIOS_URL:-}
+      - GESTOR_INFORMACION_URL=${GESTOR_INFORMACION_URL:-}
+      - GESTOR_DOCUMENTAL_URL=${GESTOR_DOCUMENTAL_URL:-}
+      - PLANTILLAS_URL=${PLANTILLAS_URL:-}
+      - NOTIFICACIONES_URL=${NOTIFICACIONES_URL:-}
+      - EXTRACTOR_OCR_URL=${EXTRACTOR_OCR_URL:-}
+      - REPORTES_URL=${REPORTES_URL:-}
+      - USUARIOS_ROLES_URL=${USUARIOS_ROLES_URL:-}
+      - AUTH_JWKS_URL=${AUTH_JWKS_URL:-}
+      - AUTH_ISSUER=${AUTH_ISSUER:-}
+      - AUTH_AUDIENCE=${AUTH_AUDIENCE:-}
+      - AUTH_COOKIE_NAME=${AUTH_COOKIE_NAME:-sesion}
     depends_on:
       seed:
         condition: service_completed_successfully

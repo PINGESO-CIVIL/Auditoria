@@ -9,7 +9,8 @@ import (
 	"os"
 	"time"
 
-	"auditoria/models"
+	"auditoria/internal/api"
+	outboundclient "auditoria/internal/client"
 )
 
 var requestLogger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
@@ -34,7 +35,7 @@ func AllowedOrigin() string {
 func SetCORS(w http.ResponseWriter) {
 	w.Header().Set("Access-Control-Allow-Origin", AllowedOrigin())
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-Id")
 }
 
 // CORSMiddleware añade cabeceras CORS a todas las rutas y responde solicitudes preflight OPTIONS.
@@ -82,6 +83,17 @@ func RequestIDMiddleware(next http.Handler) http.Handler {
 			requestID = newRequestID()
 		}
 		w.Header().Set("X-Request-Id", requestID)
+		authorization := r.Header.Get("Authorization")
+		if authorization == "" {
+			cookieName := os.Getenv("AUTH_COOKIE_NAME")
+			if cookieName == "" {
+				cookieName = "sesion"
+			}
+			if cookie, err := r.Cookie(cookieName); err == nil && cookie.Value != "" {
+				authorization = "Bearer " + cookie.Value
+			}
+		}
+		r = r.WithContext(outboundclient.WithForwardedHeaders(r.Context(), authorization, requestID))
 
 		recorder := &statusRecorder{ResponseWriter: w}
 		started := time.Now()
@@ -114,7 +126,7 @@ func WriteProblem(w http.ResponseWriter, r *http.Request, status int, title, det
 	if r != nil && r.URL != nil {
 		instance = r.URL.Path
 	}
-	problem := models.ProblemDetails{
+	problem := api.ProblemDetails{
 		Type:     "about:blank",
 		Title:    title,
 		Status:   status,

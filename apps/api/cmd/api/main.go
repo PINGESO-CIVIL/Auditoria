@@ -10,7 +10,7 @@ import (
 
 	"auditoria/config"
 	"auditoria/controllers"
-	api "auditoria/internal/api"
+	"auditoria/internal/auth"
 )
 
 func resolveAPIPort() string {
@@ -25,7 +25,11 @@ func main() {
 		log.Fatal(err)
 	}
 	config.ConnectDB()
-	handler := api.NewRouter()
+	authenticator, err := auth.NewFromEnvironment(context.Background())
+	if err != nil {
+		log.Fatal(err)
+	}
+	handler := setupRouterWithAuthenticator(authenticator)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	controllers.StartGeneradorLogsPrueba(ctx)

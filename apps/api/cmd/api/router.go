@@ -1,8 +1,9 @@
-package api
+package main
 
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -10,25 +11,34 @@ import (
 
 	"auditoria/config"
 	"auditoria/controllers"
+	"auditoria/internal/auth"
 	"auditoria/internal/repository"
 	"auditoria/internal/service"
 )
 
-// NewRouter compone el transporte HTTP del microservicio. Las reglas de
+// setupRouter compone el transporte HTTP del microservicio. Las reglas de
 // negocio permanecen en service y el acceso a datos en repository.
-func NewRouter() http.Handler {
+func setupRouter() http.Handler {
+	return setupRouterWithAuthenticator(nil)
+}
+
+type permissionAuthorizer interface {
+	Authorize(*http.Request, string) (string, error)
+}
+
+func setupRouterWithAuthenticator(authenticator permissionAuthorizer) http.Handler {
 	repo := repository.NewPostgresEventRepository(func() *sql.DB { return config.DB })
 	eventSvc := service.NewEventService(repo)
 	eventCtrl := controllers.NewEventController(eventSvc)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/v1/events", eventCtrl.IngestEvent)
-	mux.HandleFunc("GET /api/v1/events", eventCtrl.ListEvents)
-	mux.HandleFunc("POST /api/v1/events/batch", eventCtrl.IngestEventsBatch)
-	mux.HandleFunc("GET /api/v1/events/{eventId}", eventCtrl.GetEventByID)
-	mux.HandleFunc("GET /api/v1/dashboard/summary", eventCtrl.GetDashboardSummary)
-	mux.HandleFunc("GET /api/v1/dashboard/timeline", eventCtrl.GetDashboardTimeline)
-	mux.HandleFunc("GET /api/v1/logs/prueba", controllers.GetLogsPrueba)
+	mux.Handle("POST /api/v1/eventos", requirePermission(authenticator, "auditoria:operar", http.HandlerFunc(eventCtrl.IngestEvent)))
+	mux.Handle("GET /api/v1/eventos", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(eventCtrl.ListEvents)))
+	mux.Handle("POST /api/v1/eventos/lotes", requirePermission(authenticator, "auditoria:operar", http.HandlerFunc(eventCtrl.IngestEventsBatch)))
+	mux.Handle("GET /api/v1/eventos/{id}", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(eventCtrl.GetEventByID)))
+	mux.Handle("GET /api/v1/tableros/resumen", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(eventCtrl.GetDashboardSummary)))
+	mux.Handle("GET /api/v1/tableros/linea-tiempo", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(eventCtrl.GetDashboardTimeline)))
+	mux.Handle("GET /api/v1/registros/prueba", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(controllers.GetLogsPrueba)))
 	mux.HandleFunc("GET /api/docs", serveAPIDocs)
 	mux.HandleFunc("GET /api/docs/openapi.yaml", serveOpenAPISpec)
 
@@ -52,6 +62,23 @@ func NewRouter() http.Handler {
 	})
 
 	return controllers.RequestIDMiddleware(controllers.CORSMiddleware(mux))
+}
+
+func requirePermission(authenticator permissionAuthorizer, permission string, next http.Handler) http.Handler {
+	if authenticator == nil {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, err := authenticator.Authorize(r, permission); err != nil {
+			if errors.Is(err, auth.ErrForbidden) {
+				controllers.WriteProblem(w, r, http.StatusForbidden, "Forbidden", "el token no tiene el permiso requerido")
+				return
+			}
+			controllers.WriteProblem(w, r, http.StatusUnauthorized, "Unauthorized", "se requiere un JWT válido")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func contextWithTimeout(r *http.Request) (context.Context, context.CancelFunc) {

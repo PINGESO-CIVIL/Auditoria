@@ -13,13 +13,13 @@ import (
 
 func TestEncodeDecodeCursor(t *testing.T) {
 	ts := time.Date(2026, 10, 30, 14, 30, 12, 123456000, time.UTC)
-	cursor := EncodeCursor(ts, "evt_123")
+	cursor := EncodeCursor(ts, "550e8400-e29b-41d4-a716-446655440010")
 
 	gotTS, gotID, err := DecodeCursor(cursor)
 	if err != nil {
 		t.Fatalf("no esperaba error decodificando cursor: %v", err)
 	}
-	if !gotTS.Equal(ts) || gotID != "evt_123" {
+	if !gotTS.Equal(ts) || gotID != "550e8400-e29b-41d4-a716-446655440010" {
 		t.Errorf("cursor decodificado incorrecto: ts=%v id=%s", gotTS, gotID)
 	}
 
@@ -81,7 +81,7 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 
 	baseTS := time.Date(2026, 10, 30, 12, 0, 0, 0, time.UTC)
 	ev1 := models.Event{
-		EventID:    "evt_test_int_1",
+		EventID:    "550e8400-e29b-41d4-a716-446655440012",
 		Timestamp:  baseTS,
 		Level:      models.LevelInfo,
 		Service:    "svc-test-int",
@@ -92,7 +92,7 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 		ReceivedAt: baseTS.Add(time.Second),
 	}
 	ev2 := models.Event{
-		EventID:    "evt_test_int_2",
+		EventID:    "550e8400-e29b-41d4-a716-446655440013",
 		Timestamp:  baseTS.Add(10 * time.Minute),
 		Level:      models.LevelError,
 		Service:    "svc-test-int",

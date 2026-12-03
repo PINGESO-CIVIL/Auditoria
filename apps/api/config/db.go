@@ -15,6 +15,9 @@ import (
 var DB *sql.DB
 
 func ValidateEnvironment() error {
+	if _, err := LoadExternalServiceURLs(); err != nil {
+		return err
+	}
 	if os.Getenv("API_ENV") != "prod" {
 		return nil
 	}
@@ -60,7 +63,7 @@ func InitAuditSchema(db *sql.DB) error {
 
 	const query = `
 CREATE TABLE IF NOT EXISTS audit_events (
-    event_id VARCHAR(64) PRIMARY KEY,
+    event_id VARCHAR(36) PRIMARY KEY,
     timestamp TIMESTAMP WITH TIME ZONE NOT NULL,
     level VARCHAR(16) NOT NULL,
     service VARCHAR(128) NOT NULL,

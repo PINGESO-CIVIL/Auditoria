@@ -1,0 +1,2272 @@
+components:
+  schemas:
+    ActualizarFormularioInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/ActualizarFormularioInputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        categoria:
+          description: Nueva categoría
+          maxLength: 60
+          type: string
+        descripcion:
+          description: Nueva descripción
+          maxLength: 1000
+          type: string
+        etiquetas:
+          description: Reemplaza todas las etiquetas
+          items:
+            type: string
+          maxItems: 20
+          type: array
+        nombre:
+          description: Nuevo nombre
+          examples:
+            - Encuesta de satisfacción 2026
+          maxLength: 120
+          minLength: 1
+          type: string
+        respuesta_unica:
+          description: Cambia la regla de una o varias respuestas por sujeto para las respuestas que se inicien desde ahora
+          type: boolean
+      type: object
+    CrearFormularioInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/CrearFormularioInputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        categoria:
+          description: Categoría opcional
+          examples:
+            - encuesta
+          maxLength: 60
+          type: string
+        codigo:
+          description: Identificador estable y único elegido por el producto, en minúsculas y guiones. No cambia después de creado
+          examples:
+            - encuesta-satisfaccion
+          maxLength: 80
+          pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+          type: string
+        descripcion:
+          description: Descripción opcional
+          examples:
+            - Evaluación breve de una atención recibida.
+          maxLength: 1000
+          type: string
+        etiquetas:
+          description: Hasta 20 etiquetas de 40 caracteres como máximo
+          examples:
+            - - satisfaccion
+          items:
+            type: string
+          maxItems: 20
+          type:
+            - array
+            - "null"
+        nombre:
+          description: Nombre visible del formulario
+          examples:
+            - Encuesta de satisfacción
+          maxLength: 120
+          minLength: 1
+          type: string
+        respuesta_unica:
+          description: "Si es true, cada usuario puede tener una sola respuesta por sujeto. Por defecto false: se aceptan varias"
+          type: boolean
+      required:
+        - nombre
+      type: object
+    CuerpoCrearVersion:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/CuerpoCrearVersion.json
+          format: uri
+          readOnly: true
+          type: string
+        esquema:
+          additionalProperties: {}
+          description: Esquema inicial; si se omite se copia el de la última versión
+          type: object
+        esquema_ui:
+          additionalProperties: {}
+          description: Esquema de presentación inicial
+          type: object
+        notas:
+          description: Notas internas
+          maxLength: 500
+          type: string
+      type: object
+    EditarVersionInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/EditarVersionInputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        esquema:
+          additionalProperties: {}
+          description: Esquema JSON Schema 2020-12 completo
+          type: object
+        esquema_ui:
+          additionalProperties: {}
+          description: Esquema de presentación completo; si se omite queda vacío
+          type: object
+        notas:
+          description: Notas internas
+          maxLength: 500
+          type: string
+      required:
+        - esquema
+      type: object
+    EnviarRespuestaInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/EnviarRespuestaInputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        datos:
+          additionalProperties: {}
+          description: Valores finales opcionales a validar antes del envío; si se omite, se validan los datos guardados en el borrador
+          type: object
+      type: object
+    ErrorCampo:
+      additionalProperties: false
+      properties:
+        location:
+          description: Puntero JSON (RFC 6901) del campo con error
+          examples:
+            - /datos/calificacion
+          type: string
+        message:
+          description: Mensaje de validación en español
+          examples:
+            - Debe ser un número entero entre 1 y 5.
+          type: string
+        value:
+          description: Valor recibido en el campo cuando no es sensible
+      required:
+        - location
+        - message
+      type: object
+    ErrorDetail:
+      additionalProperties: false
+      properties:
+        location:
+          description: Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'
+          type: string
+        message:
+          description: Error message text
+          type: string
+        value:
+          description: The value at the given location
+      type: object
+    ErrorModel:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/ErrorModel.json
+          format: uri
+          readOnly: true
+          type: string
+        detail:
+          description: A human-readable explanation specific to this occurrence of the problem.
+          examples:
+            - Property foo is required but is missing.
+          type: string
+        errors:
+          description: Optional list of individual error details
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+          type:
+            - array
+            - "null"
+        instance:
+          description: A URI reference that identifies the specific occurrence of the problem.
+          examples:
+            - https://example.com/error-log/abc123
+          format: uri
+          type: string
+        status:
+          description: HTTP status code
+          examples:
+            - 400
+          format: int64
+          type: integer
+        title:
+          description: A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
+          examples:
+            - Bad Request
+          type: string
+        type:
+          default: about:blank
+          description: A URI reference to human-readable documentation for the error.
+          examples:
+            - https://example.com/errors/example
+          format: uri
+          type: string
+      type: object
+    ErrorValidacion:
+      additionalProperties: false
+      properties:
+        detail:
+          description: Explicación legible en español de esta ocurrencia
+          examples:
+            - Los datos de la respuesta no cumplen el esquema del formulario.
+          type: string
+        errors:
+          description: Listado de errores de validación por campo con puntero JSON y mensaje en español
+          items:
+            $ref: "#/components/schemas/ErrorCampo"
+          type:
+            - array
+            - "null"
+        instance:
+          description: URI que identifica esta ocurrencia específica
+          format: uri
+          type: string
+        status:
+          description: Código de estado HTTP
+          examples:
+            - 422
+          format: int64
+          type: integer
+        title:
+          description: Resumen breve del problema
+          examples:
+            - Unprocessable Entity
+          type: string
+        type:
+          description: URI de referencia del tipo de problema
+          examples:
+            - about:blank
+          format: uri
+          type: string
+      required:
+        - title
+        - status
+        - detail
+        - errors
+      type: object
+    FormularioDTO:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/FormularioDTO.json
+          format: uri
+          readOnly: true
+          type: string
+        actualizado_en:
+          description: Fecha de la última modificación (RFC 3339)
+          examples:
+            - "2026-11-18T09:00:00Z"
+          format: date-time
+          type: string
+        categoria:
+          description: Categoría libre para agrupar formularios
+          examples:
+            - encuesta
+          type: string
+        codigo:
+          description: Identificador estable elegido por el producto; se omite si no tiene
+          examples:
+            - encuesta-satisfaccion
+          type: string
+        creado_en:
+          description: Fecha de creación (RFC 3339)
+          examples:
+            - "2026-11-18T09:00:00Z"
+          format: date-time
+          type: string
+        creado_por:
+          description: Claim sub de quien lo creó
+          examples:
+            - 99999999-9999-4999-8999-999999999999
+          format: uuid
+          type: string
+        descripcion:
+          description: Descripción para quien lo administra
+          examples:
+            - Evaluación breve de una atención recibida.
+          type: string
+        estado:
+          description: Un formulario archivado no admite versiones nuevas ni respuestas
+          enum:
+            - activo
+            - archivado
+          examples:
+            - activo
+          type: string
+        etiquetas:
+          description: Etiquetas libres para buscar y agrupar
+          examples:
+            - - satisfaccion
+              - atencion
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        id:
+          description: Identificador del formulario
+          examples:
+            - 10000000-0000-4000-8000-000000000001
+          format: uuid
+          type: string
+        nombre:
+          description: Nombre visible del formulario
+          examples:
+            - Encuesta de satisfacción
+          type: string
+        respuesta_unica:
+          description: Si es true, cada usuario tiene como máximo una respuesta por sujeto; si es false, puede enviar varias
+          examples:
+            - false
+          type: boolean
+        version_vigente:
+          $ref: "#/components/schemas/VersionVigenteDTO"
+          description: Última versión publicada; se omite si aún no hay ninguna
+      required:
+        - id
+        - nombre
+        - descripcion
+        - categoria
+        - etiquetas
+        - estado
+        - respuesta_unica
+        - creado_por
+        - creado_en
+        - actualizado_en
+      type: object
+    GuardarBorradorInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/GuardarBorradorInputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        datos:
+          additionalProperties: {}
+          description: Valores actualizados del borrador de respuesta
+          type: object
+      required:
+        - datos
+      type: object
+    HealthStatus:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/HealthStatus.json
+          format: uri
+          readOnly: true
+          type: string
+        checks:
+          additionalProperties:
+            type: string
+          type: object
+        status:
+          enum:
+            - ok
+            - unavailable
+          type: string
+      required:
+        - status
+      type: object
+    IniciarRespuestaInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/IniciarRespuestaInputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        datos:
+          additionalProperties: {}
+          description: Valores iniciales opcionales para el borrador (ej. encuesta, checklist o consentimiento)
+          type: object
+        formulario_id:
+          description: UUID del formulario activo
+          examples:
+            - 10000000-0000-4000-8000-000000000002
+          format: uuid
+          type: string
+        sujeto_id:
+          description: Identificador opaco de la entidad externa asociada (opcional)
+          examples:
+            - EQ-205
+          maxLength: 120
+          minLength: 1
+          type: string
+        sujeto_tipo:
+          description: Tipo opaco de entidad externa asociada (opcional)
+          examples:
+            - equipo
+          maxLength: 60
+          minLength: 1
+          pattern: ^[a-z0-9_-]+$
+          type: string
+        version_id:
+          description: UUID de la versión publicada sobre la que se responderá
+          examples:
+            - 20000000-0000-4000-8000-000000000002
+          format: uuid
+          type: string
+      required:
+        - formulario_id
+        - version_id
+      type: object
+    ListarAuditoriaOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/ListarAuditoriaOutputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        desplazamiento:
+          description: Desplazamiento aplicado
+          examples:
+            - 0
+          format: int64
+          type: integer
+        elementos:
+          description: Registros de esta página, lo más reciente primero
+          items:
+            $ref: "#/components/schemas/RegistroAuditoriaDTO"
+          type:
+            - array
+            - "null"
+        limite:
+          description: Límite aplicado
+          examples:
+            - 20
+          format: int64
+          type: integer
+        total:
+          description: Cantidad total que cumple los filtros
+          examples:
+            - 7
+          format: int64
+          type: integer
+      required:
+        - elementos
+        - total
+        - limite
+        - desplazamiento
+      type: object
+    ListarFormulariosOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/ListarFormulariosOutputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        desplazamiento:
+          description: Desplazamiento aplicado
+          examples:
+            - 0
+          format: int64
+          type: integer
+        elementos:
+          description: Formularios de esta página, más recientes primero
+          items:
+            $ref: "#/components/schemas/FormularioDTO"
+          type:
+            - array
+            - "null"
+        limite:
+          description: Límite aplicado
+          examples:
+            - 20
+          format: int64
+          type: integer
+        total:
+          description: Cantidad total que cumple los filtros
+          examples:
+            - 3
+          format: int64
+          type: integer
+      required:
+        - elementos
+        - total
+        - limite
+        - desplazamiento
+      type: object
+    ListarRespuestasOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/ListarRespuestasOutputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        desplazamiento:
+          description: Desplazamiento aplicado en esta página
+          examples:
+            - 0
+          format: int64
+          type: integer
+        elementos:
+          description: Respuestas que cumplen los criterios de búsqueda
+          items:
+            $ref: "#/components/schemas/RespuestaDTO"
+          type:
+            - array
+            - "null"
+        limite:
+          description: Límite aplicado en esta página
+          examples:
+            - 20
+          format: int64
+          type: integer
+        total:
+          description: Cantidad total de respuestas coincidentes
+          examples:
+            - 3
+          format: int64
+          type: integer
+      required:
+        - elementos
+        - total
+        - limite
+        - desplazamiento
+      type: object
+    ListarVersionesOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/ListarVersionesOutputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        desplazamiento:
+          description: Desplazamiento aplicado
+          examples:
+            - 0
+          format: int64
+          type: integer
+        elementos:
+          description: Versiones de esta página, la más nueva primero
+          items:
+            $ref: "#/components/schemas/VersionDTO"
+          type:
+            - array
+            - "null"
+        limite:
+          description: Límite aplicado
+          examples:
+            - 20
+          format: int64
+          type: integer
+        total:
+          description: Cantidad total que cumple los filtros
+          examples:
+            - 2
+          format: int64
+          type: integer
+      required:
+        - elementos
+        - total
+        - limite
+        - desplazamiento
+      type: object
+    RegistroAuditoriaDTO:
+      additionalProperties: false
+      properties:
+        accion:
+          description: Acción realizada (crear, actualizar, archivar, editar, publicar, ...)
+          examples:
+            - publicar
+          type: string
+        actor_id:
+          description: Claim sub de quien hizo el cambio
+          examples:
+            - 99999999-9999-4999-8999-999999999999
+          format: uuid
+          type: string
+        ocurrido_en:
+          description: Fecha del cambio (RFC 3339)
+          examples:
+            - "2026-11-18T10:30:00Z"
+          format: date-time
+          type: string
+        recurso:
+          description: Tipo de recurso afectado (formulario, version, respuesta)
+          examples:
+            - version
+          type: string
+        recurso_id:
+          description: Identificador del recurso afectado
+          examples:
+            - 20000000-0000-4000-8000-000000000001
+          format: uuid
+          type: string
+        request_id:
+          description: X-Request-Id de la petición que hizo el cambio
+          examples:
+            - 3cd65d8fdd868dd57338c86751ef495d
+          type: string
+      required:
+        - actor_id
+        - accion
+        - recurso
+        - recurso_id
+        - ocurrido_en
+      type: object
+    RespuestaDTO:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/RespuestaDTO.json
+          format: uri
+          readOnly: true
+          type: string
+        actualizado_en:
+          description: Fecha y hora de última actualización en formato RFC 3339
+          examples:
+            - "2026-11-20T14:35:00Z"
+          format: date-time
+          type: string
+        creado_en:
+          description: Fecha y hora de creación en formato RFC 3339
+          examples:
+            - "2026-11-20T14:30:00Z"
+          format: date-time
+          type: string
+        creado_por:
+          description: Identificador UUID (claim sub) del usuario creador
+          examples:
+            - 99999999-9999-4999-8999-999999999999
+          format: uuid
+          type: string
+        datos:
+          additionalProperties: {}
+          description: Valores respondidos por el usuario según el esquema del formulario
+          type: object
+        enviada_en:
+          description: Fecha y hora de envío definitivo; presente solo cuando estado es enviada
+          format: date-time
+          type: string
+        estado:
+          description: Estado actual de la respuesta
+          enum:
+            - borrador
+            - enviada
+          examples:
+            - borrador
+          type: string
+        formulario_id:
+          description: Identificador del formulario al que pertenece la respuesta
+          examples:
+            - 10000000-0000-4000-8000-000000000001
+          format: uuid
+          type: string
+        hash_contenido:
+          description: Resumen SHA-256 canónico fijado al enviar la respuesta
+          examples:
+            - sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b
+          type: string
+        id:
+          description: Identificador único de la respuesta
+          examples:
+            - 30000000-0000-4000-8000-000000000001
+          format: uuid
+          type: string
+        sujeto_id:
+          description: Identificador opaco de la entidad externa asociada, si aplica
+          examples:
+            - AT-2026-001
+          maxLength: 120
+          type: string
+        sujeto_tipo:
+          description: Tipo opaco de entidad externa asociada, si aplica
+          examples:
+            - atencion
+          maxLength: 60
+          type: string
+        version_id:
+          description: Identificador de la versión publicada sobre la que se responde
+          examples:
+            - 20000000-0000-4000-8000-000000000001
+          format: uuid
+          type: string
+      required:
+        - id
+        - formulario_id
+        - version_id
+        - estado
+        - datos
+        - creado_por
+        - creado_en
+        - actualizado_en
+      type: object
+    VersionDTO:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/VersionDTO.json
+          format: uri
+          readOnly: true
+          type: string
+        creado_en:
+          description: Fecha de creación (RFC 3339)
+          examples:
+            - "2026-11-18T10:00:00Z"
+          format: date-time
+          type: string
+        creado_por:
+          description: Claim sub de quien creó el borrador
+          examples:
+            - 99999999-9999-4999-8999-999999999999
+          format: uuid
+          type: string
+        esquema:
+          additionalProperties: {}
+          description: Estructura y validación de los datos en JSON Schema 2020-12 (ver contracts/form-schema.md)
+          type: object
+        esquema_ui:
+          additionalProperties: {}
+          description: "Presentación: orden, secciones, widgets y visibilidad (ver contracts/form-schema.md)"
+          type: object
+        estado:
+          description: Una versión publicada es inmutable
+          enum:
+            - borrador
+            - publicada
+          examples:
+            - publicada
+          type: string
+        formulario_id:
+          description: Formulario al que pertenece
+          examples:
+            - 10000000-0000-4000-8000-000000000001
+          format: uuid
+          type: string
+        id:
+          description: Identificador de la versión
+          examples:
+            - 20000000-0000-4000-8000-000000000001
+          format: uuid
+          type: string
+        notas:
+          description: Notas internas de la versión
+          examples:
+            - Versión inicial.
+          type: string
+        numero:
+          description: Número correlativo y único dentro del formulario
+          examples:
+            - 1
+          format: int64
+          minimum: 1
+          type: integer
+        publicada_en:
+          description: Fecha de publicación; solo en versiones publicadas
+          examples:
+            - "2026-11-18T10:30:00Z"
+          format: date-time
+          type: string
+        publicada_por:
+          description: Claim sub de quien publicó; solo en versiones publicadas
+          examples:
+            - 99999999-9999-4999-8999-999999999999
+          format: uuid
+          type: string
+      required:
+        - id
+        - formulario_id
+        - numero
+        - estado
+        - esquema
+        - esquema_ui
+        - notas
+        - creado_por
+        - creado_en
+      type: object
+    VersionVigenteDTO:
+      additionalProperties: false
+      properties:
+        id:
+          description: Identificador de la versión
+          examples:
+            - 20000000-0000-4000-8000-000000000001
+          format: uuid
+          type: string
+        numero:
+          description: Número correlativo de la versión
+          examples:
+            - 1
+          format: int64
+          minimum: 1
+          type: integer
+        publicada_en:
+          description: Fecha de publicación (RFC 3339)
+          examples:
+            - "2026-11-18T10:30:00Z"
+          format: date-time
+          type: string
+      required:
+        - id
+        - numero
+        - publicada_en
+      type: object
+info:
+  description: |-
+    Servicio de formularios de la LPS (PT4): definición de formularios dinámicos, versiones publicadas y recolección de respuestas.
+
+    Cada operación declara en `x-permiso` lo que exige (`publico`, `autenticado` o `<recurso>:<accion>`). Para leer respuestas propias basta el permiso principal, mientras que el permiso alternativo autoriza a leer las de cualquier usuario. Las operaciones protegidas validan el JWT de Usuarios y Roles. Las credenciales inválidas responden 401 y la falta de permisos responde 403. Los errores siguen RFC 9457 (`application/problem+json`).
+  title: formularios
+  version: 0.1.0
+openapi: 3.1.0
+paths:
+  /api/auditoria:
+    get:
+      description: Lista quién cambió qué y cuándo, lo más reciente primero. Solo incluye identificadores, nunca el contenido de formularios o respuestas (RF-FOR-13, RN-FOR-10).
+      operationId: listarAuditoria
+      parameters:
+        - description: Filtra por tipo de recurso
+          explode: false
+          in: query
+          name: recurso
+          schema:
+            description: Filtra por tipo de recurso
+            enum:
+              - formulario
+              - version
+              - respuesta
+            type: string
+        - description: Filtra por el identificador del recurso
+          explode: false
+          in: query
+          name: recurso_id
+          schema:
+            description: Filtra por el identificador del recurso
+            format: uuid
+            type: string
+        - description: Filtra por quien hizo el cambio
+          explode: false
+          in: query
+          name: actor_id
+          schema:
+            description: Filtra por quien hizo el cambio
+            format: uuid
+            type: string
+        - description: Filtra por acción
+          explode: false
+          in: query
+          name: accion
+          schema:
+            description: Filtra por acción
+            maxLength: 40
+            pattern: ^[a-z_]+$
+            type: string
+        - description: Cantidad máxima de resultados por página
+          explode: false
+          in: query
+          name: limite
+          schema:
+            default: 20
+            description: Cantidad máxima de resultados por página
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Cantidad de registros a omitir
+          explode: false
+          in: query
+          name: desplazamiento
+          schema:
+            default: 0
+            description: Cantidad de registros a omitir
+            format: int64
+            maximum: 10000
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListarAuditoriaOutputBody"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Consulta la auditoría de cambios
+      tags:
+        - Auditoría
+      x-permiso: formularios:administrar
+  /api/formularios:
+    get:
+      description: Lista formularios filtrando por estado, categoría o nombre, más recientes primero (RF-FOR-02).
+      operationId: listarFormularios
+      parameters:
+        - description: Filtra por estado
+          explode: false
+          in: query
+          name: estado
+          schema:
+            description: Filtra por estado
+            enum:
+              - activo
+              - archivado
+            type: string
+        - description: Filtra por categoría exacta
+          explode: false
+          in: query
+          name: categoria
+          schema:
+            description: Filtra por categoría exacta
+            maxLength: 60
+            type: string
+        - description: Filtra por código exacto
+          explode: false
+          in: query
+          name: codigo
+          schema:
+            description: Filtra por código exacto
+            maxLength: 80
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            type: string
+        - description: Busca en el nombre, sin distinguir mayúsculas
+          explode: false
+          in: query
+          name: busqueda
+          schema:
+            description: Busca en el nombre, sin distinguir mayúsculas
+            maxLength: 120
+            type: string
+        - description: Cantidad máxima de resultados por página
+          explode: false
+          in: query
+          name: limite
+          schema:
+            default: 20
+            description: Cantidad máxima de resultados por página
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Cantidad de registros a omitir
+          explode: false
+          in: query
+          name: desplazamiento
+          schema:
+            default: 0
+            description: Cantidad de registros a omitir
+            format: int64
+            maximum: 10000
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListarFormulariosOutputBody"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Lista formularios con filtros y paginación
+      tags:
+        - Formularios
+      x-permiso: autenticado
+    post:
+      description: Crea la definición maestra de un formulario en estado activo, sin versiones (RF-FOR-01).
+      operationId: crearFormulario
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrearFormularioInputBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormularioDTO"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Crea un formulario
+      tags:
+        - Formularios
+      x-permiso: formularios:administrar
+  /api/formularios/{id}:
+    get:
+      description: Devuelve el formulario y, si existe, su última versión publicada en version_vigente (RF-FOR-02).
+      operationId: obtenerFormulario
+      parameters:
+        - description: Identificador del formulario
+          example: 10000000-0000-4000-8000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Identificador del formulario
+            examples:
+              - 10000000-0000-4000-8000-000000000001
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormularioDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Obtiene un formulario con su versión vigente
+      tags:
+        - Formularios
+      x-permiso: autenticado
+    patch:
+      description: Cambia nombre, descripción, categoría o etiquetas. Solo se modifican los campos enviados. Un formulario archivado responde 409 (RF-FOR-03).
+      operationId: actualizarFormulario
+      parameters:
+        - description: Identificador del formulario
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Identificador del formulario
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActualizarFormularioInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormularioDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Modifica los metadatos de un formulario
+      tags:
+        - Formularios
+      x-permiso: formularios:administrar
+  /api/formularios/{id}/archivar:
+    post:
+      description: "Pasa el formulario a archivado: deja de aceptar versiones y respuestas nuevas. No hay borrado físico (RF-FOR-03, RN-FOR-01). Es idempotente."
+      operationId: archivarFormulario
+      parameters:
+        - description: Identificador del formulario
+          example: 10000000-0000-4000-8000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Identificador del formulario
+            examples:
+              - 10000000-0000-4000-8000-000000000001
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormularioDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Archiva un formulario
+      tags:
+        - Formularios
+      x-permiso: formularios:administrar
+  /api/formularios/{id}/versiones:
+    get:
+      description: Lista las versiones del formulario, la más nueva primero (RF-FOR-06).
+      operationId: listarVersiones
+      parameters:
+        - description: Identificador del formulario
+          example: 10000000-0000-4000-8000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Identificador del formulario
+            examples:
+              - 10000000-0000-4000-8000-000000000001
+            format: uuid
+            type: string
+        - description: Filtra por estado
+          explode: false
+          in: query
+          name: estado
+          schema:
+            description: Filtra por estado
+            enum:
+              - borrador
+              - publicada
+            type: string
+        - description: Cantidad máxima de resultados por página
+          explode: false
+          in: query
+          name: limite
+          schema:
+            default: 20
+            description: Cantidad máxima de resultados por página
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Cantidad de registros a omitir
+          explode: false
+          in: query
+          name: desplazamiento
+          schema:
+            default: 0
+            description: Cantidad de registros a omitir
+            format: int64
+            maximum: 10000
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListarVersionesOutputBody"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Lista las versiones de un formulario
+      tags:
+        - Versiones
+      x-permiso: autenticado
+    post:
+      description: Crea el borrador de la próxima versión. Sin cuerpo copia la última versión. Si ya existe un borrador responde 409 (RF-FOR-04, RN-FOR-02).
+      operationId: crearVersion
+      parameters:
+        - description: Identificador del formulario
+          example: 10000000-0000-4000-8000-000000000002
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Identificador del formulario
+            examples:
+              - 10000000-0000-4000-8000-000000000002
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CuerpoCrearVersion"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionDTO"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Crea una versión en borrador
+      tags:
+        - Versiones
+      x-permiso: formularios:administrar
+  /api/formularios/{id}/versiones/{version_id}:
+    get:
+      description: Devuelve una versión con su esquema y esquema_ui, para renderizarla o inspeccionarla (RF-FOR-06).
+      operationId: obtenerVersion
+      parameters:
+        - description: Identificador del formulario
+          example: 10000000-0000-4000-8000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Identificador del formulario
+            examples:
+              - 10000000-0000-4000-8000-000000000001
+            format: uuid
+            type: string
+        - description: Identificador de la versión
+          example: 20000000-0000-4000-8000-000000000004
+          in: path
+          name: version_id
+          required: true
+          schema:
+            description: Identificador de la versión
+            examples:
+              - 20000000-0000-4000-8000-000000000004
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Obtiene una versión
+      tags:
+        - Versiones
+      x-permiso: autenticado
+    put:
+      description: Reemplaza esquema, esquema_ui y notas de un borrador. Una versión publicada responde 409 (RF-FOR-04, RN-FOR-01).
+      operationId: editarVersion
+      parameters:
+        - description: Identificador del formulario
+          example: 10000000-0000-4000-8000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Identificador del formulario
+            examples:
+              - 10000000-0000-4000-8000-000000000001
+            format: uuid
+            type: string
+        - description: Identificador de la versión
+          example: 20000000-0000-4000-8000-000000000004
+          in: path
+          name: version_id
+          required: true
+          schema:
+            description: Identificador de la versión
+            examples:
+              - 20000000-0000-4000-8000-000000000004
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditarVersionInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                raiz_no_objeto:
+                  description: El esquema de un formulario siempre describe un objeto con sus campos en properties.
+                  summary: La raíz del esquema no es un objeto
+                  value:
+                    type: about:blank
+                    title: Unprocessable Entity
+                    status: 422
+                    detail: El esquema del formulario no es válido.
+                    errors:
+                      - location: /esquema/type
+                        message: "La raíz del esquema debe tener \"type\": \"object\"."
+                        value: array
+              schema:
+                $ref: "#/components/schemas/ErrorValidacion"
+          description: El esquema enviado no es válido
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Edita una versión en borrador
+      tags:
+        - Versiones
+      x-permiso: formularios:administrar
+  /api/formularios/{id}/versiones/{version_id}/publicar:
+    post:
+      description: Valida el esquema y deja la versión publicada e inmutable. Publicar una versión ya publicada responde 409 (RF-FOR-05, RN-FOR-01).
+      operationId: publicarVersion
+      parameters:
+        - description: Identificador del formulario
+          example: 10000000-0000-4000-8000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Identificador del formulario
+            examples:
+              - 10000000-0000-4000-8000-000000000001
+            format: uuid
+            type: string
+        - description: Identificador de la versión
+          example: 20000000-0000-4000-8000-000000000004
+          in: path
+          name: version_id
+          required: true
+          schema:
+            description: Identificador de la versión
+            examples:
+              - 20000000-0000-4000-8000-000000000004
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                raiz_no_objeto:
+                  description: El esquema de un formulario siempre describe un objeto con sus campos en properties.
+                  summary: La raíz del esquema no es un objeto
+                  value:
+                    type: about:blank
+                    title: Unprocessable Entity
+                    status: 422
+                    detail: El esquema del formulario no es válido.
+                    errors:
+                      - location: /esquema/type
+                        message: "La raíz del esquema debe tener \"type\": \"object\"."
+                        value: array
+              schema:
+                $ref: "#/components/schemas/ErrorValidacion"
+          description: El esquema del borrador no es válido
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Publica una versión en borrador
+      tags:
+        - Versiones
+      x-permiso: formularios:administrar
+  /api/respuestas:
+    get:
+      description: Devuelve un listado paginado de respuestas filtrable por formulario, versión, estado y sujeto externo (RF-FOR-10). Con respuestas:operar filtra por el usuario autenticado; con respuestas:administrar lista todas.
+      operationId: listarRespuestas
+      parameters:
+        - description: Filtra por UUID del formulario
+          explode: false
+          in: query
+          name: formulario_id
+          schema:
+            description: Filtra por UUID del formulario
+            format: uuid
+            type: string
+        - description: Filtra por UUID de la versión publicada
+          explode: false
+          in: query
+          name: version_id
+          schema:
+            description: Filtra por UUID de la versión publicada
+            format: uuid
+            type: string
+        - description: Filtra por estado de la respuesta
+          explode: false
+          in: query
+          name: estado
+          schema:
+            description: Filtra por estado de la respuesta
+            enum:
+              - borrador
+              - enviada
+            type: string
+        - description: Filtra por tipo opaco de entidad externa
+          explode: false
+          in: query
+          name: sujeto_tipo
+          schema:
+            description: Filtra por tipo opaco de entidad externa
+            maxLength: 60
+            pattern: ^[a-z0-9_-]+$
+            type: string
+        - description: Filtra por identificador opaco de entidad externa
+          explode: false
+          in: query
+          name: sujeto_id
+          schema:
+            description: Filtra por identificador opaco de entidad externa
+            maxLength: 120
+            type: string
+        - description: Cantidad máxima de resultados por página
+          explode: false
+          in: query
+          name: limite
+          schema:
+            default: 20
+            description: Cantidad máxima de resultados por página
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Cantidad de registros a omitir
+          explode: false
+          in: query
+          name: desplazamiento
+          schema:
+            default: 0
+            description: Cantidad de registros a omitir
+            format: int64
+            maximum: 10000
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListarRespuestasOutputBody"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                parametro_invalido:
+                  description: Ejemplo de error 422 cuando un filtro o identificador no cumple el formato esperado.
+                  summary: Parámetro de consulta o ruta inválido
+                  value:
+                    type: about:blank
+                    title: Unprocessable Entity
+                    status: 422
+                    detail: La solicitud contiene parámetros inválidos.
+                    errors:
+                      - location: /estado
+                        message: "Debe ser uno de los valores permitidos: borrador o enviada."
+                        value: pendiente
+              schema:
+                $ref: "#/components/schemas/ErrorValidacion"
+          description: Parámetros de consulta inválidos
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Lista respuestas con filtros y paginación
+      tags:
+        - Respuestas
+      x-permiso: respuestas:operar
+      x-permiso-alternativo: respuestas:administrar
+    post:
+      description: Crea una respuesta en estado borrador asociada a una versión publicada de un formulario activo (RF-FOR-07).
+      operationId: iniciarRespuesta
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IniciarRespuestaInputBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaDTO"
+          description: Created
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                identificadores_invalidos:
+                  description: Ejemplo de error 422 cuando el formulario o tipo de sujeto no cumplen las validaciones del contrato.
+                  summary: Campos de entrada inválidos al iniciar respuesta
+                  value:
+                    type: about:blank
+                    title: Unprocessable Entity
+                    status: 422
+                    detail: La solicitud contiene campos inválidos.
+                    errors:
+                      - location: /formulario_id
+                        message: Debe ser un identificador UUID válido.
+                        value: id-invalido
+                      - location: /sujeto_tipo
+                        message: Solo se permiten letras minúsculas, dígitos, guiones y guiones bajos (máximo 60 caracteres).
+                        value: Tipo Inválido!
+              schema:
+                $ref: "#/components/schemas/ErrorValidacion"
+          description: Error de validación en los campos de la solicitud
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Inicia una respuesta en estado borrador
+      tags:
+        - Respuestas
+      x-permiso: respuestas:operar
+  /api/respuestas/{id}:
+    get:
+      description: Consulta una respuesta por su identificador UUID (RF-FOR-10). Con respuestas:operar permite ver las propias; con respuestas:administrar permite ver respuestas de cualquier usuario.
+      operationId: obtenerRespuesta
+      parameters:
+        - description: UUID de la respuesta a consultar
+          example: 30000000-0000-4000-8000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            description: UUID de la respuesta a consultar
+            examples:
+              - 30000000-0000-4000-8000-000000000001
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                parametro_invalido:
+                  description: Ejemplo de error 422 cuando un filtro o identificador no cumple el formato esperado.
+                  summary: Parámetro de consulta o ruta inválido
+                  value:
+                    type: about:blank
+                    title: Unprocessable Entity
+                    status: 422
+                    detail: La solicitud contiene parámetros inválidos.
+                    errors:
+                      - location: /estado
+                        message: "Debe ser uno de los valores permitidos: borrador o enviada."
+                        value: pendiente
+              schema:
+                $ref: "#/components/schemas/ErrorValidacion"
+          description: Identificador de respuesta inválido
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Obtiene el detalle de una respuesta por UUID
+      tags:
+        - Respuestas
+      x-permiso: respuestas:operar
+      x-permiso-alternativo: respuestas:administrar
+    put:
+      description: Actualiza los datos de una respuesta mientras se encuentre en estado borrador (RF-FOR-08). Responde 409 si ya fue enviada.
+      operationId: guardarBorradorRespuesta
+      parameters:
+        - description: UUID de la respuesta en estado borrador
+          example: 30000000-0000-4000-8000-000000000002
+          in: path
+          name: id
+          required: true
+          schema:
+            description: UUID de la respuesta en estado borrador
+            examples:
+              - 30000000-0000-4000-8000-000000000002
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarBorradorInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                borrador_invalido:
+                  description: Ejemplo de error 422 cuando el parámetro id no es UUID o falta el objeto datos.
+                  summary: Identificador o cuerpo inválido al guardar borrador
+                  value:
+                    type: about:blank
+                    title: Unprocessable Entity
+                    status: 422
+                    detail: La solicitud contiene campos inválidos.
+                    errors:
+                      - location: /id
+                        message: Debe ser un identificador UUID válido.
+                        value: no-es-uuid
+                      - location: /datos
+                        message: El objeto de datos de la respuesta es obligatorio.
+              schema:
+                $ref: "#/components/schemas/ErrorValidacion"
+          description: Error de validación en los campos del borrador
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Guarda el avance parcial de una respuesta en borrador
+      tags:
+        - Respuestas
+      x-permiso: respuestas:operar
+  /api/respuestas/{id}/enviar:
+    post:
+      description: Valida los datos contra el esquema de la versión publicada, calcula hash_contenido y cambia el estado a enviada de forma inmutable (RF-FOR-09). Si hay errores de validación devuelve 422 con errores por campo (puntero JSON y mensaje en español).
+      operationId: enviarRespuesta
+      parameters:
+        - description: UUID de la respuesta en borrador a enviar
+          example: 30000000-0000-4000-8000-000000000002
+          in: path
+          name: id
+          required: true
+          schema:
+            description: UUID de la respuesta en borrador a enviar
+            examples:
+              - 30000000-0000-4000-8000-000000000002
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnviarRespuestaInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaDTO"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                consentimiento_no_aceptado:
+                  description: Ejemplo de error 422 al intentar enviar un consentimiento sin aceptar los términos.
+                  summary: Consentimiento sin aceptación obligatoria
+                  value:
+                    type: about:blank
+                    title: Unprocessable Entity
+                    status: 422
+                    detail: Los datos de la respuesta no cumplen el esquema del formulario.
+                    errors:
+                      - location: /datos/acepta_terminos
+                        message: Debe aceptar los términos para enviar el consentimiento.
+                        value: false
+                encuesta_invalida:
+                  description: Ejemplo de error 422 al enviar una encuesta con calificación fuera de rango y correo mal formado.
+                  summary: Encuesta con campos inválidos
+                  value:
+                    type: about:blank
+                    title: Unprocessable Entity
+                    status: 422
+                    detail: Los datos de la respuesta no cumplen el esquema del formulario.
+                    errors:
+                      - location: /datos/calificacion
+                        message: Debe ser un número entero entre 1 y 5.
+                        value: 7
+                      - location: /datos/correo_contacto
+                        message: Debe tener un formato de correo electrónico válido.
+                        value: correo-invalido
+              schema:
+                $ref: "#/components/schemas/ErrorValidacion"
+          description: Los datos de la respuesta no cumplen el esquema del formulario
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: Valida y envía definitivamente una respuesta
+      tags:
+        - Respuestas
+      x-permiso: respuestas:operar
+  /healthz:
+    get:
+      operationId: getHealth
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+          description: Disponible
+      summary: El proceso está vivo
+      tags:
+        - Salud
+      x-permiso: publico
+  /metrics:
+    get:
+      operationId: getMetrics
+      responses:
+        "200":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Métricas
+      summary: Métricas de Prometheus
+      tags:
+        - Salud
+      x-permiso: publico
+  /readyz:
+    get:
+      operationId: getReadiness
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+          description: Disponible
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+          description: Dependencia no disponible
+      summary: Disponibilidad del servicio
+      tags:
+        - Salud
+      x-permiso: publico

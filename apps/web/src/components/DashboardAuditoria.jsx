@@ -78,7 +78,7 @@ export default function DashboardAuditoria() {
             i
           </span>
           <p>
-            Los datos se obtienen de <code>/api/v1/events</code> y de los endpoints
+            Los datos se obtienen de <code>/api/v1/eventos</code> y de los endpoints
             agregados del backend.
           </p>
         </aside>
