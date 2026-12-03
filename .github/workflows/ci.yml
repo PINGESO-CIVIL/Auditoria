@@ -61,6 +61,17 @@ jobs:
           go test -v -coverprofile=../../coverage.out ./...
           cd ../..
           sed -i 's|auditoria/|apps/api/|g' coverage.out
+      - name: Ejecutar E2E de atomicidad y generar cobertura de la API
+        working-directory: apps/api
+        env:
+          E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/auditoria_db?sslmode=disable
+          TZ: UTC
+        run: |
+          export E2E_COVER_DIR="$(mktemp -d)"
+          go test -count=1 -v ./e2e -run '^TestAtomicidadLotes$'
+          go tool covdata textfmt -i="$E2E_COVER_DIR" -o=../../coverage-e2e.out
+          awk '/^auditoria\/cmd\/api\/main\.go:/ && $3 > 0 { covered = 1 } END { exit !covered }' ../../coverage-e2e.out
+          sed -i 's|auditoria/|apps/api/|g' ../../coverage-e2e.out
       - name: Validar contrato OpenAPI
         run: |
           git show origin/main:contracts/openapi.yaml > /tmp/base-openapi.yaml

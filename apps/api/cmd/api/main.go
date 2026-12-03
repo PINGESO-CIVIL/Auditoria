@@ -2,10 +2,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"auditoria/config"
@@ -25,13 +28,13 @@ func main() {
 		log.Fatal(err)
 	}
 	config.ConnectDB()
-	authenticator, err := auth.NewFromEnvironment(context.Background())
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	authenticator, err := auth.NewFromEnvironment(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
 	handler := setupRouterWithAuthenticator(authenticator)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
 	controllers.StartGeneradorLogsPrueba(ctx)
 
 	port := resolveAPIPort()
@@ -42,7 +45,18 @@ func main() {
 	}
 
 	fmt.Printf("Servidor corriendo en el puerto %s (PostgreSQL)\n", port)
-	if err := srv.ListenAndServe(); err != nil {
-		log.Fatalf("Error al iniciar el servidor: %v", err)
+	serverErr := make(chan error, 1)
+	go func() { serverErr <- srv.ListenAndServe() }()
+	select {
+	case err := <-serverErr:
+		if !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("Error al iniciar el servidor: %v", err)
+		}
+	case <-ctx.Done():
+		shutdown, stop := context.WithTimeout(context.Background(), 5*time.Second)
+		defer stop()
+		if err := srv.Shutdown(shutdown); err != nil {
+			log.Fatalf("Error al detener el servidor: %v", err)
+		}
 	}
 }

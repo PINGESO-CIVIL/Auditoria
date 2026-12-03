@@ -41,7 +41,7 @@ Documento de resiliencia y modos de falla del microservicio de auditoría según
 
 | ID | Falla | Protección actual o requerida | Verificación pendiente |
 |:---|:---|:---|:---|
-| **MF-11** | Un lote queda escrito a medias cuando PostgreSQL rechaza una fila después de aceptar otra | La escritura del lote usa una transacción y revierte los cambios si una inserción falla | Enviar un lote válido al binario real y provocar un rechazo de la segunda fila en una base de prueba. Verificar `500` genérico y cero filas persistidas del lote. Un caso válido de control debe persistir todas las filas |
+| **MF-11** | Un lote queda escrito a medias cuando PostgreSQL rechaza una fila después de aceptar otra | La escritura del lote usa una transacción y revierte los cambios si una inserción falla | `TestAtomicidadLotes` envía el lote al binario real. Comprueba `500` genérico y cero filas cuando PostgreSQL rechaza la segunda inserción. Un lote válido devuelve `202` y persiste ambas filas |
 | **MF-12** | Un usuario sin permiso escribe o consulta eventos | El router exige el permiso de cada operación y valida el JWT mediante JWKS cuando la autenticación está configurada | Probar la matriz de roles con JWT firmado y verificar por HTTP el acceso permitido, el `401` sin sesión válida y el `403` sin permiso |
 | **MF-13** | Una escritura se atribuye al actor equivocado | Pendiente propagar y guardar el identificador autenticado junto con la acción y el momento | Crear un evento autenticado y comprobar en PostgreSQL que el actor coincide con el `sub` del JWT, incluso si el payload declara otro |
 | **MF-14** | La API arranca con un esquema incompleto o desactualizado | Compose espera que se complete la cadena de migración antes de iniciar la API | Aplicar Goose sobre una base nueva para el E2E. Probar que un fallo de migración impide el arranque del backend en Compose |
@@ -52,3 +52,9 @@ El E2E debe levantar el binario real de la API contra PostgreSQL, usar un golden
 de que falla si se retira deliberadamente la protección transaccional de MF-11.
 La base y cualquier mecanismo para provocar el rechazo deben quedar aislados del
 entorno de desarrollo y producción.
+
+Para reproducir MF-11, aplica Goose a una base PostgreSQL dedicada a pruebas y
+configura `E2E_DATABASE_URL` con su URL de conexión. El usuario de la base debe
+poder crear esquemas. Desde `apps/api`, ejecuta
+`go test -count=1 -v ./e2e -run '^TestAtomicidadLotes$'`. La prueba crea un
+esquema temporal, levanta el binario de la API y elimina el esquema al terminar.
