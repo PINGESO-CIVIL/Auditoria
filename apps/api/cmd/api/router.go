@@ -30,15 +30,25 @@ func setupRouterWithAuthenticator(authenticator permissionAuthorizer) http.Handl
 	repo := repository.NewPostgresEventRepository(func() *sql.DB { return config.DB })
 	eventSvc := service.NewEventService(repo)
 	eventCtrl := controllers.NewEventController(eventSvc)
+	legacyEventCtrl := controllers.NewEventController(service.NewLegacyEventService(repo))
 
 	mux := http.NewServeMux()
+	registerProtected := func(current, legacy, permission string, handler http.HandlerFunc) {
+		protected := requirePermission(authenticator, permission, handler)
+		mux.Handle(current, protected)
+		mux.Handle(legacy, protected)
+	}
 	mux.Handle("POST /api/v1/eventos", requirePermission(authenticator, "auditoria:operar", http.HandlerFunc(eventCtrl.IngestEvent)))
+	mux.Handle("POST /api/v1/events", requirePermission(authenticator, "auditoria:operar", http.HandlerFunc(legacyEventCtrl.IngestEvent)))
 	mux.Handle("GET /api/v1/eventos", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(eventCtrl.ListEvents)))
+	mux.Handle("GET /api/v1/events", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(legacyEventCtrl.ListEvents)))
 	mux.Handle("POST /api/v1/eventos/lotes", requirePermission(authenticator, "auditoria:operar", http.HandlerFunc(eventCtrl.IngestEventsBatch)))
+	mux.Handle("POST /api/v1/events/batch", requirePermission(authenticator, "auditoria:operar", http.HandlerFunc(legacyEventCtrl.IngestEventsBatch)))
 	mux.Handle("GET /api/v1/eventos/{id}", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(eventCtrl.GetEventByID)))
-	mux.Handle("GET /api/v1/tableros/resumen", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(eventCtrl.GetDashboardSummary)))
-	mux.Handle("GET /api/v1/tableros/linea-tiempo", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(eventCtrl.GetDashboardTimeline)))
-	mux.Handle("GET /api/v1/registros/prueba", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(controllers.GetLogsPrueba)))
+	mux.Handle("GET /api/v1/events/{id}", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(legacyEventCtrl.GetEventByID)))
+	registerProtected("GET /api/v1/tableros/resumen", "GET /api/v1/dashboard/summary", "auditoria:consultar", eventCtrl.GetDashboardSummary)
+	registerProtected("GET /api/v1/tableros/linea-tiempo", "GET /api/v1/dashboard/timeline", "auditoria:consultar", eventCtrl.GetDashboardTimeline)
+	registerProtected("GET /api/v1/registros/prueba", "GET /api/v1/logs/prueba", "auditoria:consultar", controllers.GetLogsPrueba)
 	mux.HandleFunc("GET /api/docs", serveAPIDocs)
 	mux.HandleFunc("GET /api/docs/openapi.yaml", serveOpenAPISpec)
 

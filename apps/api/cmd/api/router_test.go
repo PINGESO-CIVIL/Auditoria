@@ -66,12 +66,19 @@ func TestProtectedRoutesRequireDeclaredPermissions(t *testing.T) {
 		body       string
 	}{
 		{http.MethodPost, "/api/v1/eventos", "auditoria:operar", `{}`},
+		{http.MethodPost, "/api/v1/events", "auditoria:operar", `{}`},
 		{http.MethodGet, "/api/v1/eventos", "auditoria:consultar", ""},
+		{http.MethodGet, "/api/v1/events", "auditoria:consultar", ""},
 		{http.MethodPost, "/api/v1/eventos/lotes", "auditoria:operar", `{}`},
+		{http.MethodPost, "/api/v1/events/batch", "auditoria:operar", `{}`},
 		{http.MethodGet, "/api/v1/eventos/550e8400-e29b-41d4-a716-446655440010", "auditoria:consultar", ""},
+		{http.MethodGet, "/api/v1/events/550e8400-e29b-41d4-a716-446655440010", "auditoria:consultar", ""},
 		{http.MethodGet, "/api/v1/tableros/resumen", "auditoria:consultar", ""},
+		{http.MethodGet, "/api/v1/dashboard/summary", "auditoria:consultar", ""},
 		{http.MethodGet, "/api/v1/tableros/linea-tiempo", "auditoria:consultar", ""},
+		{http.MethodGet, "/api/v1/dashboard/timeline", "auditoria:consultar", ""},
 		{http.MethodGet, "/api/v1/registros/prueba", "auditoria:consultar", ""},
+		{http.MethodGet, "/api/v1/logs/prueba", "auditoria:consultar", ""},
 	}
 
 	for _, tc := range cases {

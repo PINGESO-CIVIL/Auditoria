@@ -305,6 +305,217 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LogPrueba'
+  /api/v1/events:
+    post:
+      tags:
+        - Eventos
+      summary: Registra un evento
+      description: Recibe un log estructurado enviado por un servicio del ecosistema.
+      operationId: ingestEventLegacy
+      x-permission: auditoria:operar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LegacyEventRequest'
+      responses:
+        '202':
+          description: Evento recibido para su procesamiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      tags:
+        - Eventos
+      summary: Lista eventos registrados
+      description: Retorna eventos con filtros opcionales y paginación por cursor.
+      operationId: listEventsLegacy
+      x-permission: auditoria:consultar
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/LogLevel'
+        - $ref: '#/components/parameters/LegacyServiceName'
+        - $ref: '#/components/parameters/LegacyEventType'
+        - $ref: '#/components/parameters/LegacyRequestId'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/LegacyCursor'
+      responses:
+        '200':
+          description: Eventos obtenidos exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegacyEventListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/events/batch:
+    post:
+      tags:
+        - Eventos
+      summary: Registra un lote de eventos
+      description: >-
+        Recibe múltiples logs estructurados en una sola petición. Es útil para
+        integraciones y procesos que envían grandes volúmenes de eventos.
+      operationId: ingestEventsBatchLegacy
+      x-permission: auditoria:operar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LegacyEventBatchRequest'
+      responses:
+        '202':
+          description: Lote recibido para su procesamiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBatchAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/events/{eventId}:
+    get:
+      tags:
+        - Eventos
+      summary: Obtiene un evento específico
+      description: Busca un evento utilizando su identificador único.
+      operationId: getEventByIdLegacy
+      x-permission: auditoria:consultar
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          description: Identificador único del evento.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Evento encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegacyEvent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/dashboard/summary:
+    get:
+      tags:
+        - Tableros
+      summary: Obtiene un resumen de actividad
+      description: >-
+        Entrega métricas agregadas de los eventos registrados durante el período
+        indicado. Si no se especifica un período, considera todos los eventos
+        registrados.
+      operationId: getDashboardSummaryLegacy
+      x-permission: auditoria:consultar
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Resumen del dashboard obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummaryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/dashboard/timeline:
+    get:
+      tags:
+        - Tableros
+      summary: Obtiene la evolución temporal de los eventos
+      description: >-
+        Retorna conteos de eventos agrupados por intervalos de tiempo. De forma
+        opcional, permite separar las series por nivel de log o por servicio.
+      operationId: getDashboardTimelineLegacy
+      x-permission: auditoria:consultar
+      parameters:
+        - name: from
+          in: query
+          description: Inicio del período consultado, en formato ISO 8601.
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: '2026-10-30T00:00:00Z'
+        - name: to
+          in: query
+          description: Fin del período consultado, en formato ISO 8601.
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: '2026-10-30T23:59:59Z'
+        - name: interval
+          in: query
+          description: Tamaño de cada intervalo de agrupación.
+          required: false
+          schema:
+            type: string
+            enum: [minute, five_minutes, fifteen_minutes, hour, day]
+            default: hour
+        - name: group_by
+          in: query
+          description: Campo opcional para separar los resultados en distintas series.
+          required: false
+          schema:
+            type: string
+            enum: [none, level, service]
+            default: none
+      responses:
+        '200':
+          description: Serie temporal obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardTimelineResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/logs/prueba:
+    get:
+      tags:
+        - Registros
+      summary: Obtiene registros de prueba del backend
+      description: Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
+      operationId: getLogsPruebaLegacy
+      x-permission: auditoria:consultar
+      responses:
+        '200':
+          description: Snapshot de los registros de prueba más recientes; puede estar vacío durante los primeros segundos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LogPrueba'
 
 components:
   parameters:
@@ -394,7 +605,141 @@ components:
         maxLength: 512
         pattern: '^[A-Za-z0-9_-]+$'
 
+    LegacyServiceName:
+      name: service
+      in: query
+      required: false
+      description: Filtra eventos por el nombre del servicio que los generó.
+      schema:
+        type: string
+
+    LegacyEventType:
+      name: event_type
+      in: query
+      required: false
+      description: Filtra eventos por su tipo o categoría.
+      schema:
+        type: string
+
+    LegacyRequestId:
+      name: request_id
+      in: query
+      required: false
+      description: Filtra eventos asociados a una petición global o transacción.
+      schema:
+        type: string
+
+    LegacyCursor:
+      name: cursor
+      in: query
+      required: false
+      description: Cursor recibido en la respuesta anterior para continuar la paginación.
+      schema:
+        type: string
+
   schemas:
+    LegacyEventRequest:
+      type: object
+      description: Datos estructurados enviados por el servicio que origina el evento.
+      required:
+        - timestamp
+        - level
+        - service
+        - event_type
+        - message
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Fecha y hora en que ocurrió el evento, en formato ISO 8601.
+          example: '2026-10-30T14:30:00Z'
+        level:
+          $ref: '#/components/schemas/LogLevel'
+        service:
+          type: string
+          description: Nombre del servicio que generó el evento.
+          example: servicio-autenticacion
+        event_type:
+          type: string
+          description: Categoría o nombre del evento.
+          example: user_login
+        message:
+          type: string
+          description: Descripción legible del evento.
+          example: Inicio de sesión de usuario exitoso.
+        request_id:
+          type: string
+          description: Identificador para relacionar eventos de una misma petición.
+          example: req_8f31a2
+        trace_id:
+          type: string
+          description: Identificador de trazabilidad distribuida, si está disponible.
+          example: trace_31c9bd
+        source:
+          type: string
+          description: Componente o módulo que originó el evento.
+          example: auth-controller
+        metadata:
+          type: object
+          description: Datos adicionales específicos del evento.
+          additionalProperties: true
+          example:
+            user_id: 'user-123'
+            outcome: success
+
+    LegacyEvent:
+      allOf:
+        - $ref: '#/components/schemas/LegacyEventRequest'
+        - type: object
+          required:
+            - event_id
+            - received_at
+          properties:
+            event_id:
+              type: string
+              description: Identificador asignado por el sistema al evento.
+              example: evt_01JBF8K7Q2M4X9
+            received_at:
+              type: string
+              format: date-time
+              description: Fecha y hora en que la API recibió el evento.
+              example: '2026-10-30T14:30:02Z'
+
+    LegacyEventListResponse:
+      type: object
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegacyEvent'
+        pagination:
+          type: object
+          required:
+            - limit
+          properties:
+            limit:
+              type: integer
+              example: 50
+            next_cursor:
+              type: [string, 'null']
+              description: Cursor para obtener la siguiente página; null cuando no hay más resultados.
+              example: next_page_cursor
+
+    LegacyEventBatchRequest:
+      type: object
+      required:
+        - events
+      properties:
+        events:
+          type: array
+          minItems: 1
+          description: Conjunto de hasta 1000 eventos que se enviarán en una única petición.
+          items:
+            $ref: '#/components/schemas/LegacyEventRequest'
+
     LogLevel:
       type: string
       description: Nivel de severidad del evento.

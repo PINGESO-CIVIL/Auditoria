@@ -119,6 +119,29 @@ func TestIngestEvent_Success(t *testing.T) {
 	}
 }
 
+func TestLegacyEventServicePreservesInputCompatibility(t *testing.T) {
+	storedEvent := &models.Event{EventID: "evt_0123456789abcdef01234567"}
+	repo := &stubEventRepo{getEvent: storedEvent}
+	legacy := NewLegacyEventService(repo)
+	current := NewEventService(repo)
+	ctx := context.Background()
+
+	request := validEventReq()
+	request.Message = strings.Repeat("a", 2049)
+	if _, err := current.IngestEvent(ctx, request); err == nil {
+		t.Fatal("la ruta nueva debe rechazar un mensaje de más de 2048 caracteres")
+	}
+	if _, err := legacy.IngestEvent(ctx, request); err != nil {
+		t.Fatalf("la ruta anterior debe aceptar el mensaje: %v", err)
+	}
+	if _, err := current.GetEventByID(ctx, storedEvent.EventID); err == nil {
+		t.Fatal("la ruta nueva debe exigir un UUID")
+	}
+	if event, err := legacy.GetEventByID(ctx, storedEvent.EventID); err != nil || event != storedEvent {
+		t.Fatalf("la ruta anterior debe admitir el identificador existente: %v, %v", event, err)
+	}
+}
+
 func TestIngestEvent_ValidationErrors(t *testing.T) {
 	svc := NewEventService(&stubEventRepo{})
 
