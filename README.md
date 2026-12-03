@@ -347,7 +347,18 @@ cp .env.example .env
 
 ### 9.2. Ejecutar Pruebas Localmente
 
-Para correr las pruebas unitarias y generar el reporte de cobertura:
+Las consultas de PostgreSQL se mantienen en `db/queries/`. Desde la raíz,
+`make generate` regenera el paquete Go con sqlc v1.29.0. Si no tienes Make,
+ejecuta `go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.29.0 generate`.
+
+Para correr las pruebas unitarias y generar el reporte de cobertura, ejecuta los comandos siguientes. Para incluir la integración PostgreSQL, prepara una base dedicada de pruebas desde la raíz del repositorio:
+
+```bash
+export TEST_DATABASE_URL='postgres://postgres:postgres@localhost:5433/auditoria_test?sslmode=disable'
+go run github.com/pressly/goose/v3/cmd/goose@v3.24.1 -dir db/migrations postgres "$TEST_DATABASE_URL" up
+```
+
+Crea la base dedicada antes de ejecutar Goose. La prueba de integración escribe y borra eventos de prueba. Después, ejecuta la suite con la misma variable de entorno:
 
 ```bash
 cd apps/api

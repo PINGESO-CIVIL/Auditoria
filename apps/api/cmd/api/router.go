@@ -12,12 +12,12 @@ import (
 	"auditoria/config"
 	"auditoria/controllers"
 	"auditoria/internal/auth"
-	"auditoria/internal/repository"
 	"auditoria/internal/service"
+	"auditoria/internal/store"
 )
 
 // setupRouter compone el transporte HTTP del microservicio. Las reglas de
-// negocio permanecen en service y el acceso a datos en repository.
+// negocio permanecen en service y el acceso a datos en store.
 func setupRouter() http.Handler {
 	return setupRouterWithAuthenticator(nil)
 }
@@ -27,7 +27,7 @@ type permissionAuthorizer interface {
 }
 
 func setupRouterWithAuthenticator(authenticator permissionAuthorizer) http.Handler {
-	repo := repository.NewPostgresEventRepository(func() *sql.DB { return config.DB })
+	repo := store.NewPostgresEventRepository(func() *sql.DB { return config.DB })
 	eventSvc := service.NewEventService(repo)
 	eventCtrl := controllers.NewEventController(eventSvc)
 	legacyEventCtrl := controllers.NewEventController(service.NewLegacyEventService(repo))

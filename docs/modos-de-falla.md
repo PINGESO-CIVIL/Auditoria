@@ -14,7 +14,7 @@ Documento de resiliencia y modos de falla del microservicio de auditoría según
 
 | ID | Modo de Falla | Causa Raíz Potencial | Mitigación / Qué la Impide | Código HTTP / Comportamiento | Cómo se Verifica |
 |:---|:---|:---|:---|:---:|:---|
-| **MF-01** | Base de datos PostgreSQL no disponible o caída | Problemas de red, contenedor apagado, credenciales erróneas | Pool con reintentos por solicitud, timeout explícito de 5 s y probe `/readyz` (2 s); respuesta RFC 9457 genérica sin exponer detalles internos | `503 Service Unavailable` (`/readyz`) / `500 Internal Server Error` (`application/problem+json`) | `GET /readyz` y `TestEventController_IngestEvent/internal_error_500_does_not_leak_db_details` |
+| **MF-01** | Base de datos PostgreSQL no disponible o caída | Problemas de red, contenedor apagado, credenciales erróneas | Timeout de 5 s en el repositorio y probe `/readyz` de 2 s. Los errores internos de ingesta se devuelven con un mensaje genérico | `503 Service Unavailable` (`/readyz`) / `500 Internal Server Error` (`application/problem+json` en ingesta) | `GET /readyz` y `TestEventController_IngestEvent/internal_error_500_does_not_leak_db_details` |
 | **MF-02** | Payload JSON inválido o malformado | Peticiones HTTP con sintaxis JSON corrupta | Decodificación temprana en el handler con `ReadJSONLimited` | `400 Bad Request` (`application/problem+json`) | `POST /api/v1/eventos` con JSON corrupto en `event_controller_test.go` |
 | **MF-03** | Carga útil excesiva (payload / lote demasiado grande) | Cliente envía un evento > 1 MiB o un lote > 10 MiB / > 1000 eventos | Límite estricto con `http.MaxBytesReader` y validación `MaxBatchSize` en servicio | `413 Request Entity Too Large` / `422 Unprocessable Entity` | `TestIngestEventsBatch/batch_too_large` en `event_service_test.go` |
 | **MF-04** | Datos semánticamente inválidos en eventos | Falta `timestamp`, `service`, `event_type`, `message`, `level` fuera de enum o lote vacío | Validación explícita en `EventService` previa a persistencia | `422 Unprocessable Entity` (`application/problem+json`) | `TestIngestEvent_ValidationErrors` y `TestEventController_IngestEvent/validation_error_422_RFC_9457` |
@@ -22,7 +22,7 @@ Documento de resiliencia y modos de falla del microservicio de auditoría según
 | **MF-06** | Evento inexistente en consulta puntual | Consulta de un `id` UUID que no existe en `audit_events` | Mapeo explícito de `sql.ErrNoRows` a `ErrEventNotFound` | `404 Not Found` (`application/problem+json`) | `TestEventController_GetEventByID` |
 | **MF-07** | Solicitud OPTIONS / CORS desde orígenes externos | Peticiones preflight desde navegadores de orígenes no autorizados | Middleware centralizado `CORSMiddleware` (`ALLOWED_ORIGIN` con fallback a `FRONTEND_URL`) | `200 OK` en preflight con cabecera `Access-Control-Allow-Origin` | `TestAllowedOriginAndCORSMiddleware` y `TestRouterRoutes` en `main_test.go` |
 | **MF-08** | Fallo en lectura o timeouts en conexiones | Consultas lentas o bloqueo de tablas | Uso obligatorio de `context.WithTimeout` (máximo 5 s) en todas las consultas y transacciones | `500 Internal Server Error` (`application/problem+json`) | Cancelación por contexto en `PostgresEventRepository` |
-| **MF-09** | Inyección SQL en filtros o agregaciones temporales | Entrada maliciosa en query params (`service`, `interval`, `group_by`) | Consultas 100 % parametrizadas (`$1, $2...`) y mapeo por lista blanca (`IntervalToSQL` + ramas fijas) | Prevención total a nivel de driver y capa de repositorio | `TestIntervalToSQL`, `event_repository_test.go` y análisis SonarQube |
+| **MF-09** | Inyección SQL en filtros o agregaciones temporales | Entrada maliciosa en query params (`service`, `interval`, `group_by`) | Consultas estáticas generadas con sqlc, filtros y agrupación parametrizados e intervalo validado por lista blanca | Los datos de entrada se envían como parámetros al driver | `TestIntervalToSQL` y prueba de integración de `postgres_event_store_test.go` |
 | **MF-10** | Saturación de memoria en endpoint temporal `/api/v1/registros/prueba` o caída del backend en SPA | Polling frecuente o acumulación indefinida en buffer | Buffer circular acotado a 100 registros protegido con `sync.RWMutex`; el frontend usa `AbortController` y botón de reintento ante fallos | `200 OK` (máx. 100 registros) / alerta recuperable en `LogsPrueba.jsx` | `TestGeneradorLogsPruebaEmitePeriodicamente` y `TestGetLogsPrueba` |
 
 ---
@@ -36,3 +36,19 @@ Documento de resiliencia y modos de falla del microservicio de auditoría según
 2. **Salud de la Dependencia (`GET /readyz`):**
    * Realiza un ping activo a PostgreSQL con timeout de 2 segundos.
    * Retorna `200 OK` (`ready`) si la base contesta, o `503 Service Unavailable` si PostgreSQL está temporalmente caído.
+
+## 3. Escenarios del Hito 2 y evidencia pendiente
+
+| ID | Falla | Protección actual o requerida | Verificación pendiente |
+|:---|:---|:---|:---|
+| **MF-11** | Un lote queda escrito a medias cuando PostgreSQL rechaza una fila después de aceptar otra | La escritura del lote usa una transacción y revierte los cambios si una inserción falla | Enviar un lote válido al binario real y provocar un rechazo de la segunda fila en una base de prueba. Verificar `500` genérico y cero filas persistidas del lote. Un caso válido de control debe persistir todas las filas |
+| **MF-12** | Un usuario sin permiso escribe o consulta eventos | El router exige el permiso de cada operación y valida el JWT mediante JWKS cuando la autenticación está configurada | Probar la matriz de roles con JWT firmado y verificar por HTTP el acceso permitido, el `401` sin sesión válida y el `403` sin permiso |
+| **MF-13** | Una escritura se atribuye al actor equivocado | Pendiente propagar y guardar el identificador autenticado junto con la acción y el momento | Crear un evento autenticado y comprobar en PostgreSQL que el actor coincide con el `sub` del JWT, incluso si el payload declara otro |
+| **MF-14** | La API arranca con un esquema incompleto o desactualizado | Compose espera que se complete la cadena de migración antes de iniciar la API | Aplicar Goose sobre una base nueva para el E2E. Probar que un fallo de migración impide el arranque del backend en Compose |
+| **MF-15** | La zona horaria del proceso altera filtros o agregaciones | La API usa marcas de tiempo con zona horaria. El comportamiento debe comprobarse en el binario real | Ejecutar el mismo escenario con `TZ=UTC` y `TZ=Pacific/Auckland` y comparar los resultados normalizados |
+
+El E2E debe levantar el binario real de la API contra PostgreSQL, usar un golden en
+`e2e/testdata/` sin identificadores generados ni fechas absolutas y guardar evidencia
+de que falla si se retira deliberadamente la protección transaccional de MF-11.
+La base y cualquier mecanismo para provocar el rechazo deben quedar aislados del
+entorno de desarrollo y producción.

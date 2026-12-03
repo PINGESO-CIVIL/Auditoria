@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	"auditoria/internal/repository"
 	"auditoria/internal/store"
 	"auditoria/models"
 )
@@ -195,7 +194,7 @@ func (s *EventService) ListEvents(ctx context.Context, filter models.EventFilter
 		if !s.legacyValidation && len([]rune(filter.Cursor)) > models.MaxCursorLength {
 			return models.EventListResponse{}, &BadRequestError{Message: fmt.Sprintf("el parámetro 'cursor' no puede superar los %d caracteres", models.MaxCursorLength)}
 		}
-		if _, _, err := repository.DecodeCursor(filter.Cursor); err != nil {
+		if _, _, err := store.DecodeCursor(filter.Cursor); err != nil {
 			return models.EventListResponse{}, &BadRequestError{Message: "el parámetro 'cursor' no es válido"}
 		}
 	}

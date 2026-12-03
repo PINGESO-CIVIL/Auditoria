@@ -1,14 +1,16 @@
-package repository
+package store
 
 import (
 	"context"
 	"database/sql"
 	"errors"
+	"os"
 	"testing"
 	"time"
 
-	"auditoria/config"
 	"auditoria/models"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 func TestEncodeDecodeCursor(t *testing.T) {
@@ -58,21 +60,21 @@ func TestPostgresEventRepository_NilDB(t *testing.T) {
 
 func getIntegrationDB(t *testing.T) *sql.DB {
 	t.Helper()
-	if config.DB == nil {
-		config.ConnectDB()
+	databaseURL := os.Getenv("TEST_DATABASE_URL")
+	if databaseURL == "" {
+		t.Skip("TEST_DATABASE_URL no configurada")
 	}
-	if config.DB == nil {
-		t.Skip("PostgreSQL no disponible en entorno local")
+	db, err := sql.Open("pgx", databaseURL)
+	if err != nil {
+		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	t.Cleanup(func() { _ = db.Close() })
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := config.DB.PingContext(ctx); err != nil {
-		t.Skipf("PostgreSQL no disponible en entorno local: %v", err)
+	if err := db.PingContext(ctx); err != nil {
+		t.Fatalf("PostgreSQL de pruebas no disponible: %v", err)
 	}
-	if err := config.InitAuditSchema(config.DB); err != nil {
-		t.Fatalf("error inicializando esquema de auditoría: %v", err)
-	}
-	return config.DB
+	return db
 }
 
 func TestPostgresEventRepository_Integration(t *testing.T) {
@@ -81,7 +83,7 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 
 	baseTS := time.Date(2026, 10, 30, 12, 0, 0, 0, time.UTC)
 	ev1 := models.Event{
-		EventID:    "550e8400-e29b-41d4-a716-446655440012",
+		EventID:    "evt_sqlc_legacy",
 		Timestamp:  baseTS,
 		Level:      models.LevelInfo,
 		Service:    "svc-test-int",
@@ -93,7 +95,7 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 	}
 	ev2 := models.Event{
 		EventID:    "550e8400-e29b-41d4-a716-446655440013",
-		Timestamp:  baseTS.Add(10 * time.Minute),
+		Timestamp:  baseTS,
 		Level:      models.LevelError,
 		Service:    "svc-test-int",
 		EventType:  "login_fail",
@@ -101,23 +103,34 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 		ReceivedAt: baseTS.Add(10*time.Minute + time.Second),
 	}
 
-	t.Cleanup(func() {
-		_, _ = db.Exec("DELETE FROM audit_events WHERE event_id IN ($1, $2)", ev1.EventID, ev2.EventID)
-	})
-
 	if err := repo.InsertEvent(context.Background(), ev1); err != nil {
 		t.Fatalf("error en InsertEvent: %v", err)
 	}
+	t.Cleanup(func() {
+		_, _ = db.Exec("DELETE FROM audit_events WHERE event_id = $1", ev1.EventID)
+	})
 	if err := repo.InsertEventsBatch(context.Background(), []models.Event{ev2}); err != nil {
 		t.Fatalf("error en InsertEventsBatch: %v", err)
 	}
+	t.Cleanup(func() {
+		_, _ = db.Exec("DELETE FROM audit_events WHERE event_id = $1", ev2.EventID)
+	})
 
 	got, err := repo.GetEventByID(context.Background(), ev1.EventID)
 	if err != nil {
 		t.Fatalf("error en GetEventByID: %v", err)
 	}
-	if got.Service != ev1.Service {
-		t.Errorf("servicio inesperado: %s", got.Service)
+	if got.Service != ev1.Service || got.RequestID != ev1.RequestID || got.Metadata["ok"] != true {
+		t.Errorf("evento persistido inesperado: %+v", got)
+	}
+
+	rejected := ev1
+	rejected.EventID = "evt_sqlc_rollback"
+	if err := repo.InsertEventsBatch(context.Background(), []models.Event{rejected, ev2}); err == nil {
+		t.Fatal("se esperaba un rechazo por el ID duplicado de la segunda fila")
+	}
+	if _, err := repo.GetEventByID(context.Background(), rejected.EventID); !errors.Is(err, ErrEventNotFound) {
+		t.Fatalf("la primera fila del lote rechazado debe revertirse: %v", err)
 	}
 
 	list, nextCursor, err := repo.ListEvents(context.Background(), models.EventFilter{
@@ -127,7 +140,7 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("error en ListEvents: %v", err)
 	}
-	if len(list) != 1 || list[0].EventID != ev2.EventID || nextCursor == nil {
+	if len(list) != 1 || list[0].EventID != ev1.EventID || nextCursor == nil {
 		t.Fatalf("paginación inicial inesperada: len=%d cursor=%v", len(list), nextCursor)
 	}
 
@@ -139,8 +152,16 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("error en ListEvents página 2: %v", err)
 	}
-	if len(page2) != 1 || page2[0].EventID != ev1.EventID || next2 != nil {
+	if len(page2) != 1 || page2[0].EventID != ev2.EventID || next2 != nil {
 		t.Fatalf("página 2 inesperada: %+v next2=%v", page2, next2)
+	}
+
+	filtered, _, err := repo.ListEvents(context.Background(), models.EventFilter{
+		From: &baseTS, To: &baseTS, Level: ev1.Level, Service: ev1.Service,
+		EventType: ev1.EventType, RequestID: ev1.RequestID, Limit: 1,
+	})
+	if err != nil || len(filtered) != 1 || filtered[0].EventID != ev1.EventID {
+		t.Fatalf("filtros combinados inesperados: %+v, error: %v", filtered, err)
 	}
 
 	from := baseTS.Add(-time.Minute)
@@ -153,11 +174,14 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 		t.Errorf("esperaba al menos 2 eventos en summary, obtuve %d", summary.TotalEvents)
 	}
 
-	timeline, err := repo.GetDashboardTimeline(context.Background(), from, to, models.IntervalHour, models.GroupByLevel)
-	if err != nil {
-		t.Fatalf("error en GetDashboardTimeline: %v", err)
-	}
-	if len(timeline.Series) == 0 {
-		t.Error("esperaba al menos una serie en timeline")
+	for groupBy, expectedGroup := range map[string]string{
+		models.GroupByLevel:   models.LevelError,
+		models.GroupByService: ev1.Service,
+		models.GroupByNone:    "all",
+	} {
+		timeline, err := repo.GetDashboardTimeline(context.Background(), baseTS, baseTS, models.IntervalHour, groupBy)
+		if err != nil || len(timeline.Series) == 0 || timeline.Series[0].Group != expectedGroup {
+			t.Fatalf("timeline inesperado para %s: %+v, error: %v", groupBy, timeline, err)
+		}
 	}
 }
