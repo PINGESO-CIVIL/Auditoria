@@ -8,7 +8,7 @@ import (
 )
 
 // EventStore define el contrato de persistencia que consume la capa de negocio.
-// La implementación concreta vive en internal/repository.
+// La implementación PostgreSQL usa consultas generadas en internal/repository.
 type EventStore interface {
 	InsertEvent(ctx context.Context, event models.Event) error
 	InsertEventsBatch(ctx context.Context, events []models.Event) error

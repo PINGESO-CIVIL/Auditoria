@@ -41,17 +41,37 @@ jobs:
           go-version-file: apps/api/go.mod
           cache-dependency-path: apps/api/go.sum
       - run: pnpm install --frozen-lockfile
+      - name: Verificar código generado por sqlc
+        run: |
+          make generate
+          git diff --exit-code -- apps/api/internal/repository
+          test -z "$(git ls-files --others --exclude-standard apps/api/internal/repository)"
       - run: cd apps/api && go mod verify
       - run: pnpm --filter frontend build
       - run: pnpm codegen && git diff --exit-code -- apps/web/src/api/generated/openapi.d.ts
-      - name: Ejecutar pruebas y generar cobertura
+      - name: Aplicar migraciones Goose a PostgreSQL de pruebas
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/auditoria_db?sslmode=disable
+        run: go run github.com/pressly/goose/v3/cmd/goose@v3.24.1 -dir db/migrations postgres "$DATABASE_URL" up
+      - name: Ejecutar pruebas y generar cobertura
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/auditoria_db?sslmode=disable
         run: |
           cd apps/api
           go test -v -coverprofile=../../coverage.out ./...
           cd ../..
           sed -i 's|auditoria/|apps/api/|g' coverage.out
+      - name: Ejecutar E2E de atomicidad y generar cobertura de la API
+        working-directory: apps/api
+        env:
+          E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/auditoria_db?sslmode=disable
+          TZ: UTC
+        run: |
+          export E2E_COVER_DIR="$(mktemp -d)"
+          go test -count=1 -v ./e2e -run '^TestAtomicidadLotes$'
+          go tool covdata textfmt -i="$E2E_COVER_DIR" -o=../../coverage-e2e.out
+          awk '/^auditoria\/cmd\/api\/main\.go:/ && $3 > 0 { covered = 1 } END { exit !covered }' ../../coverage-e2e.out
+          sed -i 's|auditoria/|apps/api/|g' ../../coverage-e2e.out
       - name: Validar contrato OpenAPI
         run: |
           git show origin/main:contracts/openapi.yaml > /tmp/base-openapi.yaml

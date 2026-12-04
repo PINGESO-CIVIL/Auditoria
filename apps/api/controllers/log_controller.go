@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"sync"
 	"time"
@@ -91,12 +91,7 @@ func iniciarGeneradorLogsPrueba(
 			select {
 			case fecha := <-ticker.C:
 				registro := destino.agregar(fecha)
-				log.Printf(
-					"log de prueba emitido id=%s nivel=%s servicio=%s",
-					registro.ID,
-					registro.Nivel,
-					registro.Servicio,
-				)
+				slog.Info("log_prueba_emitido", "id", registro.ID, "nivel", registro.Nivel, "origen", registro.Servicio)
 			case <-ctx.Done():
 				return
 			}
@@ -109,6 +104,6 @@ func GetLogsPrueba(w http.ResponseWriter, r *http.Request) {
 	SetCORS(w)
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(logsPrueba.obtenerRecientes()); err != nil {
-		log.Printf("Error al responder logs de prueba: %v", err)
+		slog.Error("respuesta_logs_prueba_fallida")
 	}
 }

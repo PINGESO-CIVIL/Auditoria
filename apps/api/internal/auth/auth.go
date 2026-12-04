@@ -92,19 +92,25 @@ func (a *Authenticator) Authorize(r *http.Request, permission string) (string, e
 	if a == nil {
 		return "", nil
 	}
-	raw := strings.TrimSpace(r.Header.Get("Authorization"))
-	if raw == "" && a.cookieName != "" {
+	header := strings.TrimSpace(r.Header.Get("Authorization"))
+	var rawToken string
+	if header != "" {
+		parts := strings.Fields(header)
+		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
+			return "", ErrUnauthorized
+		}
+		rawToken = parts[1]
+	} else if a.cookieName != "" {
 		if cookie, err := r.Cookie(a.cookieName); err == nil {
-			raw = strings.TrimSpace(cookie.Value)
+			rawToken = strings.TrimSpace(cookie.Value)
 		}
 	}
-	parts := strings.Fields(raw)
-	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
+	if rawToken == "" {
 		return "", ErrUnauthorized
 	}
 
 	claims := &Claims{}
-	token, err := a.parser.ParseWithClaims(parts[1], claims, a.keyFunc)
+	token, err := a.parser.ParseWithClaims(rawToken, claims, a.keyFunc)
 	if err != nil || !token.Valid || claims.Subject == "" {
 		return "", ErrUnauthorized
 	}
