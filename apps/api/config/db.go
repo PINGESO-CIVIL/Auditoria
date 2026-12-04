@@ -4,8 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"time"
 
@@ -38,7 +37,8 @@ func ConnectDB() {
 	var err error
 	DB, err = sql.Open("pgx", databaseURL)
 	if err != nil {
-		log.Fatalf("no se pudo abrir la conexión con PostgreSQL: %v", err)
+		slog.Error("postgres_configuracion_invalida")
+		os.Exit(1)
 	}
 
 	DB.SetMaxOpenConns(25)
@@ -49,8 +49,8 @@ func ConnectDB() {
 	defer cancel()
 
 	if err = DB.PingContext(ctx); err != nil {
-		log.Printf("PostgreSQL aún no está disponible: %v", err)
+		slog.Warn("postgres_no_disponible")
 		return
 	}
-	fmt.Println("Conectado exitosamente a PostgreSQL")
+	slog.Info("postgres_conectado")
 }

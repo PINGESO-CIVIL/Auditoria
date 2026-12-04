@@ -14,8 +14,7 @@ La vista general del frontend consulta los eventos reales y los agregados del ba
 - `GET /api/v1/tableros/resumen`
 - `GET /api/v1/tableros/linea-tiempo`
 
-La pestaña `Logs de prueba` continúa siendo temporal y en memoria, separada de la
-bitácora persistente de auditoría.
+La pestaña `Eventos de auditoría` consulta los 100 eventos persistidos más recientes.
 
 ### Historial de Formularios
 
@@ -67,6 +66,47 @@ Auditoría exige `auditoria:consultar` y Gestor Documental exige
 `documentos:leer` y comprueba la propiedad del documento. El resumen
 incluye el UUID, tipo, tamaño en bytes y fecha de creación.
 
+### Reservas de Booking
+
+`GET /api/v1/eventos/{id}/reserva-booking` consulta la reserva indicada por el
+evento local con `service: bookingms` y `metadata.reserva_id`. Ese UUID es el
+`id` devuelto por Booking al crear la reserva; el `{id}` de la ruta sigue siendo
+el UUID del evento de Auditoría. Booking no publica automáticamente el evento en
+Auditoría, por lo que el productor debe incluir ese vínculo al registrar el evento.
+
+La consulta usa `BOOKING_URL`, reenvía el JWT y `X-Request-Id`, y exige
+`auditoria:consultar` y `reservas:leer`. Booking aplica el alcance del propietario
+y devuelve el mismo `404` para reservas inexistentes o ajenas. Auditoría solo
+responde con un resumen de la reserva y no guarda los datos recibidos.
+
+### Plantillas de Reportes
+
+`GET /api/v1/eventos/{id}/plantilla-reportes` consulta la plantilla de un evento
+`service: ms-reportes` cuyo `metadata.plantilla_id` contiene el UUID de la
+plantilla referido por `origen.plantilla_id` en el contrato de Reportes. El
+productor debe enviar ese vínculo al registrar el evento en Auditoría; Reportes
+no publica automáticamente el evento.
+
+La consulta usa `PLANTILLAS_URL`, reenvía el JWT y `X-Request-Id`, y exige
+`auditoria:consultar` y `plantillas:leer`. Devuelve solo UUID, nombre, versión y
+estado activo; no incluye contenido ni propietario y no guarda datos del proveedor.
+
+### Notificaciones
+
+`GET /api/v1/eventos/{id}/notificacion` requiere que el evento incluya
+`metadata.notificacion_id` con el UUID devuelto por Notificaciones. El proveedor
+solo ofrece el historial completo, sin filtro por UUID ni paginación; Auditoría
+lo consulta en memoria y devuelve exclusivamente ID, estado y fecha de creación.
+No persiste la respuesta ni expone destinatario, asunto o cuerpo. La ruta local
+requiere `auditoria:consultar` y usa `NOTIFICACIONES_URL`, propagando el JWT y
+`X-Request-Id` con timeout de cinco segundos.
+### Actor del evento y Usuarios y Roles
+
+`GET /api/v1/eventos/{id}/actor` consulta el `sub` del JWT que Auditoría guardó
+internamente como `actor_subject`. El UUID no se acepta desde el payload ni se
+expone en el evento; la ruta consulta `GET /api/usuarios/{id}` con el mismo JWT.
+Exige `auditoria:consultar` y `usuarios:administrar` y devuelve solo ID, correo
+y estado. No persiste datos del proveedor.
 Para levantar el entorno local:
 
 ```bash
@@ -142,7 +182,7 @@ auditoria/
 │       ├── src/
 │       │   ├── components/
 │       │   │   ├── DashboardAuditoria.jsx    # Vista general del panel de auditoría (maqueta actual)
-│       │   │   └── LogsPrueba.jsx            # Vista conectada a GET /api/v1/registros/prueba
+│       │   │   └── LogsPrueba.jsx            # Vista conectada a GET /api/v1/eventos?limit=100
 │       │   ├── App.jsx                       # Shell principal y navegación entre vistas
 │       │   ├── main.jsx                      # Punto de entrada React
 │       │   └── style.css                     # Estilos de la SPA
@@ -203,7 +243,7 @@ Los endpoints publicados cumplen con el contrato OpenAPI 3.1 definido en [`contr
 | `GET` | `/api/v1/eventos/{id}` | Obtiene el detalle de un evento específico por su UUID. | No | `200 OK`, `400`, `404 Not Found`, `500` |
 | `GET` | `/api/v1/tableros/resumen` | Entrega conteos agregados (`total_events`, `by_level`, `by_service`) para un período opcional. | No | `200 OK`, `400`, `500` |
 | `GET` | `/api/v1/tableros/linea-tiempo` | Serie temporal agrupada por intervalo (`minute`, `five_minutes`, `fifteen_minutes`, `hour`, `day`) y `group_by` (`none`, `level`, `service`). | No | `200 OK`, `400`, `500` |
-| `GET` | `/api/v1/registros/prueba` | Retorna los últimos 100 registros generados cada 2 s en memoria (temporal para la vista homónima del frontend). | No | `200 OK` |
+| `GET` | `/api/v1/registros/prueba` y `/api/v1/logs/prueba` | **Obsoletas:** mantienen los últimos 100 registros simulados en memoria para compatibilidad. Para eventos reales, usar `/api/v1/eventos?limit=100`. | No | `200 OK` |
 
 Todos los errores de la API retornan un payload estructurado conforme a **RFC 9457** (`application/problem+json`), sin exponer trazas de depuración ni detalles internos de la base de datos.
 

@@ -295,6 +295,7 @@ paths:
       summary: Obtiene registros de prueba del backend
       description: Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
       operationId: getLogsPrueba
+      deprecated: true
       x-permission: auditoria:consultar
       responses:
         '200':
@@ -506,6 +507,7 @@ paths:
       summary: Obtiene registros de prueba del backend
       description: Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
       operationId: getLogsPruebaLegacy
+      deprecated: true
       x-permission: auditoria:consultar
       responses:
         '200':
@@ -701,6 +703,160 @@ paths:
         '504':
           description: El proveedor no respondió dentro de cinco segundos
 
+  /api/v1/eventos/{id}/reserva-booking:
+    get:
+      summary: Consulta la reserva de Booking vinculada al evento
+      operationId: consultarReservaBooking
+      x-permission: auditoria:consultar
+      description: Lectura de solo lectura con reservas:leer. El evento debe tener service bookingms y metadata.reserva_id con el UUID devuelto por Booking.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Resumen de la reserva accesible para el usuario autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, recurso_id, inicio, termino, estado, version]
+                properties:
+                  id: {type: string, format: uuid}
+                  recurso_id: {type: string, format: uuid}
+                  inicio: {type: string, format: date-time}
+                  termino: {type: string, format: date-time}
+                  estado: {type: string, enum: [confirmed, cancelled]}
+                  version: {type: integer, minimum: 1}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Sesión ausente o rechazada
+        '403':
+          description: Permisos insuficientes en Auditoría o Booking
+        '404':
+          description: Evento o reserva inexistente, ajena, o evento sin vínculo
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Fallo de comunicación o respuesta inesperada de Booking
+        '503':
+          description: Consulta sin configurar o proveedor no disponible
+        '504':
+          description: Booking no respondió dentro de cinco segundos
+
+  /api/v1/eventos/{id}/plantilla-reportes:
+    get:
+      summary: Consulta la plantilla de Reportes vinculada al evento
+      operationId: consultarPlantillaReportes
+      x-permission: auditoria:consultar
+      description: Lectura de solo lectura con plantillas:leer. El evento debe tener service ms-reportes y metadata.plantilla_id con el UUID de la plantilla.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Resumen de la plantilla vinculada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, nombre, version_actual, activo]
+                properties:
+                  id: {type: string, format: uuid}
+                  nombre: {type: string}
+                  version_actual: {type: integer, minimum: 1}
+                  activo: {type: boolean}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Sesión ausente o rechazada
+        '403':
+          description: Permisos insuficientes en Auditoría o Plantillas
+        '404':
+          description: Evento o plantilla inexistente, o evento sin vínculo
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Fallo de comunicación o respuesta inesperada de Plantillas
+        '503':
+          description: Consulta sin configurar o proveedor no disponible
+        '504':
+          description: Plantillas no respondió dentro de cinco segundos
+
+  /api/v1/eventos/{id}/notificacion:
+    get:
+      summary: Consulta la notificación vinculada al evento
+      operationId: consultarNotificacionEvento
+      x-permission: auditoria:consultar
+      description: Consulta el historial de Notificaciones y filtra por metadata.notificacion_id. El proveedor no ofrece filtro por UUID; Auditoría no persiste su respuesta y devuelve solo estado y fecha, nunca destinatario, asunto o cuerpo.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Resumen de la notificación vinculada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, estado]
+                properties:
+                  id: {type: string, format: uuid}
+                  estado: {type: string, enum: [pendiente, enviado_mock, enviado, fallido]}
+                  fecha_creacion: {type: string, format: date-time}
+        '401':
+          description: Sesión ausente o rechazada
+        '403':
+          description: Permiso insuficiente
+        '404':
+          description: Evento o notificación inexistente, o evento sin vínculo
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Fallo de comunicación o respuesta inesperada de Notificaciones
+        '503':
+          description: Consulta sin configurar o proveedor no disponible
+        '504':
+          description: Notificaciones no respondió dentro de cinco segundos
+  /api/v1/eventos/{id}/actor:
+    get:
+      summary: Consulta el usuario que registró el evento
+      operationId: consultarActorEvento
+      x-permission: auditoria:consultar
+      description: Requiere además usuarios:administrar. Usa el actor_subject interno guardado desde el sub del JWT y consulta GET /api/usuarios/{id}; ese identificador nunca se expone en el cuerpo general del evento.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: Resumen mínimo del actor asociado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, correo, estado]
+                properties:
+                  id: {type: string, format: uuid}
+                  correo: {type: string, format: email}
+                  estado: {type: string, enum: [activo, bloqueado, inactivo]}
+        '401':
+          description: Sesión ausente o rechazada
+        '403':
+          description: Requiere auditoria:consultar y usuarios:administrar
+        '404':
+          description: Evento sin actor o usuario inexistente
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '502':
+          description: Fallo de comunicación o respuesta inesperada de Usuarios y Roles
+        '503':
+          description: Consulta sin configurar o proveedor no disponible
+        '504':
+          description: Usuarios y Roles no respondió dentro de cinco segundos
 components:
   parameters:
     EventId:

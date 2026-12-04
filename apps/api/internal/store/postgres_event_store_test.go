@@ -132,7 +132,7 @@ func TestPostgresEventRepository_Integration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("error en GetEventByID: %v", err)
 	}
-	if got.Service != ev1.Service || got.RequestID != ev1.RequestID || got.Metadata["ok"] != true {
+	if got.Service != ev1.Service || got.RequestID != ev1.RequestID || got.Metadata["ok"] != true || got.ActorSubject != subject {
 		t.Errorf("evento persistido inesperado: %+v", got)
 	}
 

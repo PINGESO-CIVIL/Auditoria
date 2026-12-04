@@ -194,6 +194,7 @@ export interface paths {
         };
         /**
          * Obtiene registros de prueba del backend
+         * @deprecated
          * @description Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
          */
         get: operations["getLogsPrueba"];
@@ -318,6 +319,7 @@ export interface paths {
         };
         /**
          * Obtiene registros de prueba del backend
+         * @deprecated
          * @description Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
          */
         get: operations["getLogsPruebaLegacy"];
@@ -401,6 +403,86 @@ export interface paths {
          * @description Lectura con el permiso documentos:leer y el alcance de propietario del proveedor. El evento referencia el UUID en metadata.documento_id.
          */
         get: operations["consultarDocumentoVinculado"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/reserva-booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta la reserva de Booking vinculada al evento
+         * @description Lectura de solo lectura con reservas:leer. El evento debe tener service bookingms y metadata.reserva_id con el UUID devuelto por Booking.
+         */
+        get: operations["consultarReservaBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/plantilla-reportes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta la plantilla de Reportes vinculada al evento
+         * @description Lectura de solo lectura con plantillas:leer. El evento debe tener service ms-reportes y metadata.plantilla_id con el UUID de la plantilla.
+         */
+        get: operations["consultarPlantillaReportes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/notificacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta la notificación vinculada al evento
+         * @description Consulta el historial de Notificaciones y filtra por metadata.notificacion_id. El proveedor no ofrece filtro por UUID; Auditoría no persiste su respuesta y devuelve solo estado y fecha, nunca destinatario, asunto o cuerpo.
+         */
+        get: operations["consultarNotificacionEvento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/actor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta el usuario que registró el evento
+         * @description Requiere además usuarios:administrar. Usa el actor_subject interno guardado desde el sub del JWT y consulta GET /api/usuarios/{id}; ese identificador nunca se expone en el cuerpo general del evento.
+         */
+        get: operations["consultarActorEvento"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1648,6 +1730,320 @@ export interface operations {
                 content?: never;
             };
             /** @description El proveedor no respondió dentro de cinco segundos */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarReservaBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Identificador único del evento.
+                 * @example 550e8400-e29b-41d4-a716-446655440000
+                 */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen de la reserva accesible para el usuario autenticado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        recurso_id: string;
+                        /** Format: date-time */
+                        inicio: string;
+                        /** Format: date-time */
+                        termino: string;
+                        /** @enum {string} */
+                        estado: "confirmed" | "cancelled";
+                        version: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Sesión ausente o rechazada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permisos insuficientes en Auditoría o Booking */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Evento o reserva inexistente, ajena, o evento sin vínculo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+            /** @description Fallo de comunicación o respuesta inesperada de Booking */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Consulta sin configurar o proveedor no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Booking no respondió dentro de cinco segundos */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarPlantillaReportes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Identificador único del evento.
+                 * @example 550e8400-e29b-41d4-a716-446655440000
+                 */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen de la plantilla vinculada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        nombre: string;
+                        version_actual: number;
+                        activo: boolean;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Sesión ausente o rechazada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permisos insuficientes en Auditoría o Plantillas */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Evento o plantilla inexistente, o evento sin vínculo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+            /** @description Fallo de comunicación o respuesta inesperada de Plantillas */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Consulta sin configurar o proveedor no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Plantillas no respondió dentro de cinco segundos */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarNotificacionEvento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Identificador único del evento.
+                 * @example 550e8400-e29b-41d4-a716-446655440000
+                 */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen de la notificación vinculada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        estado: "pendiente" | "enviado_mock" | "enviado" | "fallido";
+                        /** Format: date-time */
+                        fecha_creacion?: string;
+                    };
+                };
+            };
+            /** @description Sesión ausente o rechazada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Permiso insuficiente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Evento o notificación inexistente, o evento sin vínculo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+            /** @description Fallo de comunicación o respuesta inesperada de Notificaciones */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Consulta sin configurar o proveedor no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Notificaciones no respondió dentro de cinco segundos */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    consultarActorEvento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Identificador único del evento.
+                 * @example 550e8400-e29b-41d4-a716-446655440000
+                 */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumen mínimo del actor asociado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: email */
+                        correo: string;
+                        /** @enum {string} */
+                        estado: "activo" | "bloqueado" | "inactivo";
+                    };
+                };
+            };
+            /** @description Sesión ausente o rechazada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requiere auditoria:consultar y usuarios:administrar */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Evento sin actor o usuario inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalServerError"];
+            /** @description Fallo de comunicación o respuesta inesperada de Usuarios y Roles */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Consulta sin configurar o proveedor no disponible */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Usuarios y Roles no respondió dentro de cinco segundos */
             504: {
                 headers: {
                     [name: string]: unknown;

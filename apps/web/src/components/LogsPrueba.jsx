@@ -24,7 +24,7 @@ export default function LogsPrueba() {
 
     async function cargarLogs() {
       try {
-        const respuesta = await fetch('/api/v1/registros/prueba', {
+        const respuesta = await fetch('/api/v1/eventos?limit=100', {
           signal: controller.signal,
         })
         if (!respuesta.ok) {
@@ -32,11 +32,11 @@ export default function LogsPrueba() {
         }
 
         const datos = await respuesta.json()
-        if (!Array.isArray(datos)) {
+        if (!Array.isArray(datos.data)) {
           throw new Error('El backend devolvió un formato de logs inválido')
         }
         if (!controller.signal.aborted) {
-          setLogs(datos)
+          setLogs(datos.data)
           setError(null)
         }
       } catch (error) {
@@ -66,11 +66,11 @@ export default function LogsPrueba() {
     const consulta = busqueda.trim().toLocaleLowerCase('es-CL')
 
     return logs.filter((log) => {
-      const coincideTexto = [log.id, log.servicio, log.mensaje]
+      const coincideTexto = [log.event_id, log.service, log.message]
         .join(' ')
         .toLocaleLowerCase('es-CL')
         .includes(consulta)
-      const coincideNivel = filtroNivel === 'Todos' || log.nivel === filtroNivel
+      const coincideNivel = filtroNivel === 'Todos' || log.level.toUpperCase() === filtroNivel
       return coincideTexto && coincideNivel
     })
   }, [busqueda, filtroNivel, logs])
@@ -92,9 +92,9 @@ export default function LogsPrueba() {
         <section className="encabezado">
           <div>
             <p className="sobretitulo">INTEGRACIÓN DE BACKEND</p>
-            <h1>Logs de prueba</h1>
+            <h1>Eventos de auditoría</h1>
             <p className="descripcion">
-              Registros recibidos en tiempo real desde el servicio API.
+              Eventos registrados en Auditoría y almacenados en PostgreSQL.
             </p>
           </div>
           <span className="periodo">
@@ -103,19 +103,18 @@ export default function LogsPrueba() {
           </span>
         </section>
 
-        <aside className="aviso-demo" aria-label="Aviso sobre los logs de prueba">
+        <aside className="aviso-demo" aria-label="Información sobre los eventos">
           <span className="aviso-icono" aria-hidden="true">i</span>
           <p>
-            <strong>Solo para pruebas.</strong> El backend genera un log cada 2
-            segundos y esta vista consulta la lista cada segundo. No son persistentes.
+            Se muestran los 100 eventos más recientes. La lista se actualiza cada segundo.
           </p>
         </aside>
 
         <section className="panel-eventos" aria-labelledby="titulo-logs">
           <div className="panel-encabezado">
             <div>
-              <h2 id="titulo-logs">Registros emitidos por el backend</h2>
-              <p>GET /api/v1/registros/prueba</p>
+              <h2 id="titulo-logs">Eventos registrados</h2>
+              <p>Últimos 100 eventos</p>
             </div>
             <div className="acciones-logs">
               <span className="contador-eventos">
@@ -160,13 +159,14 @@ export default function LogsPrueba() {
                 <option>INFO</option>
                 <option>WARN</option>
                 <option>ERROR</option>
+                <option>FATAL</option>
               </select>
             </label>
           </div>
 
           {cargando && (
             <p className="estado-carga" role="status">
-              Solicitando logs de prueba al backend...
+              Consultando eventos de auditoría...
             </p>
           )}
 
@@ -231,27 +231,27 @@ export default function LogsPrueba() {
                     <th scope="col">Nivel</th>
                     <th scope="col">Servicio</th>
                     <th scope="col">Mensaje</th>
-                    <th scope="col">Origen</th>
+                    <th scope="col">Tipo de evento</th>
                   </tr>
                 </thead>
                 <tbody>
                   {logsPagina.map((log) => (
-                    <tr key={log.id}>
+                    <tr key={log.event_id}>
                       <td className="log-fecha">
-                        <time dateTime={log.fecha}>
-                          {formatoFecha.format(new Date(log.fecha))}
+                        <time dateTime={log.timestamp}>
+                          {formatoFecha.format(new Date(log.timestamp))}
                         </time>
                       </td>
                       <td>
-                        <span className={`nivel-log nivel-${log.nivel.toLowerCase()}`}>
-                          {log.nivel}
+                        <span className={`nivel-log nivel-${log.level.toLowerCase()}`}>
+                          {log.level.toUpperCase()}
                         </span>
                       </td>
-                      <td className="log-servicio">{log.servicio}</td>
-                      <td className="log-mensaje">{log.mensaje}</td>
+                      <td className="log-servicio">{log.service}</td>
+                      <td className="log-mensaje">{log.message}</td>
                       <td>
                         <span className="origen-prueba">
-                          {log.es_prueba ? 'Prueba' : 'Backend'}
+                          {log.event_type}
                         </span>
                       </td>
                     </tr>
@@ -260,7 +260,7 @@ export default function LogsPrueba() {
                     <tr>
                       <td className="sin-resultados" colSpan="5">
                         {logs.length === 0
-                          ? 'Esperando el primer log emitido por el backend...'
+                          ? 'Aún no hay eventos de auditoría registrados.'
                           : 'No hay logs que coincidan con los filtros.'}
                       </td>
                     </tr>

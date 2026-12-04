@@ -161,17 +161,18 @@ func eventFromRow(row repository.AuditEvent) (models.Event, error) {
 		return models.Event{}, err
 	}
 	return models.Event{
-		EventID:    row.EventID,
-		Timestamp:  row.Timestamp.UTC(),
-		Level:      row.Level,
-		Service:    row.Service,
-		EventType:  row.EventType,
-		Message:    row.Message,
-		RequestID:  row.RequestID.String,
-		TraceID:    row.TraceID.String,
-		Source:     row.Source.String,
-		Metadata:   metadata,
-		ReceivedAt: row.ReceivedAt.UTC(),
+		EventID:      row.EventID,
+		Timestamp:    row.Timestamp.UTC(),
+		Level:        row.Level,
+		Service:      row.Service,
+		EventType:    row.EventType,
+		Message:      row.Message,
+		RequestID:    row.RequestID.String,
+		TraceID:      row.TraceID.String,
+		Source:       row.Source.String,
+		ActorSubject: row.ActorSubject.String,
+		Metadata:     metadata,
+		ReceivedAt:   row.ReceivedAt.UTC(),
 	}, nil
 }
 

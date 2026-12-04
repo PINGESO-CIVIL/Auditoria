@@ -41,6 +41,14 @@ func setupRouterWithAuthenticator(authenticator permissionAuthorizer) http.Handl
 		eventCtrl.ExtraccionOCR(os.Getenv("EXTRACTOR_OCR_URL"))))
 	mux.Handle("GET /api/v1/eventos/{id}/documento", requirePermission(authenticator, "auditoria:consultar",
 		eventCtrl.DocumentoGestor(os.Getenv("GESTOR_DOCUMENTAL_URL"))))
+	mux.Handle("GET /api/v1/eventos/{id}/reserva-booking", requirePermission(authenticator, "auditoria:consultar",
+		eventCtrl.ReservaBooking(os.Getenv("BOOKING_URL"))))
+	mux.Handle("GET /api/v1/eventos/{id}/plantilla-reportes", requirePermission(authenticator, "auditoria:consultar",
+		eventCtrl.PlantillaReportes(os.Getenv("PLANTILLAS_URL"))))
+	mux.Handle("GET /api/v1/eventos/{id}/notificacion", requirePermission(authenticator, "auditoria:consultar",
+		eventCtrl.Notificacion(os.Getenv("NOTIFICACIONES_URL"))))
+	mux.Handle("GET /api/v1/eventos/{id}/actor", requirePermission(authenticator, "auditoria:consultar",
+		requirePermission(authenticator, "usuarios:administrar", eventCtrl.ActorUsuario(os.Getenv("USUARIOS_ROLES_URL")))))
 	registerProtected := func(current, legacy, permission string, handler http.HandlerFunc) {
 		protected := requirePermission(authenticator, permission, handler)
 		mux.Handle(current, protected)
