@@ -41,7 +41,7 @@ func (c *EventController) ReservaBooking(baseURL string) http.Handler {
 			return
 		}
 		rawID, _ := event.Metadata["reserva_id"].(string)
-		if event.Service != "bookingms" || rawID == "" {
+		if (event.Service != "bookingms" && event.Service != "booking") || rawID == "" {
 			WriteProblem(w, r, http.StatusNotFound, "Reserva no vinculada", "el evento no referencia una reserva de Booking")
 			return
 		}

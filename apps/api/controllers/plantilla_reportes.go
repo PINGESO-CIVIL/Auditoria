@@ -38,7 +38,7 @@ func (c *EventController) PlantillaReportes(baseURL string) http.Handler {
 			return
 		}
 		rawID, _ := event.Metadata["plantilla_id"].(string)
-		if event.Service != "ms-reportes" || rawID == "" {
+		if (event.Service != "ms-reportes" && event.Service != "reportes" && event.Service != "plantilla-reporte") || rawID == "" {
 			WriteProblem(w, r, http.StatusNotFound, "Plantilla no vinculada", "el evento no referencia una plantilla de Reportes")
 			return
 		}

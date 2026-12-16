@@ -51,7 +51,7 @@ func (c *EventController) Notificacion(baseURL string) http.Handler {
 			WriteProblem(w, r, http.StatusServiceUnavailable, "Notificaciones no disponible", "la consulta externa no está configurada")
 			return
 		}
-		response, err := upstream.GetApiV1NotificacionesWithResponse(r.Context())
+		response, err := upstream.ListarNotificacionesWithResponse(r.Context(), nil)
 		if err != nil {
 			var timeout net.Error
 			if errors.As(err, &timeout) && timeout.Timeout() {
@@ -65,13 +65,17 @@ func (c *EventController) Notificacion(baseURL string) http.Handler {
 		case http.StatusOK:
 			if response.JSON200 != nil {
 				for _, item := range *response.JSON200 {
-					if item.Id != nil && uuid.UUID(*item.Id) == notificacionID {
-						if item.Estado == nil {
+					if uuid.UUID(item.Id) == notificacionID {
+						if item.Estado == "" {
 							WriteProblem(w, r, http.StatusBadGateway, "Error de Notificaciones", "el proveedor omitió el estado de la notificación")
 							return
 						}
+						var fecha *time.Time
+						if !item.FechaCreacion.IsZero() {
+							fecha = &item.FechaCreacion
+						}
 						WriteJSON(w, http.StatusOK, resumenNotificacion{
-							ID: notificacionID, Estado: string(*item.Estado), FechaCreacion: item.FechaCreacion,
+							ID: notificacionID, Estado: string(item.Estado), FechaCreacion: fecha,
 						})
 						return
 					}

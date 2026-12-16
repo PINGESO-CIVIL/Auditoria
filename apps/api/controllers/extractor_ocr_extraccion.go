@@ -51,7 +51,7 @@ func (c *EventController) ExtraccionOCR(baseURL string) http.Handler {
 			WriteProblem(w, r, http.StatusServiceUnavailable, "Extractor OCR no disponible", "la consulta externa no está configurada")
 			return
 		}
-		response, err := upstream.GetApiV1ExtraccionesIdWithResponse(r.Context(), extraccionID)
+		response, err := upstream.ObtenerExtraccionWithResponse(r.Context(), extraccionID)
 		if err != nil {
 			var timeout net.Error
 			if errors.As(err, &timeout) && timeout.Timeout() {

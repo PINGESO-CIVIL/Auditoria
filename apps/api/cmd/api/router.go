@@ -46,7 +46,7 @@ func setupRouterWithAuthenticator(authenticator permissionAuthorizer) http.Handl
 	mux.Handle("GET /api/v1/eventos/{id}/plantilla-reportes", requirePermission(authenticator, "auditoria:consultar",
 		eventCtrl.PlantillaReportes(os.Getenv("PLANTILLAS_URL"))))
 	mux.Handle("GET /api/v1/eventos/{id}/notificacion", requirePermission(authenticator, "auditoria:consultar",
-		eventCtrl.Notificacion(os.Getenv("NOTIFICACIONES_URL"))))
+		requirePermission(authenticator, "notificaciones:leer", eventCtrl.Notificacion(os.Getenv("NOTIFICACIONES_URL")))))
 	mux.Handle("GET /api/v1/eventos/{id}/actor", requirePermission(authenticator, "auditoria:consultar",
 		requirePermission(authenticator, "usuarios:administrar", eventCtrl.ActorUsuario(os.Getenv("USUARIOS_ROLES_URL")))))
 	registerProtected := func(current, legacy, permission string, handler http.HandlerFunc) {
@@ -64,7 +64,7 @@ func setupRouterWithAuthenticator(authenticator permissionAuthorizer) http.Handl
 	mux.Handle("GET /api/v1/events/{id}", requirePermission(authenticator, "auditoria:consultar", http.HandlerFunc(legacyEventCtrl.GetEventByID)))
 	registerProtected("GET /api/v1/tableros/resumen", "GET /api/v1/dashboard/summary", "auditoria:consultar", eventCtrl.GetDashboardSummary)
 	registerProtected("GET /api/v1/tableros/linea-tiempo", "GET /api/v1/dashboard/timeline", "auditoria:consultar", eventCtrl.GetDashboardTimeline)
-	registerProtected("GET /api/v1/registros/prueba", "GET /api/v1/logs/prueba", "auditoria:consultar", controllers.GetLogsPrueba)
+	registerProtected("GET /api/v1/registros/prueba", "GET /api/v1/logs/prueba", "auditoria:consultar", eventCtrl.GetLogsPrueba)
 	mux.HandleFunc("GET /api/docs", serveAPIDocs)
 	mux.HandleFunc("GET /api/docs/openapi.yaml", serveOpenAPISpec)
 

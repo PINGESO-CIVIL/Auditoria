@@ -193,9 +193,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Obtiene registros de prueba del backend
+         * Consulta registros en el formato antiguo
          * @deprecated
-         * @description Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
+         * @description Devuelve hasta 100 eventos persistidos en el formato antiguo. Para nuevas integraciones use /api/v1/eventos.
          */
         get: operations["getLogsPrueba"];
         put?: never;
@@ -318,9 +318,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Obtiene registros de prueba del backend
+         * Consulta registros en el formato antiguo
          * @deprecated
-         * @description Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
+         * @description Devuelve hasta 100 eventos persistidos en el formato antiguo. Para nuevas integraciones use /api/v1/eventos.
          */
         get: operations["getLogsPruebaLegacy"];
         put?: never;
@@ -1198,7 +1198,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Snapshot de los registros de prueba más recientes; puede estar vacío durante los primeros segundos. */
+            /** @description Eventos persistidos más recientes en el formato antiguo; la lista puede estar vacía. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1412,7 +1412,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Snapshot de los registros de prueba más recientes; puede estar vacío durante los primeros segundos. */
+            /** @description Eventos persistidos más recientes en el formato antiguo; la lista puede estar vacía. */
             200: {
                 headers: {
                     [name: string]: unknown;

@@ -292,14 +292,14 @@ paths:
     get:
       tags:
         - Registros
-      summary: Obtiene registros de prueba del backend
-      description: Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
+      summary: Consulta registros en el formato antiguo
+      description: Devuelve hasta 100 eventos persistidos en el formato antiguo. Para nuevas integraciones use /api/v1/eventos.
       operationId: getLogsPrueba
       deprecated: true
       x-permission: auditoria:consultar
       responses:
         '200':
-          description: Snapshot de los registros de prueba más recientes; puede estar vacío durante los primeros segundos.
+          description: Eventos persistidos más recientes en el formato antiguo; la lista puede estar vacía.
           content:
             application/json:
               schema:
@@ -504,14 +504,14 @@ paths:
     get:
       tags:
         - Registros
-      summary: Obtiene registros de prueba del backend
-      description: Devuelve los últimos 100 registros de prueba, generados en memoria cada dos segundos. No son persistidos.
+      summary: Consulta registros en el formato antiguo
+      description: Devuelve hasta 100 eventos persistidos en el formato antiguo. Para nuevas integraciones use /api/v1/eventos.
       operationId: getLogsPruebaLegacy
       deprecated: true
       x-permission: auditoria:consultar
       responses:
         '200':
-          description: Snapshot de los registros de prueba más recientes; puede estar vacío durante los primeros segundos.
+          description: Eventos persistidos más recientes en el formato antiguo; la lista puede estar vacía.
           content:
             application/json:
               schema:

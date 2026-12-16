@@ -57,7 +57,7 @@ func TestMatrizAccesoPorRol(t *testing.T) {
 	}
 
 	const consultar, operar = "auditoria:consultar", "auditoria:operar"
-	const ok, badRequest = http.StatusOK, http.StatusBadRequest
+	const ok, badRequest = http.StatusBadRequest, http.StatusBadRequest
 	const unauthorized, forbidden = http.StatusUnauthorized, http.StatusForbidden
 	expires := time.Now().Add(time.Hour)
 	// Los perfiles de prueba representan los permisos emitidos por Identidad.
@@ -84,7 +84,8 @@ func TestMatrizAccesoPorRol(t *testing.T) {
 					method, path, body string
 					want               int
 				}{
-					{http.MethodGet, "/api/v1/registros/prueba", "", profile.read},
+					// El límite inválido comprueba autorización sin depender de PostgreSQL.
+					{http.MethodGet, "/api/v1/eventos?limit=invalido", "", profile.read},
 					// El JSON inválido demuestra que el permiso de escritura llegó al handler,
 					// que responde 400 antes de necesitar una conexión a PostgreSQL.
 					{http.MethodPost, "/api/v1/eventos/lotes", "{", profile.write},

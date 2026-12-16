@@ -188,14 +188,14 @@ type Version struct {
 // ID Examples: 11111111-1111-4111-8111-111111111111
 type ID = UUID
 
+// IdempotencyKey defines model for IdempotencyKey.
+type IdempotencyKey = string
+
 // Limit defines model for Limit.
 type Limit = Limite
 
 // Page defines model for Page.
 type Page = Pagina
-
-// CuerpoDemasiadoGrande defines model for CuerpoDemasiadoGrande.
-type CuerpoDemasiadoGrande = Problema
 
 // Salud defines model for Salud.
 type Salud = Estado
@@ -204,6 +204,18 @@ type Salud = Estado
 type ListarPlantillasParams struct {
 	Page  *Page  `form:"page,omitempty" json:"page,omitempty"`
 	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// CrearPlantillaParams defines parameters for CrearPlantilla.
+type CrearPlantillaParams struct {
+	// IdempotencyKey Reutiliza la clave para reintentar la misma escritura. El servidor reproduce la primera respuesta exitosa para el mismo actor y operación. Usar la clave con otra petición devuelve 409.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// ActualizarPlantillaParams defines parameters for ActualizarPlantilla.
+type ActualizarPlantillaParams struct {
+	// IdempotencyKey Reutiliza la clave para reintentar la misma escritura. El servidor reproduce la primera respuesta exitosa para el mismo actor y operación. Usar la clave con otra petición devuelve 409.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
 }
 
 // ListarVersionesParams defines parameters for ListarVersiones.
@@ -297,11 +309,11 @@ type ClientInterface interface {
 
 	// CrearPlantillaWithBody performs a POST /api/v1/plantillas (the `CrearPlantilla` operationId) request,
 	// with any type of body and a specified content type.
-	CrearPlantillaWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CrearPlantillaWithBody(ctx context.Context, params *CrearPlantillaParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CrearPlantilla performs a POST /api/v1/plantillas (the `CrearPlantilla` operationId) request.
 	// Takes a body of the `application/json` content type.
-	CrearPlantilla(ctx context.Context, body CrearPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CrearPlantilla(ctx context.Context, params *CrearPlantillaParams, body CrearPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// EliminarPlantilla performs a DELETE /api/v1/plantillas/{id} (the `EliminarPlantilla` operationId) request.
 	EliminarPlantilla(ctx context.Context, id ID, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -311,17 +323,22 @@ type ClientInterface interface {
 
 	// ActualizarPlantillaWithBody performs a PUT /api/v1/plantillas/{id} (the `ActualizarPlantilla` operationId) request,
 	// with any type of body and a specified content type.
-	ActualizarPlantillaWithBody(ctx context.Context, id ID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ActualizarPlantillaWithBody(ctx context.Context, id ID, params *ActualizarPlantillaParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ActualizarPlantilla performs a PUT /api/v1/plantillas/{id} (the `ActualizarPlantilla` operationId) request.
 	// Takes a body of the `application/json` content type.
-	ActualizarPlantilla(ctx context.Context, id ID, body ActualizarPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ActualizarPlantilla(ctx context.Context, id ID, params *ActualizarPlantillaParams, body ActualizarPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListarVersiones performs a GET /api/v1/plantillas/{id}/versiones (the `ListarVersiones` operationId) request.
 	ListarVersiones(ctx context.Context, id ID, params *ListarVersionesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ObtenerVersion performs a GET /api/v1/plantillas/{id}/versiones/{numero} (the `ObtenerVersion` operationId) request.
 	ObtenerVersion(ctx context.Context, id ID, numero NumeroVersion, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CrearSesion Abrir una sesión web con un JWT válido
+	//
+	// Corresponds with POST /api/v1/sesiones (the `CrearSesion` operationId).
+	CrearSesion(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// Salud performs a GET /healthz (the `Salud` operationId) request.
 	Salud(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -345,8 +362,8 @@ func (c *Client) ListarPlantillas(ctx context.Context, params *ListarPlantillasP
 
 // CrearPlantillaWithBody performs a POST /api/v1/plantillas (the `CrearPlantilla` operationId) request,
 // with any type of body and a specified content type.
-func (c *Client) CrearPlantillaWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCrearPlantillaRequestWithBody(c.Server, contentType, body)
+func (c *Client) CrearPlantillaWithBody(ctx context.Context, params *CrearPlantillaParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCrearPlantillaRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -359,8 +376,8 @@ func (c *Client) CrearPlantillaWithBody(ctx context.Context, contentType string,
 
 // CrearPlantilla performs a POST /api/v1/plantillas (the `CrearPlantilla` operationId) request.
 // Takes a body of the `application/json` content type.
-func (c *Client) CrearPlantilla(ctx context.Context, body CrearPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCrearPlantillaRequest(c.Server, body)
+func (c *Client) CrearPlantilla(ctx context.Context, params *CrearPlantillaParams, body CrearPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCrearPlantillaRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -399,8 +416,8 @@ func (c *Client) ObtenerPlantilla(ctx context.Context, id ID, reqEditors ...Requ
 
 // ActualizarPlantillaWithBody performs a PUT /api/v1/plantillas/{id} (the `ActualizarPlantilla` operationId) request,
 // with any type of body and a specified content type.
-func (c *Client) ActualizarPlantillaWithBody(ctx context.Context, id ID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewActualizarPlantillaRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) ActualizarPlantillaWithBody(ctx context.Context, id ID, params *ActualizarPlantillaParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewActualizarPlantillaRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -413,8 +430,8 @@ func (c *Client) ActualizarPlantillaWithBody(ctx context.Context, id ID, content
 
 // ActualizarPlantilla performs a PUT /api/v1/plantillas/{id} (the `ActualizarPlantilla` operationId) request.
 // Takes a body of the `application/json` content type.
-func (c *Client) ActualizarPlantilla(ctx context.Context, id ID, body ActualizarPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewActualizarPlantillaRequest(c.Server, id, body)
+func (c *Client) ActualizarPlantilla(ctx context.Context, id ID, params *ActualizarPlantillaParams, body ActualizarPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewActualizarPlantillaRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -441,6 +458,21 @@ func (c *Client) ListarVersiones(ctx context.Context, id ID, params *ListarVersi
 // ObtenerVersion performs a GET /api/v1/plantillas/{id}/versiones/{numero} (the `ObtenerVersion` operationId) request.
 func (c *Client) ObtenerVersion(ctx context.Context, id ID, numero NumeroVersion, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewObtenerVersionRequest(c.Server, id, numero)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CrearSesion Abrir una sesión web con un JWT válido
+//
+// Corresponds with POST /api/v1/sesiones (the `CrearSesion` operationId).
+func (c *Client) CrearSesion(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCrearSesionRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -544,18 +576,18 @@ func NewListarPlantillasRequest(server string, params *ListarPlantillasParams) (
 }
 
 // NewCrearPlantillaRequest calls the generic CrearPlantilla builder with application/json body
-func NewCrearPlantillaRequest(server string, body CrearPlantillaJSONRequestBody) (*http.Request, error) {
+func NewCrearPlantillaRequest(server string, params *CrearPlantillaParams, body CrearPlantillaJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewCrearPlantillaRequestWithBody(server, "application/json", bodyReader)
+	return NewCrearPlantillaRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewCrearPlantillaRequestWithBody constructs an http.Request for the CrearPlantilla method, with any body, and a specified content type
-func NewCrearPlantillaRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewCrearPlantillaRequestWithBody(server string, params *CrearPlantillaParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -579,6 +611,21 @@ func NewCrearPlantillaRequestWithBody(server string, contentType string, body io
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", *params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+	}
 
 	return req, nil
 }
@@ -652,18 +699,18 @@ func NewObtenerPlantillaRequest(server string, id ID) (*http.Request, error) {
 }
 
 // NewActualizarPlantillaRequest calls the generic ActualizarPlantilla builder with application/json body
-func NewActualizarPlantillaRequest(server string, id ID, body ActualizarPlantillaJSONRequestBody) (*http.Request, error) {
+func NewActualizarPlantillaRequest(server string, id ID, params *ActualizarPlantillaParams, body ActualizarPlantillaJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewActualizarPlantillaRequestWithBody(server, id, "application/json", bodyReader)
+	return NewActualizarPlantillaRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewActualizarPlantillaRequestWithBody constructs an http.Request for the ActualizarPlantilla method, with any body, and a specified content type
-func NewActualizarPlantillaRequestWithBody(server string, id ID, contentType string, body io.Reader) (*http.Request, error) {
+func NewActualizarPlantillaRequestWithBody(server string, id ID, params *ActualizarPlantillaParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -694,6 +741,21 @@ func NewActualizarPlantillaRequestWithBody(server string, id ID, contentType str
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", *params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+	}
 
 	return req, nil
 }
@@ -812,6 +874,33 @@ func NewObtenerVersionRequest(server string, id ID, numero NumeroVersion) (*http
 	return req, nil
 }
 
+// NewCrearSesionRequest constructs an http.Request for the CrearSesion method
+func NewCrearSesionRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sesiones")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSaludRequest constructs an http.Request for the Salud method
 func NewSaludRequest(server string) (*http.Request, error) {
 	var err error
@@ -919,11 +1008,11 @@ type ClientWithResponsesInterface interface {
 	// with any type of body and a specified content type.
 	//
 	// Returns a wrapper object for the known response body format(s).
-	CrearPlantillaWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CrearPlantillaResponse, error)
+	CrearPlantillaWithBodyWithResponse(ctx context.Context, params *CrearPlantillaParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CrearPlantillaResponse, error)
 
 	// CrearPlantillaWithResponse performs a POST /api/v1/plantillas (the `CrearPlantilla` operationId) request.
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	CrearPlantillaWithResponse(ctx context.Context, body CrearPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*CrearPlantillaResponse, error)
+	CrearPlantillaWithResponse(ctx context.Context, params *CrearPlantillaParams, body CrearPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*CrearPlantillaResponse, error)
 
 	// EliminarPlantillaWithResponse performs a DELETE /api/v1/plantillas/{id} (the `EliminarPlantilla` operationId) request.
 	//
@@ -939,11 +1028,11 @@ type ClientWithResponsesInterface interface {
 	// with any type of body and a specified content type.
 	//
 	// Returns a wrapper object for the known response body format(s).
-	ActualizarPlantillaWithBodyWithResponse(ctx context.Context, id ID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ActualizarPlantillaResponse, error)
+	ActualizarPlantillaWithBodyWithResponse(ctx context.Context, id ID, params *ActualizarPlantillaParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ActualizarPlantillaResponse, error)
 
 	// ActualizarPlantillaWithResponse performs a PUT /api/v1/plantillas/{id} (the `ActualizarPlantilla` operationId) request.
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	ActualizarPlantillaWithResponse(ctx context.Context, id ID, body ActualizarPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*ActualizarPlantillaResponse, error)
+	ActualizarPlantillaWithResponse(ctx context.Context, id ID, params *ActualizarPlantillaParams, body ActualizarPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*ActualizarPlantillaResponse, error)
 
 	// ListarVersionesWithResponse performs a GET /api/v1/plantillas/{id}/versiones (the `ListarVersiones` operationId) request.
 	//
@@ -954,6 +1043,13 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns a wrapper object for the known response body format(s).
 	ObtenerVersionWithResponse(ctx context.Context, id ID, numero NumeroVersion, reqEditors ...RequestEditorFn) (*ObtenerVersionResponse, error)
+
+	// CrearSesionWithResponse Abrir una sesión web con un JWT válido
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/sesiones (the `CrearSesion` operationId).
+	CrearSesionWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CrearSesionResponse, error)
 
 	// SaludWithResponse performs a GET /healthz (the `Salud` operationId) request.
 	//
@@ -1019,8 +1115,8 @@ type CrearPlantillaResponse struct {
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *Plantilla
-	// ApplicationproblemJSON413 the response for an HTTP 413 `application/problem+json` response
-	ApplicationproblemJSON413 *CuerpoDemasiadoGrande
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problema
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *Problema
 }
@@ -1030,9 +1126,9 @@ func (r CrearPlantillaResponse) GetJSON201() *Plantilla {
 	return r.JSON201
 }
 
-// GetApplicationproblemJSON413 returns the response for an HTTP 413 `application/problem+json` response
-func (r CrearPlantillaResponse) GetApplicationproblemJSON413() *CuerpoDemasiadoGrande {
-	return r.ApplicationproblemJSON413
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CrearPlantillaResponse) GetApplicationproblemJSON409() *Problema {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
@@ -1165,8 +1261,6 @@ type ActualizarPlantillaResponse struct {
 	JSON200 *Plantilla
 	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
 	ApplicationproblemJSON409 *Problema
-	// ApplicationproblemJSON413 the response for an HTTP 413 `application/problem+json` response
-	ApplicationproblemJSON413 *CuerpoDemasiadoGrande
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *Problema
 }
@@ -1179,11 +1273,6 @@ func (r ActualizarPlantillaResponse) GetJSON200() *Plantilla {
 // GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
 func (r ActualizarPlantillaResponse) GetApplicationproblemJSON409() *Problema {
 	return r.ApplicationproblemJSON409
-}
-
-// GetApplicationproblemJSON413 returns the response for an HTTP 413 `application/problem+json` response
-func (r ActualizarPlantillaResponse) GetApplicationproblemJSON413() *CuerpoDemasiadoGrande {
-	return r.ApplicationproblemJSON413
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
@@ -1316,6 +1405,54 @@ func (r ObtenerVersionResponse) ContentType() string {
 	return ""
 }
 
+// CrearSesionResponse204Headers the declared response headers of an HTTP 204 response for CrearSesion
+type CrearSesionResponse204Headers struct {
+	SetCookie *string
+}
+
+type CrearSesionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problema
+	// Headers204 the parsed response headers for an HTTP 204 response
+	Headers204 *CrearSesionResponse204Headers
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r CrearSesionResponse) GetApplicationproblemJSONDefault() *Problema {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CrearSesionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CrearSesionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CrearSesionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CrearSesionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SaludResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -1420,8 +1557,8 @@ func (c *ClientWithResponses) ListarPlantillasWithResponse(ctx context.Context, 
 // with any type of body and a specified content type.
 //
 // Returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) CrearPlantillaWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CrearPlantillaResponse, error) {
-	rsp, err := c.CrearPlantillaWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) CrearPlantillaWithBodyWithResponse(ctx context.Context, params *CrearPlantillaParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CrearPlantillaResponse, error) {
+	rsp, err := c.CrearPlantillaWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -1430,8 +1567,8 @@ func (c *ClientWithResponses) CrearPlantillaWithBodyWithResponse(ctx context.Con
 
 // CrearPlantillaWithResponse performs a POST /api/v1/plantillas (the `CrearPlantilla` operationId) request.
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) CrearPlantillaWithResponse(ctx context.Context, body CrearPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*CrearPlantillaResponse, error) {
-	rsp, err := c.CrearPlantilla(ctx, body, reqEditors...)
+func (c *ClientWithResponses) CrearPlantillaWithResponse(ctx context.Context, params *CrearPlantillaParams, body CrearPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*CrearPlantillaResponse, error) {
+	rsp, err := c.CrearPlantilla(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -1464,8 +1601,8 @@ func (c *ClientWithResponses) ObtenerPlantillaWithResponse(ctx context.Context, 
 // with any type of body and a specified content type.
 //
 // Returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) ActualizarPlantillaWithBodyWithResponse(ctx context.Context, id ID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ActualizarPlantillaResponse, error) {
-	rsp, err := c.ActualizarPlantillaWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) ActualizarPlantillaWithBodyWithResponse(ctx context.Context, id ID, params *ActualizarPlantillaParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ActualizarPlantillaResponse, error) {
+	rsp, err := c.ActualizarPlantillaWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -1474,8 +1611,8 @@ func (c *ClientWithResponses) ActualizarPlantillaWithBodyWithResponse(ctx contex
 
 // ActualizarPlantillaWithResponse performs a PUT /api/v1/plantillas/{id} (the `ActualizarPlantilla` operationId) request.
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) ActualizarPlantillaWithResponse(ctx context.Context, id ID, body ActualizarPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*ActualizarPlantillaResponse, error) {
-	rsp, err := c.ActualizarPlantilla(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) ActualizarPlantillaWithResponse(ctx context.Context, id ID, params *ActualizarPlantillaParams, body ActualizarPlantillaJSONRequestBody, reqEditors ...RequestEditorFn) (*ActualizarPlantillaResponse, error) {
+	rsp, err := c.ActualizarPlantilla(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -1502,6 +1639,19 @@ func (c *ClientWithResponses) ObtenerVersionWithResponse(ctx context.Context, id
 		return nil, err
 	}
 	return ParseObtenerVersionResponse(rsp)
+}
+
+// CrearSesionWithResponse Abrir una sesión web con un JWT válido
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/sesiones (the `CrearSesion` operationId).
+func (c *ClientWithResponses) CrearSesionWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CrearSesionResponse, error) {
+	rsp, err := c.CrearSesion(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCrearSesionResponse(rsp)
 }
 
 // SaludWithResponse performs a GET /healthz (the `Salud` operationId) request.
@@ -1580,12 +1730,12 @@ func ParseCrearPlantillaResponse(rsp *http.Response) (*CrearPlantillaResponse, e
 		}
 		response.JSON201 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
-		var dest CuerpoDemasiadoGrande
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
-		response.ApplicationproblemJSON413 = &dest
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problema
@@ -1689,13 +1839,6 @@ func ParseActualizarPlantillaResponse(rsp *http.Response) (*ActualizarPlantillaR
 		}
 		response.ApplicationproblemJSON409 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
-		var dest CuerpoDemasiadoGrande
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON413 = &dest
-
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -1769,6 +1912,48 @@ func ParseObtenerVersionResponse(rsp *http.Response) (*ObtenerVersionResponse, e
 		}
 		response.ApplicationproblemJSONDefault = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParseCrearSesionResponse parses an HTTP response from a CrearSesionWithResponse call
+func ParseCrearSesionResponse(rsp *http.Response) (*CrearSesionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CrearSesionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		var headers CrearSesionResponse204Headers
+		if values := rsp.Header.Values("Set-Cookie"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Set-Cookie", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.SetCookie = &value
+		}
+		response.Headers204 = &headers
 	}
 
 	return response, nil

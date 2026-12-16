@@ -17,42 +17,84 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for ExtraccionResponseEstado.
+// Defines values for ListarExtraccionesParamsEstado.
 const (
-	ExtraccionResponseEstadoCompletado ExtraccionResponseEstado = "completado"
-	ExtraccionResponseEstadoFallido    ExtraccionResponseEstado = "fallido"
-	ExtraccionResponseEstadoProcesando ExtraccionResponseEstado = "procesando"
+	ListarExtraccionesParamsEstadoCompletado ListarExtraccionesParamsEstado = "completado"
+	ListarExtraccionesParamsEstadoFallido    ListarExtraccionesParamsEstado = "fallido"
+	ListarExtraccionesParamsEstadoProcesando ListarExtraccionesParamsEstado = "procesando"
 )
 
-// Valid indicates whether the value is a known member of the ExtraccionResponseEstado enum.
-func (e ExtraccionResponseEstado) Valid() bool {
+// Valid indicates whether the value is a known member of the ListarExtraccionesParamsEstado enum.
+func (e ListarExtraccionesParamsEstado) Valid() bool {
 	switch e {
-	case ExtraccionResponseEstadoCompletado:
+	case ListarExtraccionesParamsEstadoCompletado:
 		return true
-	case ExtraccionResponseEstadoFallido:
+	case ListarExtraccionesParamsEstadoFallido:
 		return true
-	case ExtraccionResponseEstadoProcesando:
+	case ListarExtraccionesParamsEstadoProcesando:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for GetApiV1ExtraccionesParamsEstado.
+// Defines values for ListarExtracciones200JSONResponseBodyEstado.
 const (
-	GetApiV1ExtraccionesParamsEstadoCompletado GetApiV1ExtraccionesParamsEstado = "completado"
-	GetApiV1ExtraccionesParamsEstadoFallido    GetApiV1ExtraccionesParamsEstado = "fallido"
-	GetApiV1ExtraccionesParamsEstadoProcesando GetApiV1ExtraccionesParamsEstado = "procesando"
+	ListarExtracciones200JSONResponseBodyEstadoCompletado ListarExtracciones200JSONResponseBodyEstado = "completado"
+	ListarExtracciones200JSONResponseBodyEstadoFallido    ListarExtracciones200JSONResponseBodyEstado = "fallido"
+	ListarExtracciones200JSONResponseBodyEstadoProcesando ListarExtracciones200JSONResponseBodyEstado = "procesando"
 )
 
-// Valid indicates whether the value is a known member of the GetApiV1ExtraccionesParamsEstado enum.
-func (e GetApiV1ExtraccionesParamsEstado) Valid() bool {
+// Valid indicates whether the value is a known member of the ListarExtracciones200JSONResponseBodyEstado enum.
+func (e ListarExtracciones200JSONResponseBodyEstado) Valid() bool {
 	switch e {
-	case GetApiV1ExtraccionesParamsEstadoCompletado:
+	case ListarExtracciones200JSONResponseBodyEstadoCompletado:
 		return true
-	case GetApiV1ExtraccionesParamsEstadoFallido:
+	case ListarExtracciones200JSONResponseBodyEstadoFallido:
 		return true
-	case GetApiV1ExtraccionesParamsEstadoProcesando:
+	case ListarExtracciones200JSONResponseBodyEstadoProcesando:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CrearExtraccion201JSONResponseBodyEstado.
+const (
+	CrearExtraccion201JSONResponseBodyEstadoCompletado CrearExtraccion201JSONResponseBodyEstado = "completado"
+	CrearExtraccion201JSONResponseBodyEstadoFallido    CrearExtraccion201JSONResponseBodyEstado = "fallido"
+	CrearExtraccion201JSONResponseBodyEstadoProcesando CrearExtraccion201JSONResponseBodyEstado = "procesando"
+)
+
+// Valid indicates whether the value is a known member of the CrearExtraccion201JSONResponseBodyEstado enum.
+func (e CrearExtraccion201JSONResponseBodyEstado) Valid() bool {
+	switch e {
+	case CrearExtraccion201JSONResponseBodyEstadoCompletado:
+		return true
+	case CrearExtraccion201JSONResponseBodyEstadoFallido:
+		return true
+	case CrearExtraccion201JSONResponseBodyEstadoProcesando:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ObtenerExtraccion200JSONResponseBodyEstado.
+const (
+	ObtenerExtraccion200JSONResponseBodyEstadoCompletado ObtenerExtraccion200JSONResponseBodyEstado = "completado"
+	ObtenerExtraccion200JSONResponseBodyEstadoFallido    ObtenerExtraccion200JSONResponseBodyEstado = "fallido"
+	ObtenerExtraccion200JSONResponseBodyEstadoProcesando ObtenerExtraccion200JSONResponseBodyEstado = "procesando"
+)
+
+// Valid indicates whether the value is a known member of the ObtenerExtraccion200JSONResponseBodyEstado enum.
+func (e ObtenerExtraccion200JSONResponseBodyEstado) Valid() bool {
+	switch e {
+	case ObtenerExtraccion200JSONResponseBodyEstadoCompletado:
+		return true
+	case ObtenerExtraccion200JSONResponseBodyEstadoFallido:
+		return true
+	case ObtenerExtraccion200JSONResponseBodyEstadoProcesando:
 		return true
 	default:
 		return false
@@ -61,81 +103,245 @@ func (e GetApiV1ExtraccionesParamsEstado) Valid() bool {
 
 // BloqueTexto defines model for BloqueTexto.
 type BloqueTexto struct {
-	Confianza *float32 `json:"confianza,omitempty"`
-	Linea     *int     `json:"linea,omitempty"`
-	Texto     *string  `json:"texto,omitempty"`
+	// Confianza Confianza del motor OCR entre 0 y 1.
+	//
+	// Examples: 0.98
+	Confianza float64 `json:"confianza"`
+
+	// Linea Número de línea detectada.
+	//
+	// Examples: 1
+	Linea int64 `json:"linea"`
+
+	// Texto Texto reconocido en la línea.
+	//
+	// Examples: FACTURA N 1234
+	Texto string `json:"texto"`
 }
 
-// ExtraccionResponse defines model for ExtraccionResponse.
-type ExtraccionResponse struct {
-	// Bloques Bloques o fragmentos de texto detectados
-	Bloques *[]BloqueTexto `json:"bloques,omitempty"`
+// ErrorCampo defines model for ErrorCampo.
+type ErrorCampo struct {
+	// Campo Examples: estado
+	Campo string `json:"campo"`
 
-	// ConfianzaPromedio Porcentaje promedio de certeza (0.0 a 1.0)
-	ConfianzaPromedio *float32                 `json:"confianza_promedio,omitempty"`
-	DocumentoId       *openapi_types.UUID      `json:"documento_id,omitempty"`
-	Estado            ExtraccionResponseEstado `json:"estado"`
-	FechaCreacion     time.Time                `json:"fecha_creacion"`
-	Id                openapi_types.UUID       `json:"id"`
-	NombreArchivo     *string                  `json:"nombre_archivo,omitempty"`
-
-	// TextoExtraido Texto consolidado obtenido por el motor OCR
-	TextoExtraido string `json:"texto_extraido"`
+	// Mensaje Examples: debe ser procesando, completado o fallido
+	Mensaje string `json:"mensaje"`
 }
 
-// ExtraccionResponseEstado defines model for ExtraccionResponse.Estado.
-type ExtraccionResponseEstado string
+// ErrorDetail defines model for ErrorDetail.
+type ErrorDetail struct {
+	// Location Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'
+	Location *string `json:"location,omitempty"`
 
-// ProblemDetails defines model for ProblemDetails.
-type ProblemDetails struct {
-	Detail   *string `json:"detail,omitempty"`
+	// Message Error message text
+	Message *string `json:"message,omitempty"`
+
+	// Value The value at the given location
+	Value interface{} `json:"value,omitempty"`
+}
+
+// ErrorModel defines model for ErrorModel.
+type ErrorModel struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Examples: http://localhost:5151/ErrorModel.json
+	Schema *string `json:"$schema,omitempty"`
+
+	// Detail A human-readable explanation specific to this occurrence of the problem.
+	//
+	// Examples: Property foo is required but is missing.
+	Detail *string `json:"detail,omitempty"`
+
+	// Errors Optional list of individual error details
+	Errors *[]ErrorDetail `json:"errors,omitempty"`
+
+	// Instance A URI reference that identifies the specific occurrence of the problem.
+	//
+	// Examples: https://example.com/error-log/abc123
 	Instance *string `json:"instance,omitempty"`
-	Status   int     `json:"status"`
-	Title    string  `json:"title"`
-	Type     string  `json:"type"`
+
+	// Status HTTP status code
+	//
+	// Examples: 400
+	Status *int64 `json:"status,omitempty"`
+
+	// Title A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
+	//
+	// Examples: Bad Request
+	Title *string `json:"title,omitempty"`
+
+	// Type A URI reference to human-readable documentation for the error.
+	//
+	// Examples: https://example.com/errors/example
+	Type *string `json:"type,omitempty"`
 }
 
-// ExtraccionId defines model for ExtraccionId.
-type ExtraccionId = openapi_types.UUID
+// ListarExtraccionesParams defines parameters for ListarExtracciones.
+type ListarExtraccionesParams struct {
+	// Estado Filtra por estado de procesamiento.
+	Estado *ListarExtraccionesParamsEstado `form:"estado,omitempty" json:"estado,omitempty"`
 
-// BadRequest defines model for BadRequest.
-type BadRequest = ProblemDetails
+	// Desde Fecha-hora RFC 3339 inicial, inclusive.
+	Desde *time.Time `form:"desde,omitempty" json:"desde,omitempty"`
 
-// InternalServerError defines model for InternalServerError.
-type InternalServerError = ProblemDetails
+	// Hasta Fecha-hora RFC 3339 final, inclusive.
+	Hasta *time.Time `form:"hasta,omitempty" json:"hasta,omitempty"`
 
-// NotFound defines model for NotFound.
-type NotFound = ProblemDetails
+	// Limite Cantidad máxima de resultados.
+	Limite *int64 `form:"limite,omitempty" json:"limite,omitempty"`
 
-// PayloadTooLarge defines model for PayloadTooLarge.
-type PayloadTooLarge = ProblemDetails
-
-// UnprocessableEntity defines model for UnprocessableEntity.
-type UnprocessableEntity = ProblemDetails
-
-// UnsupportedMediaType defines model for UnsupportedMediaType.
-type UnsupportedMediaType = ProblemDetails
-
-// GetApiV1ExtraccionesParams defines parameters for GetApiV1Extracciones.
-type GetApiV1ExtraccionesParams struct {
-	// Estado Filtra por estado de procesamiento
-	Estado *GetApiV1ExtraccionesParamsEstado `form:"estado,omitempty" json:"estado,omitempty"`
+	// Desplazamiento Cantidad de resultados a omitir.
+	Desplazamiento *int64 `form:"desplazamiento,omitempty" json:"desplazamiento,omitempty"`
 }
 
-// GetApiV1ExtraccionesParamsEstado defines parameters for GetApiV1Extracciones.
-type GetApiV1ExtraccionesParamsEstado string
+// ListarExtraccionesParamsEstado defines parameters for ListarExtracciones.
+type ListarExtraccionesParamsEstado string
 
-// PostApiV1ExtraccionesMultipartBody defines parameters for PostApiV1Extracciones.
-type PostApiV1ExtraccionesMultipartBody struct {
-	// DocumentoId Identificador UUID opcional del documento en Bóveda Documental (PT7)
+// ListarExtracciones200JSONResponseBodyEstado defines parameters for ListarExtracciones.
+type ListarExtracciones200JSONResponseBodyEstado string
+
+// CrearExtraccionMultipartBody defines parameters for CrearExtraccion.
+type CrearExtraccionMultipartBody struct {
+	// DocumentoId UUID opcional del documento en Bóveda Documental.
+	//
+	// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
 	DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
 
-	// Imagen Archivo de imagen (PNG, JPEG, TIFF, WEBP, máx 10 MB)
-	Imagen openapi_types.File `json:"imagen"`
+	// Imagen Imagen PNG, JPEG, TIFF o WEBP, máximo 10 MiB.
+	Imagen *openapi_types.File `json:"imagen,omitempty"`
+	union  json.RawMessage
 }
 
-// PostApiV1ExtraccionesMultipartRequestBody defines body for PostApiV1Extracciones for multipart/form-data ContentType.
-type PostApiV1ExtraccionesMultipartRequestBody PostApiV1ExtraccionesMultipartBody
+// CrearExtraccionParams defines parameters for CrearExtraccion.
+type CrearExtraccionParams struct {
+	// IdempotencyKey Obligatoria cuando se envía documento_id.
+	IdempotencyKey *string `json:"Idempotency-Key,omitempty"`
+}
+
+// CrearExtraccionMultipartBody0 defines parameters for CrearExtraccion.
+type CrearExtraccionMultipartBody0 = interface{}
+
+// CrearExtraccionMultipartBody1 defines parameters for CrearExtraccion.
+type CrearExtraccionMultipartBody1 = interface{}
+
+// CrearExtraccion201JSONResponseBodyEstado defines parameters for CrearExtraccion.
+type CrearExtraccion201JSONResponseBodyEstado string
+
+// ObtenerExtraccion200JSONResponseBodyEstado defines parameters for ObtenerExtraccion.
+type ObtenerExtraccion200JSONResponseBodyEstado string
+
+// CrearExtraccionMultipartRequestBody defines body for CrearExtraccion for multipart/form-data ContentType.
+type CrearExtraccionMultipartRequestBody CrearExtraccionMultipartBody
+
+// AsCrearExtraccionMultipartBody0 returns the union data inside the CrearExtraccionMultipartBody as a CrearExtraccionMultipartBody0
+func (t CrearExtraccionMultipartBody) AsCrearExtraccionMultipartBody0() (CrearExtraccionMultipartBody0, error) {
+	var body CrearExtraccionMultipartBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCrearExtraccionMultipartBody0 overwrites any union data inside the CrearExtraccionMultipartBody as the provided CrearExtraccionMultipartBody0
+func (t *CrearExtraccionMultipartBody) FromCrearExtraccionMultipartBody0(v CrearExtraccionMultipartBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCrearExtraccionMultipartBody0 performs a merge with any union data inside the CrearExtraccionMultipartBody, using the provided CrearExtraccionMultipartBody0
+func (t *CrearExtraccionMultipartBody) MergeCrearExtraccionMultipartBody0(v CrearExtraccionMultipartBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCrearExtraccionMultipartBody1 returns the union data inside the CrearExtraccionMultipartBody as a CrearExtraccionMultipartBody1
+func (t CrearExtraccionMultipartBody) AsCrearExtraccionMultipartBody1() (CrearExtraccionMultipartBody1, error) {
+	var body CrearExtraccionMultipartBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCrearExtraccionMultipartBody1 overwrites any union data inside the CrearExtraccionMultipartBody as the provided CrearExtraccionMultipartBody1
+func (t *CrearExtraccionMultipartBody) FromCrearExtraccionMultipartBody1(v CrearExtraccionMultipartBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCrearExtraccionMultipartBody1 performs a merge with any union data inside the CrearExtraccionMultipartBody, using the provided CrearExtraccionMultipartBody1
+func (t *CrearExtraccionMultipartBody) MergeCrearExtraccionMultipartBody1(v CrearExtraccionMultipartBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CrearExtraccionMultipartBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = json.Unmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if t.DocumentoId != nil {
+		object["documento_id"], err = json.Marshal(t.DocumentoId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'documento_id': %w", err)
+		}
+	}
+
+	if t.Imagen != nil {
+		object["imagen"], err = json.Marshal(t.Imagen)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'imagen': %w", err)
+		}
+	}
+	b, err = json.Marshal(object)
+	return b, err
+}
+
+func (t *CrearExtraccionMultipartBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["documento_id"]; found {
+		err = json.Unmarshal(raw, &t.DocumentoId)
+		if err != nil {
+			return fmt.Errorf("error reading 'documento_id': %w", err)
+		}
+	}
+
+	if raw, found := object["imagen"]; found {
+		err = json.Unmarshal(raw, &t.Imagen)
+		if err != nil {
+			return fmt.Errorf("error reading 'imagen': %w", err)
+		}
+	}
+
+	return err
+}
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -211,49 +417,45 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 // The interface specification for the client above.
 type ClientInterface interface {
 
-	// GetApiV1Extracciones Lista el historial de extracciones OCR
+	// ListarExtracciones Lista el historial de extracciones OCR
 	//
-	// Retorna un listado de extracciones procesadas. Permite filtrar por estado.
+	// Retorna extracciones recientes primero; permite filtrar, acotar por fechas y paginar.
 	//
-	// Corresponds with GET /api/v1/extracciones (the `GetApiV1Extracciones` operationId).
-	GetApiV1Extracciones(ctx context.Context, params *GetApiV1ExtraccionesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /api/v1/extracciones (the `ListarExtracciones` operationId).
+	ListarExtracciones(ctx context.Context, params *ListarExtraccionesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostApiV1ExtraccionesWithBody Solicita una extracción OCR a partir de una imagen
+	// CrearExtraccionWithBody Solicita una extracción OCR
 	//
-	// Recibe un archivo de imagen digitalizada o referencia para procesar y retornar el texto extraído en formato JSON.
+	// Recibe una imagen o un documento_id. Idempotency-Key es obligatoria cuando se envía documento_id.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /api/v1/extracciones (the `PostApiV1Extracciones` operationId).
-	PostApiV1ExtraccionesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /api/v1/extracciones (the `CrearExtraccion` operationId).
+	CrearExtraccionWithBody(ctx context.Context, params *CrearExtraccionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetApiV1ExtraccionesId Obtiene el resultado de una extracción OCR por ID
+	// ObtenerExtraccion Obtiene una extracción por UUID
 	//
-	// Corresponds with GET /api/v1/extracciones/{id} (the `GetApiV1ExtraccionesId` operationId).
-	GetApiV1ExtraccionesId(ctx context.Context, id ExtraccionId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /api/v1/extracciones/{id} (the `ObtenerExtraccion` operationId).
+	ObtenerExtraccion(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetHealthz Liveness check
+	// SaludProceso Liveness check
 	//
-	// Retorna 200 si el proceso del servicio se encuentra vivo y aceptando solicitudes.
-	//
-	// Corresponds with GET /healthz (the `GetHealthz` operationId).
-	GetHealthz(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /healthz (the `SaludProceso` operationId).
+	SaludProceso(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetReadyz Readiness check
+	// SaludPostgresql Readiness check de PostgreSQL
 	//
-	// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
-	//
-	// Corresponds with GET /readyz (the `GetReadyz` operationId).
-	GetReadyz(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /readyz (the `SaludPostgresql` operationId).
+	SaludPostgresql(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
-// GetApiV1Extracciones Lista el historial de extracciones OCR
+// ListarExtracciones Lista el historial de extracciones OCR
 //
-// Retorna un listado de extracciones procesadas. Permite filtrar por estado.
+// Retorna extracciones recientes primero; permite filtrar, acotar por fechas y paginar.
 //
-// Corresponds with GET /api/v1/extracciones (the `GetApiV1Extracciones` operationId).
-func (c *Client) GetApiV1Extracciones(ctx context.Context, params *GetApiV1ExtraccionesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetApiV1ExtraccionesRequest(c.Server, params)
+// Corresponds with GET /api/v1/extracciones (the `ListarExtracciones` operationId).
+func (c *Client) ListarExtracciones(ctx context.Context, params *ListarExtraccionesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListarExtraccionesRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -264,15 +466,15 @@ func (c *Client) GetApiV1Extracciones(ctx context.Context, params *GetApiV1Extra
 	return c.Client.Do(req)
 }
 
-// PostApiV1ExtraccionesWithBody Solicita una extracción OCR a partir de una imagen
+// CrearExtraccionWithBody Solicita una extracción OCR
 //
-// Recibe un archivo de imagen digitalizada o referencia para procesar y retornar el texto extraído en formato JSON.
+// Recibe una imagen o un documento_id. Idempotency-Key es obligatoria cuando se envía documento_id.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /api/v1/extracciones (the `PostApiV1Extracciones` operationId).
-func (c *Client) PostApiV1ExtraccionesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostApiV1ExtraccionesRequestWithBody(c.Server, contentType, body)
+// Corresponds with POST /api/v1/extracciones (the `CrearExtraccion` operationId).
+func (c *Client) CrearExtraccionWithBody(ctx context.Context, params *CrearExtraccionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCrearExtraccionRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -283,11 +485,11 @@ func (c *Client) PostApiV1ExtraccionesWithBody(ctx context.Context, contentType 
 	return c.Client.Do(req)
 }
 
-// GetApiV1ExtraccionesId Obtiene el resultado de una extracción OCR por ID
+// ObtenerExtraccion Obtiene una extracción por UUID
 //
-// Corresponds with GET /api/v1/extracciones/{id} (the `GetApiV1ExtraccionesId` operationId).
-func (c *Client) GetApiV1ExtraccionesId(ctx context.Context, id ExtraccionId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetApiV1ExtraccionesIdRequest(c.Server, id)
+// Corresponds with GET /api/v1/extracciones/{id} (the `ObtenerExtraccion` operationId).
+func (c *Client) ObtenerExtraccion(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewObtenerExtraccionRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -298,13 +500,11 @@ func (c *Client) GetApiV1ExtraccionesId(ctx context.Context, id ExtraccionId, re
 	return c.Client.Do(req)
 }
 
-// GetHealthz Liveness check
+// SaludProceso Liveness check
 //
-// Retorna 200 si el proceso del servicio se encuentra vivo y aceptando solicitudes.
-//
-// Corresponds with GET /healthz (the `GetHealthz` operationId).
-func (c *Client) GetHealthz(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetHealthzRequest(c.Server)
+// Corresponds with GET /healthz (the `SaludProceso` operationId).
+func (c *Client) SaludProceso(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSaludProcesoRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -315,13 +515,11 @@ func (c *Client) GetHealthz(ctx context.Context, reqEditors ...RequestEditorFn) 
 	return c.Client.Do(req)
 }
 
-// GetReadyz Readiness check
+// SaludPostgresql Readiness check de PostgreSQL
 //
-// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
-//
-// Corresponds with GET /readyz (the `GetReadyz` operationId).
-func (c *Client) GetReadyz(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetReadyzRequest(c.Server)
+// Corresponds with GET /readyz (the `SaludPostgresql` operationId).
+func (c *Client) SaludPostgresql(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSaludPostgresqlRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -332,8 +530,8 @@ func (c *Client) GetReadyz(ctx context.Context, reqEditors ...RequestEditorFn) (
 	return c.Client.Do(req)
 }
 
-// NewGetApiV1ExtraccionesRequest constructs an http.Request for the GetApiV1Extracciones method
-func NewGetApiV1ExtraccionesRequest(server string, params *GetApiV1ExtraccionesParams) (*http.Request, error) {
+// NewListarExtraccionesRequest constructs an http.Request for the ListarExtracciones method
+func NewListarExtraccionesRequest(server string, params *ListarExtraccionesParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -362,7 +560,55 @@ func NewGetApiV1ExtraccionesRequest(server string, params *GetApiV1ExtraccionesP
 
 		if params.Estado != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "estado", *params.Estado, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "estado", *params.Estado, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Desde != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "desde", *params.Desde, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Hasta != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "hasta", *params.Hasta, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limite != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limite", *params.Limite, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Desplazamiento != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "desplazamiento", *params.Desplazamiento, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -386,8 +632,8 @@ func NewGetApiV1ExtraccionesRequest(server string, params *GetApiV1ExtraccionesP
 	return req, nil
 }
 
-// NewPostApiV1ExtraccionesRequestWithBody constructs an http.Request for the PostApiV1Extracciones method, with any body, and a specified content type
-func NewPostApiV1ExtraccionesRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+// NewCrearExtraccionRequestWithBody constructs an http.Request for the CrearExtraccion method, with any body, and a specified content type
+func NewCrearExtraccionRequestWithBody(server string, params *CrearExtraccionParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -412,11 +658,26 @@ func NewPostApiV1ExtraccionesRequestWithBody(server string, contentType string, 
 
 	req.Header.Add("Content-Type", contentType)
 
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", *params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+	}
+
 	return req, nil
 }
 
-// NewGetApiV1ExtraccionesIdRequest constructs an http.Request for the GetApiV1ExtraccionesId method
-func NewGetApiV1ExtraccionesIdRequest(server string, id ExtraccionId) (*http.Request, error) {
+// NewObtenerExtraccionRequest constructs an http.Request for the ObtenerExtraccion method
+func NewObtenerExtraccionRequest(server string, id openapi_types.UUID) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -449,8 +710,8 @@ func NewGetApiV1ExtraccionesIdRequest(server string, id ExtraccionId) (*http.Req
 	return req, nil
 }
 
-// NewGetHealthzRequest constructs an http.Request for the GetHealthz method
-func NewGetHealthzRequest(server string) (*http.Request, error) {
+// NewSaludProcesoRequest constructs an http.Request for the SaludProceso method
+func NewSaludProcesoRequest(server string) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -476,8 +737,8 @@ func NewGetHealthzRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewGetReadyzRequest constructs an http.Request for the GetReadyz method
-func NewGetReadyzRequest(server string) (*http.Request, error) {
+// NewSaludPostgresqlRequest constructs an http.Request for the SaludPostgresql method
+func NewSaludPostgresqlRequest(server string) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -547,152 +808,383 @@ func WithBaseURL(baseURL string) ClientOption {
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
 
-	// GetApiV1ExtraccionesWithResponse Lista el historial de extracciones OCR
+	// ListarExtraccionesWithResponse Lista el historial de extracciones OCR
 	//
-	// Retorna un listado de extracciones procesadas. Permite filtrar por estado.
+	// Retorna extracciones recientes primero; permite filtrar, acotar por fechas y paginar.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /api/v1/extracciones (the `GetApiV1Extracciones` operationId).
-	GetApiV1ExtraccionesWithResponse(ctx context.Context, params *GetApiV1ExtraccionesParams, reqEditors ...RequestEditorFn) (*GetApiV1ExtraccionesResponse, error)
+	// Corresponds with GET /api/v1/extracciones (the `ListarExtracciones` operationId).
+	ListarExtraccionesWithResponse(ctx context.Context, params *ListarExtraccionesParams, reqEditors ...RequestEditorFn) (*ListarExtraccionesResponse, error)
 
-	// PostApiV1ExtraccionesWithBodyWithResponse Solicita una extracción OCR a partir de una imagen
+	// CrearExtraccionWithBodyWithResponse Solicita una extracción OCR
 	//
-	// Recibe un archivo de imagen digitalizada o referencia para procesar y retornar el texto extraído en formato JSON.
+	// Recibe una imagen o un documento_id. Idempotency-Key es obligatoria cuando se envía documento_id.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /api/v1/extracciones (the `PostApiV1Extracciones` operationId).
-	PostApiV1ExtraccionesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostApiV1ExtraccionesResponse, error)
+	// Corresponds with POST /api/v1/extracciones (the `CrearExtraccion` operationId).
+	CrearExtraccionWithBodyWithResponse(ctx context.Context, params *CrearExtraccionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CrearExtraccionResponse, error)
 
-	// GetApiV1ExtraccionesIdWithResponse Obtiene el resultado de una extracción OCR por ID
+	// ObtenerExtraccionWithResponse Obtiene una extracción por UUID
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /api/v1/extracciones/{id} (the `GetApiV1ExtraccionesId` operationId).
-	GetApiV1ExtraccionesIdWithResponse(ctx context.Context, id ExtraccionId, reqEditors ...RequestEditorFn) (*GetApiV1ExtraccionesIdResponse, error)
+	// Corresponds with GET /api/v1/extracciones/{id} (the `ObtenerExtraccion` operationId).
+	ObtenerExtraccionWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*ObtenerExtraccionResponse, error)
 
-	// GetHealthzWithResponse Liveness check
-	//
-	// Retorna 200 si el proceso del servicio se encuentra vivo y aceptando solicitudes.
+	// SaludProcesoWithResponse Liveness check
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /healthz (the `GetHealthz` operationId).
-	GetHealthzWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthzResponse, error)
+	// Corresponds with GET /healthz (the `SaludProceso` operationId).
+	SaludProcesoWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SaludProcesoResponse, error)
 
-	// GetReadyzWithResponse Readiness check
-	//
-	// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
+	// SaludPostgresqlWithResponse Readiness check de PostgreSQL
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /readyz (the `GetReadyz` operationId).
-	GetReadyzWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetReadyzResponse, error)
+	// Corresponds with GET /readyz (the `SaludPostgresql` operationId).
+	SaludPostgresqlWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SaludPostgresqlResponse, error)
 }
 
-type GetApiV1ExtraccionesResponse struct {
+// ListarExtraccionesResponse200Headers the declared response headers of an HTTP 200 response for ListarExtracciones
+type ListarExtraccionesResponse200Headers struct {
+	XRequestId *string
+}
+
+type ListarExtraccionesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]ExtraccionResponse
+	JSON200 *[]struct {
+		// Bloques Líneas de texto detectadas.
+		Bloques *[]BloqueTexto `json:"bloques"`
+
+		// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+		//
+		// Examples: 0.95
+		ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+		// DocumentoId Identificador UUID opcional del documento en Bóveda.
+		//
+		// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+		DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+		// Estado Estado actual de la extracción.
+		//
+		// Examples: completado
+		Estado ListarExtracciones200JSONResponseBodyEstado `json:"estado"`
+
+		// FechaCreacion Instante de creación en UTC.
+		//
+		// Examples: 2026-11-23T19:00:00Z
+		FechaCreacion time.Time `json:"fecha_creacion"`
+
+		// Id Identificador UUID de la extracción.
+		//
+		// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+		Id openapi_types.UUID `json:"id"`
+
+		// MotivoFallo Causa del fallo cuando el estado es fallido.
+		//
+		// Examples: tiempo de procesamiento agotado
+		MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+		// NombreArchivo Nombre seguro del archivo procesado.
+		//
+		// Examples: factura.png
+		NombreArchivo string `json:"nombre_archivo"`
+
+		// TextoExtraido Texto consolidado obtenido por el motor OCR.
+		//
+		// Examples: FACTURA N 1234
+		TextoExtraido string `json:"texto_extraido"`
+	}
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
 	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
-	ApplicationproblemJSON500 *InternalServerError
+	ApplicationproblemJSON500 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ListarExtraccionesResponse200Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetApiV1ExtraccionesResponse) GetJSON200() *[]ExtraccionResponse {
+func (r ListarExtraccionesResponse) GetJSON200() *[]struct {
+	// Bloques Líneas de texto detectadas.
+	Bloques *[]BloqueTexto `json:"bloques"`
+
+	// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+	//
+	// Examples: 0.95
+	ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+	// DocumentoId Identificador UUID opcional del documento en Bóveda.
+	//
+	// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+	// Estado Estado actual de la extracción.
+	//
+	// Examples: completado
+	Estado ListarExtracciones200JSONResponseBodyEstado `json:"estado"`
+
+	// FechaCreacion Instante de creación en UTC.
+	//
+	// Examples: 2026-11-23T19:00:00Z
+	FechaCreacion time.Time `json:"fecha_creacion"`
+
+	// Id Identificador UUID de la extracción.
+	//
+	// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+	Id openapi_types.UUID `json:"id"`
+
+	// MotivoFallo Causa del fallo cuando el estado es fallido.
+	//
+	// Examples: tiempo de procesamiento agotado
+	MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+	// NombreArchivo Nombre seguro del archivo procesado.
+	//
+	// Examples: factura.png
+	NombreArchivo string `json:"nombre_archivo"`
+
+	// TextoExtraido Texto consolidado obtenido por el motor OCR.
+	//
+	// Examples: FACTURA N 1234
+	TextoExtraido string `json:"texto_extraido"`
+} {
 	return r.JSON200
 }
 
-// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
-func (r GetApiV1ExtraccionesResponse) GetApplicationproblemJSON500() *InternalServerError {
-	return r.ApplicationproblemJSON500
-}
-
-// GetBody returns the raw response body bytes
-func (r GetApiV1ExtraccionesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetApiV1ExtraccionesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetApiV1ExtraccionesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetApiV1ExtraccionesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostApiV1ExtraccionesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON201 the response for an HTTP 201 `application/json` response
-	JSON201 *ExtraccionResponse
-	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
-	ApplicationproblemJSON400 *BadRequest
-	// ApplicationproblemJSON413 the response for an HTTP 413 `application/problem+json` response
-	ApplicationproblemJSON413 *PayloadTooLarge
-	// ApplicationproblemJSON415 the response for an HTTP 415 `application/problem+json` response
-	ApplicationproblemJSON415 *UnsupportedMediaType
-	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
-	ApplicationproblemJSON422 *UnprocessableEntity
-	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
-	ApplicationproblemJSON500 *InternalServerError
-}
-
-// GetJSON201 returns the response for an HTTP 201 `application/json` response
-func (r PostApiV1ExtraccionesResponse) GetJSON201() *ExtraccionResponse {
-	return r.JSON201
-}
-
 // GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
-func (r PostApiV1ExtraccionesResponse) GetApplicationproblemJSON400() *BadRequest {
+func (r ListarExtraccionesResponse) GetApplicationproblemJSON400() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
 	return r.ApplicationproblemJSON400
 }
 
-// GetApplicationproblemJSON413 returns the response for an HTTP 413 `application/problem+json` response
-func (r PostApiV1ExtraccionesResponse) GetApplicationproblemJSON413() *PayloadTooLarge {
-	return r.ApplicationproblemJSON413
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListarExtraccionesResponse) GetApplicationproblemJSON401() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON401
 }
 
-// GetApplicationproblemJSON415 returns the response for an HTTP 415 `application/problem+json` response
-func (r PostApiV1ExtraccionesResponse) GetApplicationproblemJSON415() *UnsupportedMediaType {
-	return r.ApplicationproblemJSON415
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListarExtraccionesResponse) GetApplicationproblemJSON403() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON403
 }
 
 // GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
-func (r PostApiV1ExtraccionesResponse) GetApplicationproblemJSON422() *UnprocessableEntity {
+func (r ListarExtraccionesResponse) GetApplicationproblemJSON422() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
 	return r.ApplicationproblemJSON422
 }
 
 // GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
-func (r PostApiV1ExtraccionesResponse) GetApplicationproblemJSON500() *InternalServerError {
+func (r ListarExtraccionesResponse) GetApplicationproblemJSON500() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
 	return r.ApplicationproblemJSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PostApiV1ExtraccionesResponse) GetBody() []byte {
+func (r ListarExtraccionesResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostApiV1ExtraccionesResponse) Status() string {
+func (r ListarExtraccionesResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -700,7 +1192,7 @@ func (r PostApiV1ExtraccionesResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostApiV1ExtraccionesResponse) StatusCode() int {
+func (r ListarExtraccionesResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -708,46 +1200,1026 @@ func (r PostApiV1ExtraccionesResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostApiV1ExtraccionesResponse) ContentType() string {
+func (r ListarExtraccionesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetApiV1ExtraccionesIdResponse struct {
+// CrearExtraccionResponse201Headers the declared response headers of an HTTP 201 response for CrearExtraccion
+type CrearExtraccionResponse201Headers struct {
+	IdempotentReplayed *string
+	Location           *string
+	XRequestId         *string
+}
+
+type CrearExtraccionResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ExtraccionResponse
-	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
-	ApplicationproblemJSON404 *NotFound
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *struct {
+		// Bloques Líneas de texto detectadas.
+		Bloques *[]BloqueTexto `json:"bloques"`
+
+		// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+		//
+		// Examples: 0.95
+		ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+		// DocumentoId Identificador UUID opcional del documento en Bóveda.
+		//
+		// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+		DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+		// Estado Estado actual de la extracción.
+		//
+		// Examples: completado
+		Estado CrearExtraccion201JSONResponseBodyEstado `json:"estado"`
+
+		// FechaCreacion Instante de creación en UTC.
+		//
+		// Examples: 2026-11-23T19:00:00Z
+		FechaCreacion time.Time `json:"fecha_creacion"`
+
+		// Id Identificador UUID de la extracción.
+		//
+		// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+		Id openapi_types.UUID `json:"id"`
+
+		// MotivoFallo Causa del fallo cuando el estado es fallido.
+		//
+		// Examples: tiempo de procesamiento agotado
+		MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+		// NombreArchivo Nombre seguro del archivo procesado.
+		//
+		// Examples: factura.png
+		NombreArchivo string `json:"nombre_archivo"`
+
+		// TextoExtraido Texto consolidado obtenido por el motor OCR.
+		//
+		// Examples: FACTURA N 1234
+		TextoExtraido string `json:"texto_extraido"`
+	}
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON413 the response for an HTTP 413 `application/problem+json` response
+	ApplicationproblemJSON413 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON415 the response for an HTTP 415 `application/problem+json` response
+	ApplicationproblemJSON415 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
 	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
-	ApplicationproblemJSON500 *InternalServerError
+	ApplicationproblemJSON500 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON502 the response for an HTTP 502 `application/problem+json` response
+	ApplicationproblemJSON502 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
+	ApplicationproblemJSON503 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON504 the response for an HTTP 504 `application/problem+json` response
+	ApplicationproblemJSON504 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CrearExtraccionResponse201Headers
 }
 
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetApiV1ExtraccionesIdResponse) GetJSON200() *ExtraccionResponse {
-	return r.JSON200
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CrearExtraccionResponse) GetJSON201() *struct {
+	// Bloques Líneas de texto detectadas.
+	Bloques *[]BloqueTexto `json:"bloques"`
+
+	// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+	//
+	// Examples: 0.95
+	ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+	// DocumentoId Identificador UUID opcional del documento en Bóveda.
+	//
+	// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+	// Estado Estado actual de la extracción.
+	//
+	// Examples: completado
+	Estado CrearExtraccion201JSONResponseBodyEstado `json:"estado"`
+
+	// FechaCreacion Instante de creación en UTC.
+	//
+	// Examples: 2026-11-23T19:00:00Z
+	FechaCreacion time.Time `json:"fecha_creacion"`
+
+	// Id Identificador UUID de la extracción.
+	//
+	// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+	Id openapi_types.UUID `json:"id"`
+
+	// MotivoFallo Causa del fallo cuando el estado es fallido.
+	//
+	// Examples: tiempo de procesamiento agotado
+	MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+	// NombreArchivo Nombre seguro del archivo procesado.
+	//
+	// Examples: factura.png
+	NombreArchivo string `json:"nombre_archivo"`
+
+	// TextoExtraido Texto consolidado obtenido por el motor OCR.
+	//
+	// Examples: FACTURA N 1234
+	TextoExtraido string `json:"texto_extraido"`
+} {
+	return r.JSON201
 }
 
-// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
-func (r GetApiV1ExtraccionesIdResponse) GetApplicationproblemJSON404() *NotFound {
-	return r.ApplicationproblemJSON404
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON400() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON401() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON403() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON409() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON413 returns the response for an HTTP 413 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON413() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON413
+}
+
+// GetApplicationproblemJSON415 returns the response for an HTTP 415 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON415() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON415
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON422() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON422
 }
 
 // GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
-func (r GetApiV1ExtraccionesIdResponse) GetApplicationproblemJSON500() *InternalServerError {
+func (r CrearExtraccionResponse) GetApplicationproblemJSON500() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON500
+}
+
+// GetApplicationproblemJSON502 returns the response for an HTTP 502 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON502() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON502
+}
+
+// GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON503() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON503
+}
+
+// GetApplicationproblemJSON504 returns the response for an HTTP 504 `application/problem+json` response
+func (r CrearExtraccionResponse) GetApplicationproblemJSON504() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON504
+}
+
+// GetBody returns the raw response body bytes
+func (r CrearExtraccionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CrearExtraccionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CrearExtraccionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CrearExtraccionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ObtenerExtraccionResponse200Headers the declared response headers of an HTTP 200 response for ObtenerExtraccion
+type ObtenerExtraccionResponse200Headers struct {
+	XRequestId *string
+}
+
+type ObtenerExtraccionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Bloques Líneas de texto detectadas.
+		Bloques *[]BloqueTexto `json:"bloques"`
+
+		// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+		//
+		// Examples: 0.95
+		ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+		// DocumentoId Identificador UUID opcional del documento en Bóveda.
+		//
+		// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+		DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+		// Estado Estado actual de la extracción.
+		//
+		// Examples: completado
+		Estado ObtenerExtraccion200JSONResponseBodyEstado `json:"estado"`
+
+		// FechaCreacion Instante de creación en UTC.
+		//
+		// Examples: 2026-11-23T19:00:00Z
+		FechaCreacion time.Time `json:"fecha_creacion"`
+
+		// Id Identificador UUID de la extracción.
+		//
+		// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+		Id openapi_types.UUID `json:"id"`
+
+		// MotivoFallo Causa del fallo cuando el estado es fallido.
+		//
+		// Examples: tiempo de procesamiento agotado
+		MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+		// NombreArchivo Nombre seguro del archivo procesado.
+		//
+		// Examples: factura.png
+		NombreArchivo string `json:"nombre_archivo"`
+
+		// TextoExtraido Texto consolidado obtenido por el motor OCR.
+		//
+		// Examples: FACTURA N 1234
+		TextoExtraido string `json:"texto_extraido"`
+	}
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ObtenerExtraccionResponse200Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ObtenerExtraccionResponse) GetJSON200() *struct {
+	// Bloques Líneas de texto detectadas.
+	Bloques *[]BloqueTexto `json:"bloques"`
+
+	// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+	//
+	// Examples: 0.95
+	ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+	// DocumentoId Identificador UUID opcional del documento en Bóveda.
+	//
+	// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+	// Estado Estado actual de la extracción.
+	//
+	// Examples: completado
+	Estado ObtenerExtraccion200JSONResponseBodyEstado `json:"estado"`
+
+	// FechaCreacion Instante de creación en UTC.
+	//
+	// Examples: 2026-11-23T19:00:00Z
+	FechaCreacion time.Time `json:"fecha_creacion"`
+
+	// Id Identificador UUID de la extracción.
+	//
+	// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+	Id openapi_types.UUID `json:"id"`
+
+	// MotivoFallo Causa del fallo cuando el estado es fallido.
+	//
+	// Examples: tiempo de procesamiento agotado
+	MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+	// NombreArchivo Nombre seguro del archivo procesado.
+	//
+	// Examples: factura.png
+	NombreArchivo string `json:"nombre_archivo"`
+
+	// TextoExtraido Texto consolidado obtenido por el motor OCR.
+	//
+	// Examples: FACTURA N 1234
+	TextoExtraido string `json:"texto_extraido"`
+} {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ObtenerExtraccionResponse) GetApplicationproblemJSON400() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ObtenerExtraccionResponse) GetApplicationproblemJSON401() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ObtenerExtraccionResponse) GetApplicationproblemJSON403() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ObtenerExtraccionResponse) GetApplicationproblemJSON404() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ObtenerExtraccionResponse) GetApplicationproblemJSON422() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ObtenerExtraccionResponse) GetApplicationproblemJSON500() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
 	return r.ApplicationproblemJSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetApiV1ExtraccionesIdResponse) GetBody() []byte {
+func (r ObtenerExtraccionResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetApiV1ExtraccionesIdResponse) Status() string {
+func (r ObtenerExtraccionResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -755,7 +2227,7 @@ func (r GetApiV1ExtraccionesIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetApiV1ExtraccionesIdResponse) StatusCode() int {
+func (r ObtenerExtraccionResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -763,25 +2235,32 @@ func (r GetApiV1ExtraccionesIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetApiV1ExtraccionesIdResponse) ContentType() string {
+func (r ObtenerExtraccionResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetHealthzResponse struct {
+type SaludProcesoResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *ErrorModel
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r SaludProcesoResponse) GetApplicationproblemJSONDefault() *ErrorModel {
+	return r.ApplicationproblemJSONDefault
 }
 
 // GetBody returns the raw response body bytes
-func (r GetHealthzResponse) GetBody() []byte {
+func (r SaludProcesoResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetHealthzResponse) Status() string {
+func (r SaludProcesoResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -789,7 +2268,7 @@ func (r GetHealthzResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetHealthzResponse) StatusCode() int {
+func (r SaludProcesoResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -797,32 +2276,70 @@ func (r GetHealthzResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetHealthzResponse) ContentType() string {
+func (r SaludProcesoResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetReadyzResponse struct {
+type SaludPostgresqlResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
-	ApplicationproblemJSON503 *ProblemDetails
+	ApplicationproblemJSON503 *struct {
+		// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+		Detail  *string       `json:"detail,omitempty"`
+		Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+		// Instance Examples: /api/v1/extracciones
+		Instance *string `json:"instance,omitempty"`
+
+		// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+		RequestId *string `json:"request_id,omitempty"`
+
+		// Status Examples: 400
+		Status int64 `json:"status"`
+
+		// Title Examples: Solicitud inválida
+		Title string `json:"title"`
+
+		// Type Examples: https://httpstatuses.io/400
+		Type string `json:"type"`
+	}
 }
 
 // GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
-func (r GetReadyzResponse) GetApplicationproblemJSON503() *ProblemDetails {
+func (r SaludPostgresqlResponse) GetApplicationproblemJSON503() *struct {
+	// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+	Detail  *string       `json:"detail,omitempty"`
+	Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+	// Instance Examples: /api/v1/extracciones
+	Instance *string `json:"instance,omitempty"`
+
+	// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+	RequestId *string `json:"request_id,omitempty"`
+
+	// Status Examples: 400
+	Status int64 `json:"status"`
+
+	// Title Examples: Solicitud inválida
+	Title string `json:"title"`
+
+	// Type Examples: https://httpstatuses.io/400
+	Type string `json:"type"`
+} {
 	return r.ApplicationproblemJSON503
 }
 
 // GetBody returns the raw response body bytes
-func (r GetReadyzResponse) GetBody() []byte {
+func (r SaludPostgresqlResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetReadyzResponse) Status() string {
+func (r SaludPostgresqlResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -830,7 +2347,7 @@ func (r GetReadyzResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetReadyzResponse) StatusCode() int {
+func (r SaludPostgresqlResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -838,170 +2355,271 @@ func (r GetReadyzResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetReadyzResponse) ContentType() string {
+func (r SaludPostgresqlResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-// GetApiV1ExtraccionesWithResponse Lista el historial de extracciones OCR
+// ListarExtraccionesWithResponse Lista el historial de extracciones OCR
 //
-// Retorna un listado de extracciones procesadas. Permite filtrar por estado.
+// Retorna extracciones recientes primero; permite filtrar, acotar por fechas y paginar.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /api/v1/extracciones (the `GetApiV1Extracciones` operationId).
-func (c *ClientWithResponses) GetApiV1ExtraccionesWithResponse(ctx context.Context, params *GetApiV1ExtraccionesParams, reqEditors ...RequestEditorFn) (*GetApiV1ExtraccionesResponse, error) {
-	rsp, err := c.GetApiV1Extracciones(ctx, params, reqEditors...)
+// Corresponds with GET /api/v1/extracciones (the `ListarExtracciones` operationId).
+func (c *ClientWithResponses) ListarExtraccionesWithResponse(ctx context.Context, params *ListarExtraccionesParams, reqEditors ...RequestEditorFn) (*ListarExtraccionesResponse, error) {
+	rsp, err := c.ListarExtracciones(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetApiV1ExtraccionesResponse(rsp)
+	return ParseListarExtraccionesResponse(rsp)
 }
 
-// PostApiV1ExtraccionesWithBodyWithResponse Solicita una extracción OCR a partir de una imagen
+// CrearExtraccionWithBodyWithResponse Solicita una extracción OCR
 //
-// Recibe un archivo de imagen digitalizada o referencia para procesar y retornar el texto extraído en formato JSON.
+// Recibe una imagen o un documento_id. Idempotency-Key es obligatoria cuando se envía documento_id.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /api/v1/extracciones (the `PostApiV1Extracciones` operationId).
-func (c *ClientWithResponses) PostApiV1ExtraccionesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostApiV1ExtraccionesResponse, error) {
-	rsp, err := c.PostApiV1ExtraccionesWithBody(ctx, contentType, body, reqEditors...)
+// Corresponds with POST /api/v1/extracciones (the `CrearExtraccion` operationId).
+func (c *ClientWithResponses) CrearExtraccionWithBodyWithResponse(ctx context.Context, params *CrearExtraccionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CrearExtraccionResponse, error) {
+	rsp, err := c.CrearExtraccionWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostApiV1ExtraccionesResponse(rsp)
+	return ParseCrearExtraccionResponse(rsp)
 }
 
-// GetApiV1ExtraccionesIdWithResponse Obtiene el resultado de una extracción OCR por ID
+// ObtenerExtraccionWithResponse Obtiene una extracción por UUID
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /api/v1/extracciones/{id} (the `GetApiV1ExtraccionesId` operationId).
-func (c *ClientWithResponses) GetApiV1ExtraccionesIdWithResponse(ctx context.Context, id ExtraccionId, reqEditors ...RequestEditorFn) (*GetApiV1ExtraccionesIdResponse, error) {
-	rsp, err := c.GetApiV1ExtraccionesId(ctx, id, reqEditors...)
+// Corresponds with GET /api/v1/extracciones/{id} (the `ObtenerExtraccion` operationId).
+func (c *ClientWithResponses) ObtenerExtraccionWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*ObtenerExtraccionResponse, error) {
+	rsp, err := c.ObtenerExtraccion(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetApiV1ExtraccionesIdResponse(rsp)
+	return ParseObtenerExtraccionResponse(rsp)
 }
 
-// GetHealthzWithResponse Liveness check
-//
-// Retorna 200 si el proceso del servicio se encuentra vivo y aceptando solicitudes.
+// SaludProcesoWithResponse Liveness check
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /healthz (the `GetHealthz` operationId).
-func (c *ClientWithResponses) GetHealthzWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthzResponse, error) {
-	rsp, err := c.GetHealthz(ctx, reqEditors...)
+// Corresponds with GET /healthz (the `SaludProceso` operationId).
+func (c *ClientWithResponses) SaludProcesoWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SaludProcesoResponse, error) {
+	rsp, err := c.SaludProceso(ctx, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetHealthzResponse(rsp)
+	return ParseSaludProcesoResponse(rsp)
 }
 
-// GetReadyzWithResponse Readiness check
-//
-// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
+// SaludPostgresqlWithResponse Readiness check de PostgreSQL
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /readyz (the `GetReadyz` operationId).
-func (c *ClientWithResponses) GetReadyzWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetReadyzResponse, error) {
-	rsp, err := c.GetReadyz(ctx, reqEditors...)
+// Corresponds with GET /readyz (the `SaludPostgresql` operationId).
+func (c *ClientWithResponses) SaludPostgresqlWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SaludPostgresqlResponse, error) {
+	rsp, err := c.SaludPostgresql(ctx, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetReadyzResponse(rsp)
+	return ParseSaludPostgresqlResponse(rsp)
 }
 
-// ParseGetApiV1ExtraccionesResponse parses an HTTP response from a GetApiV1ExtraccionesWithResponse call
-func ParseGetApiV1ExtraccionesResponse(rsp *http.Response) (*GetApiV1ExtraccionesResponse, error) {
+// ParseListarExtraccionesResponse parses an HTTP response from a ListarExtraccionesWithResponse call
+func ParseListarExtraccionesResponse(rsp *http.Response) (*ListarExtraccionesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetApiV1ExtraccionesResponse{
+	response := &ListarExtraccionesResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []ExtraccionResponse
+		var dest []struct {
+			// Bloques Líneas de texto detectadas.
+			Bloques *[]BloqueTexto `json:"bloques"`
+
+			// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+			//
+			// Examples: 0.95
+			ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+			// DocumentoId Identificador UUID opcional del documento en Bóveda.
+			//
+			// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+			DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+			// Estado Estado actual de la extracción.
+			//
+			// Examples: completado
+			Estado ListarExtracciones200JSONResponseBodyEstado `json:"estado"`
+
+			// FechaCreacion Instante de creación en UTC.
+			//
+			// Examples: 2026-11-23T19:00:00Z
+			FechaCreacion time.Time `json:"fecha_creacion"`
+
+			// Id Identificador UUID de la extracción.
+			//
+			// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+			Id openapi_types.UUID `json:"id"`
+
+			// MotivoFallo Causa del fallo cuando el estado es fallido.
+			//
+			// Examples: tiempo de procesamiento agotado
+			MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+			// NombreArchivo Nombre seguro del archivo procesado.
+			//
+			// Examples: factura.png
+			NombreArchivo string `json:"nombre_archivo"`
+
+			// TextoExtraido Texto consolidado obtenido por el motor OCR.
+			//
+			// Examples: FACTURA N 1234
+			TextoExtraido string `json:"texto_extraido"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePostApiV1ExtraccionesResponse parses an HTTP response from a PostApiV1ExtraccionesWithResponse call
-func ParsePostApiV1ExtraccionesResponse(rsp *http.Response) (*PostApiV1ExtraccionesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostApiV1ExtraccionesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest ExtraccionResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.ApplicationproblemJSON400 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
-		var dest PayloadTooLarge
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON413 = &dest
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
-		var dest UnsupportedMediaType
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
-		response.ApplicationproblemJSON415 = &dest
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntity
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.ApplicationproblemJSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -1009,39 +2627,619 @@ func ParsePostApiV1ExtraccionesResponse(rsp *http.Response) (*PostApiV1Extraccio
 
 	}
 
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ListarExtraccionesResponse200Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers200 = &headers
+	}
+
 	return response, nil
 }
 
-// ParseGetApiV1ExtraccionesIdResponse parses an HTTP response from a GetApiV1ExtraccionesIdWithResponse call
-func ParseGetApiV1ExtraccionesIdResponse(rsp *http.Response) (*GetApiV1ExtraccionesIdResponse, error) {
+// ParseCrearExtraccionResponse parses an HTTP response from a CrearExtraccionWithResponse call
+func ParseCrearExtraccionResponse(rsp *http.Response) (*CrearExtraccionResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetApiV1ExtraccionesIdResponse{
+	response := &CrearExtraccionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest struct {
+			// Bloques Líneas de texto detectadas.
+			Bloques *[]BloqueTexto `json:"bloques"`
+
+			// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+			//
+			// Examples: 0.95
+			ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+			// DocumentoId Identificador UUID opcional del documento en Bóveda.
+			//
+			// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+			DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+			// Estado Estado actual de la extracción.
+			//
+			// Examples: completado
+			Estado CrearExtraccion201JSONResponseBodyEstado `json:"estado"`
+
+			// FechaCreacion Instante de creación en UTC.
+			//
+			// Examples: 2026-11-23T19:00:00Z
+			FechaCreacion time.Time `json:"fecha_creacion"`
+
+			// Id Identificador UUID de la extracción.
+			//
+			// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+			Id openapi_types.UUID `json:"id"`
+
+			// MotivoFallo Causa del fallo cuando el estado es fallido.
+			//
+			// Examples: tiempo de procesamiento agotado
+			MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+			// NombreArchivo Nombre seguro del archivo procesado.
+			//
+			// Examples: factura.png
+			NombreArchivo string `json:"nombre_archivo"`
+
+			// TextoExtraido Texto consolidado obtenido por el motor OCR.
+			//
+			// Examples: FACTURA N 1234
+			TextoExtraido string `json:"texto_extraido"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON415 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON504 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers CrearExtraccionResponse201Headers
+		if values := rsp.Header.Values("Idempotent-Replayed"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Idempotent-Replayed", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.IdempotentReplayed = &value
+		}
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers201 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseObtenerExtraccionResponse parses an HTTP response from a ObtenerExtraccionWithResponse call
+func ParseObtenerExtraccionResponse(rsp *http.Response) (*ObtenerExtraccionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ObtenerExtraccionResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ExtraccionResponse
+		var dest struct {
+			// Bloques Líneas de texto detectadas.
+			Bloques *[]BloqueTexto `json:"bloques"`
+
+			// ConfianzaPromedio Confianza promedio del resultado OCR entre 0 y 1.
+			//
+			// Examples: 0.95
+			ConfianzaPromedio *float64 `json:"confianza_promedio,omitempty"`
+
+			// DocumentoId Identificador UUID opcional del documento en Bóveda.
+			//
+			// Examples: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+			DocumentoId *openapi_types.UUID `json:"documento_id,omitempty"`
+
+			// Estado Estado actual de la extracción.
+			//
+			// Examples: completado
+			Estado ObtenerExtraccion200JSONResponseBodyEstado `json:"estado"`
+
+			// FechaCreacion Instante de creación en UTC.
+			//
+			// Examples: 2026-11-23T19:00:00Z
+			FechaCreacion time.Time `json:"fecha_creacion"`
+
+			// Id Identificador UUID de la extracción.
+			//
+			// Examples: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+			Id openapi_types.UUID `json:"id"`
+
+			// MotivoFallo Causa del fallo cuando el estado es fallido.
+			//
+			// Examples: tiempo de procesamiento agotado
+			MotivoFallo *string `json:"motivo_fallo,omitempty"`
+
+			// NombreArchivo Nombre seguro del archivo procesado.
+			//
+			// Examples: factura.png
+			NombreArchivo string `json:"nombre_archivo"`
+
+			// TextoExtraido Texto consolidado obtenido por el motor OCR.
+			//
+			// Examples: FACTURA N 1234
+			TextoExtraido string `json:"texto_extraido"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFound
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -1049,41 +3247,83 @@ func ParseGetApiV1ExtraccionesIdResponse(rsp *http.Response) (*GetApiV1Extraccio
 
 	}
 
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ObtenerExtraccionResponse200Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers200 = &headers
+	}
+
 	return response, nil
 }
 
-// ParseGetHealthzResponse parses an HTTP response from a GetHealthzWithResponse call
-func ParseGetHealthzResponse(rsp *http.Response) (*GetHealthzResponse, error) {
+// ParseSaludProcesoResponse parses an HTTP response from a SaludProcesoWithResponse call
+func ParseSaludProcesoResponse(rsp *http.Response) (*SaludProcesoResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetHealthzResponse{
+	response := &SaludProcesoResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
 	return response, nil
 }
 
-// ParseGetReadyzResponse parses an HTTP response from a GetReadyzWithResponse call
-func ParseGetReadyzResponse(rsp *http.Response) (*GetReadyzResponse, error) {
+// ParseSaludPostgresqlResponse parses an HTTP response from a SaludPostgresqlWithResponse call
+func ParseSaludPostgresqlResponse(rsp *http.Response) (*SaludPostgresqlResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetReadyzResponse{
+	response := &SaludPostgresqlResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest ProblemDetails
+		var dest struct {
+			// Detail Examples: El archivo enviado no posee un formato de imagen compatible.
+			Detail  *string       `json:"detail,omitempty"`
+			Errores *[]ErrorCampo `json:"errores,omitempty"`
+
+			// Instance Examples: /api/v1/extracciones
+			Instance *string `json:"instance,omitempty"`
+
+			// RequestId Examples: 7d0c1d52-3c8d-4f5e-9a55-0d5b9f6b6f0a
+			RequestId *string `json:"request_id,omitempty"`
+
+			// Status Examples: 400
+			Status int64 `json:"status"`
+
+			// Title Examples: Solicitud inválida
+			Title string `json:"title"`
+
+			// Type Examples: https://httpstatuses.io/400
+			Type string `json:"type"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

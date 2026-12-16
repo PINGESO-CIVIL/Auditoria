@@ -168,125 +168,176 @@ components:
     InvalidRequest:
       summary: Formato o campo no admitido.
       value:
-        error:
-          code: INVALID_REQUEST
-          message: La solicitud contiene un campo no admitido.
-          requestId: request-demo-001
-          details:
-            - field: responsible
-              code: FIELD_NOT_ALLOWED
+        type: about:blank
+        title: Solicitud inválida
+        status: 400
+        detail: La solicitud contiene un campo no admitido.
+        instance: /api/v1/reservas
+        code: INVALID_REQUEST
+        requestId: request-demo-001
+        details:
+          - field: responsible
+            code: FIELD_NOT_ALLOWED
     Unauthenticated:
       summary: Sin identidad autenticada válida.
       value:
-        error:
-          code: UNAUTHENTICATED
-          message: Se requiere autenticación.
-          requestId: request-demo-001
+        type: about:blank
+        title: No autenticado
+        status: 401
+        detail: Se requiere autenticación.
+        instance: /api/v1/reservas
+        code: UNAUTHENTICATED
+        requestId: request-demo-001
     Forbidden:
       summary: Acceso general no autorizado.
       value:
-        error:
-          code: FORBIDDEN
-          message: Operación no autorizada.
-          requestId: request-demo-001
+        type: about:blank
+        title: Operación prohibida
+        status: 403
+        detail: Operación no autorizada.
+        instance: /api/v1/admin/reservas
+        code: FORBIDDEN
+        requestId: request-demo-001
     ReservationNotFound:
       summary: No revela si la reserva existe para otro usuario.
       value:
-        error:
-          code: RESERVATION_NOT_FOUND
-          message: Reserva no encontrada.
-          requestId: request-demo-001
+        type: about:blank
+        title: Recurso no encontrado
+        status: 404
+        detail: Reserva no encontrada.
+        instance: /api/v1/reservas/00000000-0000-4000-8000-200000000001
+        code: RESERVATION_NOT_FOUND
+        requestId: request-demo-001
     ResourceNotFound:
       summary: Recurso inexistente o no visible.
       value:
-        error:
-          code: RESOURCE_NOT_FOUND
-          message: Recurso no encontrado.
-          requestId: request-demo-001
+        type: about:blank
+        title: Recurso no encontrado
+        status: 404
+        detail: Recurso no encontrado.
+        instance: /api/v1/recursos/00000000-0000-4000-8000-100000000001
+        code: RESOURCE_NOT_FOUND
+        requestId: request-demo-001
     VersionConflict:
       summary: Una escritura anterior cambió la versión.
       value:
-        error:
-          code: RESERVATION_VERSION_CONFLICT
-          message: Consulta la versión actual antes de continuar.
-          requestId: request-demo-001
+        type: about:blank
+        title: Conflicto de estado o concurrencia
+        status: 409
+        detail: Consulta la versión actual antes de continuar.
+        instance: /api/v1/reservas/00000000-0000-4000-8000-200000000001
+        code: RESERVATION_VERSION_CONFLICT
+        requestId: request-demo-001
     ResourceUnavailable:
       summary: Escenario de colisión sin datos de otras reservas.
       value:
-        error:
-          code: RESOURCE_UNAVAILABLE
-          message: El recurso no está disponible en ese intervalo.
-          requestId: request-demo-001
+        type: about:blank
+        title: Conflicto de estado o concurrencia
+        status: 409
+        detail: El recurso no está disponible en ese intervalo.
+        instance: /api/v1/reservas
+        code: RESOURCE_UNAVAILABLE
+        requestId: request-demo-001
     ResourceBlocked:
       summary: Escenario de bloqueo con el mismo error público de indisponibilidad.
       value:
-        error:
-          code: RESOURCE_UNAVAILABLE
-          message: El recurso no está disponible en ese intervalo.
-          requestId: request-demo-001
+        type: about:blank
+        title: Conflicto de estado o concurrencia
+        status: 409
+        detail: El recurso no está disponible en ese intervalo.
+        instance: /api/v1/reservas
+        code: RESOURCE_UNAVAILABLE
+        requestId: request-demo-001
     StateConflict:
       summary: La reserva cancelada no admite modificación.
       value:
-        error:
-          code: RESERVATION_STATE_CONFLICT
-          message: El estado de la reserva no permite esta operación.
-          requestId: request-demo-001
+        type: about:blank
+        title: Conflicto de estado o concurrencia
+        status: 409
+        detail: El estado de la reserva no permite esta operación.
+        instance: /api/v1/reservas/00000000-0000-4000-8000-200000000001
+        code: RESERVATION_STATE_CONFLICT
+        requestId: request-demo-001
     IdempotencyConflict:
       summary: Clave repetida con otro contenido.
       value:
-        error:
-          code: IDEMPOTENCY_KEY_CONFLICT
-          message: La clave ya se utilizó con otra solicitud.
-          requestId: request-demo-001
+        type: about:blank
+        title: Conflicto de estado o concurrencia
+        status: 409
+        detail: La clave ya se utilizó con otra solicitud.
+        instance: /api/v1/reservas
+        code: IDEMPOTENCY_KEY_CONFLICT
+        requestId: request-demo-001
     InvalidInterval:
       summary: Intervalo no permitido.
       value:
-        error:
-          code: INVALID_INTERVAL
-          message: El inicio debe ser anterior al término.
-          requestId: request-demo-001
+        type: about:blank
+        title: Regla de negocio incumplida
+        status: 422
+        detail: El inicio debe ser anterior al término.
+        instance: /api/v1/reservas
+        code: INVALID_INTERVAL
+        requestId: request-demo-001
     AlreadyStarted:
       summary: La reserva ya comenzó.
       value:
-        error:
-          code: RESERVATION_ALREADY_STARTED
-          message: La reserva ya comenzó.
-          requestId: request-demo-001
+        type: about:blank
+        title: Regla de negocio incumplida
+        status: 422
+        detail: La reserva ya comenzó.
+        instance: /api/v1/reservas/00000000-0000-4000-8000-200000000001
+        code: RESERVATION_ALREADY_STARTED
+        requestId: request-demo-001
     CancellationWindowClosed:
       summary: Límite original vencido; no se libera ni cancela la reserva.
       value:
-        error:
-          code: CANCELLATION_WINDOW_CLOSED
-          message: El plazo para cancelar o reprogramar venció.
-          requestId: request-demo-001
+        type: about:blank
+        title: Regla de negocio incumplida
+        status: 422
+        detail: El plazo para cancelar o reprogramar venció.
+        instance: /api/v1/reservas/00000000-0000-4000-8000-200000000001/cancelaciones
+        code: CANCELLATION_WINDOW_CLOSED
+        requestId: request-demo-001
     PolicyViolation:
       summary: Restricción del recurso incumplida.
       value:
-        error:
-          code: POLICY_VIOLATION
-          message: El intervalo no cumple la política del recurso.
-          requestId: request-demo-001
+        type: about:blank
+        title: Regla de negocio incumplida
+        status: 422
+        detail: El intervalo no cumple la política del recurso.
+        instance: /api/v1/reservas
+        code: POLICY_VIOLATION
+        requestId: request-demo-001
     InvalidAttributes:
       summary: Atributos ajenos al esquema del contexto.
       value:
-        error:
-          code: ATTRIBUTES_INVALID
-          message: Los atributos no cumplen el esquema del contexto.
-          requestId: request-demo-001
+        type: about:blank
+        title: Regla de negocio incumplida
+        status: 422
+        detail: Los atributos no cumplen el esquema del contexto.
+        instance: /api/v1/reservas
+        code: ATTRIBUTES_INVALID
+        requestId: request-demo-001
     InternalError:
       summary: Fallo genérico sin información interna.
       value:
-        error:
-          code: INTERNAL_ERROR
-          message: No se pudo completar la operación.
-          requestId: request-demo-001
+        type: about:blank
+        title: Error interno del servidor
+        status: 500
+        detail: No se pudo completar la operación.
+        instance: /api/v1/reservas
+        code: INTERNAL_ERROR
+        requestId: request-demo-001
     ServiceUnavailable:
       summary: Indisponibilidad temporal, no un conflicto de negocio.
       value:
-        error:
-          code: SERVICE_UNAVAILABLE
-          message: Servicio temporalmente no disponible.
-          requestId: request-demo-001
+        type: about:blank
+        title: Servicio no disponible
+        status: 503
+        detail: Servicio temporalmente no disponible.
+        instance: /api/v1/reservas
+        code: SERVICE_UNAVAILABLE
+        requestId: request-demo-001
     CreateResourceRequest:
       summary: Alta de recurso en el ámbito con política y horario base.
       value:
@@ -420,27 +471,36 @@ components:
     ResourceVersionConflict:
       summary: La versión esperada del recurso no coincide con la vigente.
       value:
-        error:
-          code: RESOURCE_VERSION_CONFLICT
-          message: El recurso fue modificado por otra operación; consulta su versión actual.
-          requestId: request-demo-001
+        type: about:blank
+        title: Conflicto de estado o concurrencia
+        status: 409
+        detail: El recurso fue modificado por otra operación; consulta su versión actual.
+        instance: /api/v1/recursos/00000000-0000-4000-8000-100000000001
+        code: RESOURCE_VERSION_CONFLICT
+        requestId: request-demo-001
     ResourceScheduleConflict:
       summary: Rechazo por conflicto con reservas confirmadas existentes (REQ-012, AC-021).
       value:
-        error:
-          code: RESOURCE_SCHEDULE_CONFLICT
-          message: El cambio de disponibilidad o bloqueo afecta reservas confirmadas vigentes.
-          requestId: request-demo-001
-          details:
-            - field: 00000000-0000-4000-8000-200000000001
-              code: CONFIRMED_RESERVATION_OVERLAP
+        type: about:blank
+        title: Conflicto de estado o concurrencia
+        status: 409
+        detail: El cambio de disponibilidad o bloqueo afecta reservas confirmadas vigentes.
+        instance: /api/v1/recursos/00000000-0000-4000-8000-100000000001
+        code: RESOURCE_SCHEDULE_CONFLICT
+        requestId: request-demo-001
+        details:
+          - field: 00000000-0000-4000-8000-200000000001
+            code: CONFIRMED_RESERVATION_OVERLAP
     ClosureNotFound:
       summary: Bloqueo inexistente en el recurso.
       value:
-        error:
-          code: CLOSURE_NOT_FOUND
-          message: Bloqueo no encontrado para este recurso.
-          requestId: request-demo-001
+        type: about:blank
+        title: Recurso no encontrado
+        status: 404
+        detail: Bloqueo no encontrado para este recurso.
+        instance: /api/v1/recursos/00000000-0000-4000-8000-100000000001/bloqueos/00000000-0000-4000-8000-300000000001
+        code: CLOSURE_NOT_FOUND
+        requestId: request-demo-001
   parameters:
     ClosureId:
       description: UUID de un bloqueo temporal del recurso.
@@ -551,7 +611,7 @@ components:
   responses:
     BadRequest:
       content:
-        application/json:
+        application/problem+json:
           examples:
             invalidRequest:
               $ref: '#/components/examples/InvalidRequest'
@@ -560,7 +620,7 @@ components:
       description: Forma, parámetro, campo, cabecera o cursor no admitido.
     Forbidden:
       content:
-        application/json:
+        application/problem+json:
           examples:
             forbidden:
               $ref: '#/components/examples/Forbidden'
@@ -569,7 +629,7 @@ components:
       description: Acceso general a la operación no autorizado, sin revelar entidades ajenas.
     InternalError:
       content:
-        application/json:
+        application/problem+json:
           examples:
             internalError:
               $ref: '#/components/examples/InternalError'
@@ -578,7 +638,7 @@ components:
       description: Fallo no previsto, sin detalles internos ni datos sensibles.
     InvalidCreation:
       content:
-        application/json:
+        application/problem+json:
           examples:
             invalidAttributes:
               $ref: '#/components/examples/InvalidAttributes'
@@ -591,7 +651,7 @@ components:
       description: Intervalo, política o atributos de la nueva reserva no válidos.
     InvalidModification:
       content:
-        application/json:
+        application/problem+json:
           examples:
             alreadyStarted:
               $ref: '#/components/examples/AlreadyStarted'
@@ -608,7 +668,7 @@ components:
       description: Intervalo inválido, inicio alcanzado, plazo vencido o política incumplida.
     ReservationNotFound:
       content:
-        application/json:
+        application/problem+json:
           examples:
             reservationNotFound:
               $ref: '#/components/examples/ReservationNotFound'
@@ -617,7 +677,7 @@ components:
       description: Reserva inexistente, ajena o de otro ámbito, sin distinguir los casos.
     ReservationOrResourceNotFound:
       content:
-        application/json:
+        application/problem+json:
           examples:
             reservationNotFound:
               $ref: '#/components/examples/ReservationNotFound'
@@ -628,7 +688,7 @@ components:
       description: Reserva propia o recurso resultante no encontrado o no accesible.
     ResourceNotFound:
       content:
-        application/json:
+        application/problem+json:
           examples:
             resourceNotFound:
               $ref: '#/components/examples/ResourceNotFound'
@@ -637,7 +697,7 @@ components:
       description: Recurso inexistente o no visible para el solicitante.
     Unauthorized:
       content:
-        application/json:
+        application/problem+json:
           examples:
             unauthenticated:
               $ref: '#/components/examples/Unauthenticated'
@@ -646,7 +706,7 @@ components:
       description: No existe identidad autenticada válida.
     Unavailable:
       content:
-        application/json:
+        application/problem+json:
           examples:
             serviceUnavailable:
               $ref: '#/components/examples/ServiceUnavailable'
@@ -819,61 +879,73 @@ components:
       type: string
     ErrorResponse:
       additionalProperties: false
+      description: Respuesta de error conforme a RFC 9457 (Problem Details for HTTP APIs) sin trazas, SQL ni rutas internas.
       properties:
-        error:
-          additionalProperties: false
-          properties:
-            code:
-              enum:
-                - INVALID_REQUEST
-                - UNAUTHENTICATED
-                - FORBIDDEN
-                - RESERVATION_NOT_FOUND
-                - RESOURCE_NOT_FOUND
-                - CLOSURE_NOT_FOUND
-                - RESERVATION_VERSION_CONFLICT
-                - RESOURCE_VERSION_CONFLICT
-                - RESOURCE_SCHEDULE_CONFLICT
-                - RESOURCE_UNAVAILABLE
-                - RESERVATION_STATE_CONFLICT
-                - IDEMPOTENCY_KEY_CONFLICT
-                - INVALID_INTERVAL
-                - RESERVATION_ALREADY_STARTED
-                - CANCELLATION_WINDOW_CLOSED
-                - POLICY_VIOLATION
-                - ATTRIBUTES_INVALID
-                - SERVICE_UNAVAILABLE
-                - INTERNAL_ERROR
-              type: string
-            details:
-              items:
-                additionalProperties: false
-                properties:
-                  code:
-                    minLength: 1
-                    type: string
-                  field:
-                    minLength: 1
-                    type: string
-                required:
-                  - field
-                  - code
-                type: object
-              type: array
-            message:
-              description: Texto público; el cliente decide por code, no por este texto.
-              minLength: 1
-              type: string
-            requestId:
-              minLength: 1
-              type: string
-          required:
-            - code
-            - message
-            - requestId
-          type: object
+        code:
+          enum:
+            - INVALID_REQUEST
+            - UNAUTHENTICATED
+            - FORBIDDEN
+            - RESERVATION_NOT_FOUND
+            - RESOURCE_NOT_FOUND
+            - CLOSURE_NOT_FOUND
+            - RESERVATION_VERSION_CONFLICT
+            - RESOURCE_VERSION_CONFLICT
+            - RESOURCE_SCHEDULE_CONFLICT
+            - RESOURCE_UNAVAILABLE
+            - RESERVATION_STATE_CONFLICT
+            - IDEMPOTENCY_KEY_CONFLICT
+            - INVALID_INTERVAL
+            - RESERVATION_ALREADY_STARTED
+            - CANCELLATION_WINDOW_CLOSED
+            - POLICY_VIOLATION
+            - ATTRIBUTES_INVALID
+            - SERVICE_UNAVAILABLE
+            - INTERNAL_ERROR
+          type: string
+        detail:
+          description: Texto público seguro; el cliente decide por code, no por este texto.
+          minLength: 1
+          type: string
+        details:
+          items:
+            additionalProperties: false
+            properties:
+              code:
+                minLength: 1
+                type: string
+              field:
+                minLength: 1
+                type: string
+            required:
+              - field
+              - code
+            type: object
+          type: array
+        instance:
+          minLength: 1
+          type: string
+        requestId:
+          minLength: 1
+          type: string
+        status:
+          maximum: 599
+          minimum: 400
+          type: integer
+        title:
+          minLength: 1
+          type: string
+        type:
+          example: about:blank
+          minLength: 1
+          type: string
       required:
-        - error
+        - type
+        - title
+        - status
+        - detail
+        - code
+        - requestId
       type: object
     ExternalReference:
       additionalProperties: false
@@ -1265,25 +1337,19 @@ info:
   contact:
     name: Equipo LPS
   description: |
-    Contrato inicial para documentación y respuestas simuladas. No representa
-    lógica real, persistencia de reservas en PostgreSQL ni autenticación de producción.
+    Contrato OpenAPI 3.1 del microservicio genérico de reservas BookingMS (Hito 2),
+    respaldado por lógica real persistida en PostgreSQL, validación JWT/JWKS,
+    auditoría transaccional, errores RFC 9457 y confirmación coordinada con
+    Notificaciones (G10).
 
     El responsable y el ámbito proceden de la identidad autenticada; cada usuario
     gestiona solo sus propias reservas. El cuerpo no permite sustituirlos.
-    El mecanismo de identidad de producción se definirá en el siguiente hito.
-
-    Las reglas descritas son obligaciones de la futura implementación. Los
-    ejemplos son escenarios prefijados: no calculan colisiones, no actualizan
-    estado y no garantizan coherencia entre peticiones independientes.
-    Las fechas ilustrativas no se desplazan con el reloj ni constituyen políticas
-    universales. En esta fase no hay llamadas a G10 ni correos reales.
 
     Los intervalos son [inicio, fin). Las fechas de entrada llevan zona explícita
     y las respuestas usan UTC. Las condiciones de cancelación originales se
     conservan incluso al modificar horario o recurso. Vencido el límite, la
     reserva sigue confirmada y mantiene su ocupación, sin poder cancelarse ni
-    cambiar horario o recurso. Estas comparaciones requieren lógica posterior;
-    no quedan demostradas por validar este archivo.
+    cambiar horario o recurso.
   title: API genérica de reservas LPS
   version: 0.4.0
 openapi: 3.1.0
@@ -1416,7 +1482,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         "422":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 invalidAttributes:
                   $ref: '#/components/examples/InvalidAttributes'
@@ -1507,7 +1573,7 @@ paths:
           $ref: '#/components/responses/ResourceNotFound'
         "409":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 scheduleConflict:
                   $ref: '#/components/examples/ResourceScheduleConflict'
@@ -1518,7 +1584,7 @@ paths:
           description: Versión desactualizada del recurso o conflicto con reservas confirmadas al deshabilitar.
         "422":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 invalidAttributes:
                   $ref: '#/components/examples/InvalidAttributes'
@@ -1576,7 +1642,7 @@ paths:
           $ref: '#/components/responses/ResourceNotFound'
         "409":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 scheduleConflict:
                   $ref: '#/components/examples/ResourceScheduleConflict'
@@ -1585,7 +1651,7 @@ paths:
           description: El bloqueo propuesto entra en conflicto con reservas confirmadas existentes.
         "422":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 invalidInterval:
                   $ref: '#/components/examples/InvalidInterval'
@@ -1617,7 +1683,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         "404":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 closureNotFound:
                   $ref: '#/components/examples/ClosureNotFound'
@@ -1748,7 +1814,7 @@ paths:
           $ref: '#/components/responses/ResourceNotFound'
         "409":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 scheduleConflict:
                   $ref: '#/components/examples/ResourceScheduleConflict'
@@ -1759,7 +1825,7 @@ paths:
           description: Versión desactualizada o conflicto del nuevo horario con reservas confirmadas.
         "422":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 invalidInterval:
                   $ref: '#/components/examples/InvalidInterval'
@@ -1868,7 +1934,7 @@ paths:
           $ref: '#/components/responses/ResourceNotFound'
         "409":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 blocked:
                   $ref: '#/components/examples/ResourceBlocked'
@@ -1978,7 +2044,7 @@ paths:
           $ref: '#/components/responses/ReservationOrResourceNotFound'
         "409":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 cancelledReservation:
                   $ref: '#/components/examples/StateConflict'
@@ -2044,7 +2110,7 @@ paths:
           $ref: '#/components/responses/ReservationNotFound'
         "409":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 versionConflict:
                   $ref: '#/components/examples/VersionConflict'
@@ -2053,7 +2119,7 @@ paths:
           description: La reserva confirmada tiene otra versión.
         "422":
           content:
-            application/json:
+            application/problem+json:
               examples:
                 alreadyStarted:
                   $ref: '#/components/examples/AlreadyStarted'
@@ -2073,7 +2139,7 @@ paths:
 security:
   - BearerAuth: []
 servers:
-  - description: Servidor HTTP mock del Hito 1. Respuestas de demostración sin persistencia.
+  - description: Servidor HTTP de BookingMS con persistencia real en PostgreSQL.
     url: /
 tags:
   - description: Creación y gestión personal de reservas de un único recurso.

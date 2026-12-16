@@ -37,7 +37,6 @@ func main() {
 		os.Exit(1)
 	}
 	handler := setupRouterWithAuthenticator(authenticator)
-	controllers.StartGeneradorLogsPrueba(ctx)
 
 	port := resolveAPIPort()
 	srv := &http.Server{

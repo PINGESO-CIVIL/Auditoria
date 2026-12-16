@@ -1,14 +1,27 @@
 openapi: 3.1.0
 info:
-  title: API Gateway de Notificaciones (Grupo 10)
-  description: Microservicio genérico encargado de recibir payloads de notificación (destinatario, asunto, cuerpo) y despachar correos electrónicos vía SMTP.
-  version: 1.0.0
+  title: MS Notificaciones - Gateway de Correos y Alertas (Grupo 10)
+  description: |
+    Microservicio genérico encargado de recibir payloads de notificación (destinatario, asunto, cuerpo)
+    y despachar correos electrónicos vía SMTP.
+
+    **Dependencias:** MS Usuarios y Roles (emisor de JWT; llaves públicas vía `AUTH_JWKS_URL`).
+    Ver `contracts/externos/usuarios.yaml`.
+
+    **Consumidores:** MS Agenda (envío de correos y alertas de reservas).
+
+    **Seguridad:** los endpoints de negocio requieren un JWT emitido por MS Usuarios y Roles
+    (`Authorization: Bearer <token>`). El permiso requerido por operación se indica en su descripción
+    y en la extensión `x-permisos`. Los endpoints de salud (`/healthz`, `/readyz`) son públicos.
+
+    **Errores:** todas las respuestas de error usan RFC 9457 (`application/problem+json`).
+  version: 1.1.0
   contact:
     name: Grupo 10 - PINGESO
 
 servers:
   - url: http://localhost:5101
-    description: Entorno de Desarrollo Local
+    description: Entorno de desarrollo local (docker compose)
 
 tags:
   - name: Notificaciones
@@ -21,8 +34,10 @@ paths:
     get:
       tags:
         - Salud
+      operationId: verificarVida
       summary: Liveness check
-      description: Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo.
+      description: Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo. No requiere autenticación.
+      security: []
       responses:
         '200':
           description: Servicio vivo
@@ -36,8 +51,10 @@ paths:
     get:
       tags:
         - Salud
+      operationId: verificarDisponibilidad
       summary: Readiness check
-      description: Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
+      description: Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar. No requiere autenticación.
+      security: []
       responses:
         '200':
           description: Base de datos lista
@@ -47,31 +64,71 @@ paths:
                 type: string
                 example: "ready"
         '503':
-          description: Base de datos no disponible
+          description: Base de datos no inicializada o no disponible
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "base de datos no disponible"
 
   /api/v1/notificaciones:
     get:
       tags:
         - Notificaciones
+      operationId: listarNotificaciones
       summary: Lista el historial de notificaciones
-      description: Retorna el listado de notificaciones registradas en el gateway.
+      description: |
+        Retorna el listado de notificaciones registradas en el gateway.
+
+        **Permiso requerido:** `notificaciones:leer`.
+      x-permisos:
+        - notificaciones:leer
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
       responses:
         '200':
           description: Lista de notificaciones obtenida exitosamente
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/NotificacionResponse'
+              example:
+                - id: "550e8400-e29b-41d4-a716-446655440000"
+                  destinatario: "usuario@usach.cl"
+                  asunto: "Confirmación de reserva"
+                  cuerpo: "Su solicitud ha sido confirmada exitosamente."
+                  estado: "enviado_mock"
+                  fecha_creacion: "2026-11-24T17:30:00Z"
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermisos'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     post:
       tags:
         - Notificaciones
+      operationId: enviarNotificacion
       summary: Envía o encola una notificación por correo
-      description: Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
+      description: |
+        Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
+
+        Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+        se responde `200` con la notificación registrada originalmente.
+
+        **Permiso requerido:** `notificaciones:operar`.
+      x-permisos:
+        - notificaciones:operar
+      security:
+        - BearerAuth: []
       parameters:
         - name: Idempotency-Key
           in: header
@@ -80,31 +137,85 @@ paths:
           schema:
             type: string
             format: uuid
-        - name: X-Request-Id
-          in: header
-          required: false
-          description: Identificador de correlación propagado entre microservicios.
-          schema:
-            type: string
+          example: "3f6c1b8e-2a4d-4e9b-9c1f-7d2e5a8b0c41"
+        - $ref: '#/components/parameters/XRequestId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/NotificacionRequest'
+            example:
+              destinatario: "usuario@usach.cl"
+              asunto: "Confirmación de reserva"
+              cuerpo: "Su solicitud ha sido confirmada exitosamente."
       responses:
         '201':
           description: Notificación procesada y registrada exitosamente
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificacionResponse'
+              example:
+                id: "550e8400-e29b-41d4-a716-446655440000"
+                destinatario: "usuario@usach.cl"
+                asunto: "Confirmación de reserva"
+                cuerpo: "Su solicitud ha sido confirmada exitosamente."
+                estado: "enviado_mock"
+                fecha_creacion: "2026-11-24T17:30:00Z"
+        '200':
+          description: Reintento idempotente. La `Idempotency-Key` ya había sido procesada; se retorna la notificación original sin reenviar el correo.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificacionResponse'
+              example:
+                id: "550e8400-e29b-41d4-a716-446655440000"
+                destinatario: "usuario@usach.cl"
+                asunto: "Confirmación de reserva"
+                cuerpo: "Su solicitud ha sido confirmada exitosamente."
+                estado: "enviado_mock"
+                fecha_creacion: "2026-11-24T17:30:00Z"
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermisos'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT emitido por MS Usuarios y Roles, validado con las llaves públicas publicadas en `AUTH_JWKS_URL`.
+
+  parameters:
+    XRequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: Identificador de correlación propagado entre microservicios. Si no se envía, el servicio genera un UUID v4.
+      schema:
+        type: string
+        maxLength: 128
+      example: "d04cba93-857b-4711-8525-24fc7c9dc4eb"
+
+  headers:
+    XRequestId:
+      description: Identificador de correlación de la petición (recibido o generado por el servicio).
+      schema:
+        type: string
+
   schemas:
     NotificacionRequest:
       type: object
@@ -131,26 +242,47 @@ components:
           example: "Su solicitud ha sido confirmada exitosamente."
 
     NotificacionResponse:
-      allOf:
-        - $ref: '#/components/schemas/NotificacionRequest'
-        - type: object
-          properties:
-            id:
-              type: string
-              format: uuid
-              description: Identificador único de la notificación
-              example: "550e8400-e29b-41d4-a716-446655440000"
-            estado:
-              type: string
-              enum: [pendiente, enviado_mock, enviado, fallido]
-              example: "enviado_mock"
-            fecha_creacion:
-              type: string
-              format: date-time
-              example: "2026-11-24T17:30:00Z"
+      type: object
+      required:
+        - id
+        - destinatario
+        - asunto
+        - cuerpo
+        - estado
+        - fecha_creacion
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Identificador único de la notificación
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        destinatario:
+          type: string
+          format: email
+          example: "usuario@usach.cl"
+        asunto:
+          type: string
+          example: "Confirmación de reserva"
+        cuerpo:
+          type: string
+          example: "Su solicitud ha sido confirmada exitosamente."
+        estado:
+          type: string
+          enum: [pendiente, enviado_mock, enviado, fallido]
+          description: Estado del despacho del correo
+          example: "enviado_mock"
+        fecha_creacion:
+          type: string
+          format: date-time
+          example: "2026-11-24T17:30:00Z"
 
     ProblemaRFC9457:
       type: object
+      description: Detalle de error según RFC 9457 (Problem Details for HTTP APIs)
+      required:
+        - type
+        - title
+        - status
       properties:
         type:
           type: string
@@ -163,7 +295,7 @@ components:
           example: 400
         detail:
           type: string
-          example: "Los campos 'destinatario', 'asunto' y 'cuerpo' son obligatorios."
+          example: "Los campos destinatario, asunto y cuerpo son obligatorios"
         instance:
           type: string
           example: "/api/v1/notificaciones"
@@ -175,9 +307,45 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemaRFC9457'
+          example:
+            type: "about:blank"
+            title: "Datos de entrada inválidos"
+            status: 400
+            detail: "Los campos destinatario, asunto y cuerpo son obligatorios"
+            instance: "/api/v1/notificaciones"
+    NoAutenticado:
+      description: No autenticado. Falta el token Bearer o es inválido/expirado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRFC9457'
+          example:
+            type: "about:blank"
+            title: "No autenticado"
+            status: 401
+            detail: "Se requiere un token Bearer válido emitido por MS Usuarios y Roles."
+            instance: "/api/v1/notificaciones"
+    SinPermisos:
+      description: Sin permisos. El token es válido pero no incluye el permiso requerido para la operación.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRFC9457'
+          example:
+            type: "about:blank"
+            title: "Sin permisos"
+            status: 403
+            detail: "El token no incluye el permiso requerido para esta operación."
+            instance: "/api/v1/notificaciones"
     InternalServerError:
       description: Error interno del servidor o falla en persistencia/SMTP
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemaRFC9457'
+          example:
+            type: "about:blank"
+            title: "Error interno"
+            status: 500
+            detail: "No se pudo procesar la notificación."
+            instance: "/api/v1/notificaciones"

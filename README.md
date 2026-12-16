@@ -148,8 +148,8 @@ auditoria/
 │   │   ├── controllers/                      # Handlers HTTP, RFC 9457 y middleware CORS
 │   │   │   ├── event_controller.go           # Endpoints de ingesta, consulta y dashboard de eventos
 │   │   │   ├── event_controller_test.go      # Pruebas unitarias de handlers, validaciones y RFC 9457
-│   │   │   ├── log_controller.go             # Generador temporal en memoria para /api/v1/registros/prueba
-│   │   │   ├── log_controller_test.go        # Pruebas del buffer circular de logs de prueba
+│   │   │   ├── log_controller.go             # Adaptador de rutas antiguas a eventos persistidos
+│   │   │   ├── log_controller_test.go        # Pruebas del adaptador de registros antiguos
 │   │   │   ├── response.go                   # Helpers JSON, ProblemDetails (RFC 9457) y CORSMiddleware
 │   │   │   ├── tarea_controller.go           # Handlers heredados de plantilla (coexistencia temporal)
 │   │   │   └── tarea_controller_test.go      # Pruebas unitarias/integración de tareas
@@ -243,7 +243,7 @@ Los endpoints publicados cumplen con el contrato OpenAPI 3.1 definido en [`contr
 | `GET` | `/api/v1/eventos/{id}` | Obtiene el detalle de un evento específico por su UUID. | No | `200 OK`, `400`, `404 Not Found`, `500` |
 | `GET` | `/api/v1/tableros/resumen` | Entrega conteos agregados (`total_events`, `by_level`, `by_service`) para un período opcional. | No | `200 OK`, `400`, `500` |
 | `GET` | `/api/v1/tableros/linea-tiempo` | Serie temporal agrupada por intervalo (`minute`, `five_minutes`, `fifteen_minutes`, `hour`, `day`) y `group_by` (`none`, `level`, `service`). | No | `200 OK`, `400`, `500` |
-| `GET` | `/api/v1/registros/prueba` y `/api/v1/logs/prueba` | **Obsoletas:** mantienen los últimos 100 registros simulados en memoria para compatibilidad. Para eventos reales, usar `/api/v1/eventos?limit=100`. | No | `200 OK` |
+| `GET` | `/api/v1/registros/prueba` y `/api/v1/logs/prueba` | **Obsoletas:** devuelven hasta 100 eventos persistidos en el formato anterior para compatibilidad. Para eventos reales, usar `/api/v1/eventos?limit=100`. | No | `200 OK` |
 
 Todos los errores de la API retornan un payload estructurado conforme a **RFC 9457** (`application/problem+json`), sin exponer trazas de depuración ni detalles internos de la base de datos.
 

@@ -1,14 +1,12 @@
 package main
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"auditoria/internal/auth"
-	"auditoria/models"
 )
 
 type fakePermissionAuthorizer struct {
@@ -52,9 +50,8 @@ func TestOptionsAndLogsRoutes(t *testing.T) {
 
 	response := httptest.NewRecorder()
 	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/v1/registros/prueba", nil))
-	var logs []models.LogPrueba
-	if err := json.Unmarshal(response.Body.Bytes(), &logs); err != nil {
-		t.Fatalf("logs inválidos: %v", err)
+	if response.Code != http.StatusInternalServerError {
+		t.Fatalf("sin PostgreSQL se esperaba 500, se obtuvo %d", response.Code)
 	}
 }
 

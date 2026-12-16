@@ -10,14 +10,17 @@
     "/readyz": {
       "get": { "operationId": "disponibilidad", "tags": ["Operación"], "security": [], "x-permiso": "publico", "responses": { "200": { "$ref": "#/components/responses/Salud" }, "503": { "$ref": "#/components/responses/Problema" } } }
     },
+    "/api/v1/sesiones": {
+      "post": { "operationId": "crearSesion", "tags": ["Operación"], "summary": "Abrir una sesión web con un JWT válido", "security": [{ "Bearer": [] }], "x-permiso": "sesiones:crear", "x-roles": ["lector", "editor", "administrador"], "responses": { "204": { "description": "Cookie de sesión emitida", "headers": { "Set-Cookie": { "description": "Cookie sesion de host con Path=/api, HttpOnly, Secure y SameSite=Lax", "schema": { "type": "string" } } } }, "default": { "$ref": "#/components/responses/Problema" } } }
+    },
     "/api/v1/plantillas": {
       "get": { "operationId": "listarPlantillas", "tags": ["Plantillas"], "x-permiso": "plantillas:leer", "x-roles": ["lector", "editor", "administrador"], "parameters": [{ "$ref": "#/components/parameters/Page" }, { "$ref": "#/components/parameters/Limit" }], "responses": { "200": { "description": "Listado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ListaPlantillas" } } } }, "default": { "$ref": "#/components/responses/Problema" } } },
-      "post": { "operationId": "crearPlantilla", "tags": ["Plantillas"], "x-permiso": "plantillas:operar", "x-roles": ["editor", "administrador"], "requestBody": { "description": "Cuerpo JSON de hasta 1 MiB (1 048 576 bytes).", "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Crear" } } } }, "responses": { "201": { "$ref": "#/components/responses/Plantilla" }, "413": { "$ref": "#/components/responses/CuerpoDemasiadoGrande" }, "default": { "$ref": "#/components/responses/Problema" } } }
+      "post": { "operationId": "crearPlantilla", "tags": ["Plantillas"], "x-permiso": "plantillas:operar", "x-roles": ["editor", "administrador"], "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Crear" } } } }, "responses": { "201": { "$ref": "#/components/responses/Plantilla" }, "409": { "$ref": "#/components/responses/Problema" }, "default": { "$ref": "#/components/responses/Problema" } } }
     },
     "/api/v1/plantillas/{id}": {
       "parameters": [{ "$ref": "#/components/parameters/ID" }],
       "get": { "operationId": "obtenerPlantilla", "tags": ["Plantillas"], "x-permiso": "plantillas:leer", "x-roles": ["lector", "editor", "administrador"], "responses": { "200": { "$ref": "#/components/responses/Plantilla" }, "default": { "$ref": "#/components/responses/Problema" } } },
-      "put": { "operationId": "actualizarPlantilla", "tags": ["Plantillas"], "x-permiso": "plantillas:operar", "x-roles": ["editor", "administrador"], "requestBody": { "description": "Cuerpo JSON de hasta 1 MiB (1 048 576 bytes).", "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Actualizar" } } } }, "responses": { "200": { "$ref": "#/components/responses/Plantilla" }, "409": { "$ref": "#/components/responses/Problema" }, "413": { "$ref": "#/components/responses/CuerpoDemasiadoGrande" }, "default": { "$ref": "#/components/responses/Problema" } } },
+      "put": { "operationId": "actualizarPlantilla", "tags": ["Plantillas"], "x-permiso": "plantillas:operar", "x-roles": ["editor", "administrador"], "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Actualizar" } } } }, "responses": { "200": { "$ref": "#/components/responses/Plantilla" }, "409": { "$ref": "#/components/responses/Problema" }, "default": { "$ref": "#/components/responses/Problema" } } },
       "delete": { "operationId": "eliminarPlantilla", "tags": ["Plantillas"], "x-permiso": "plantillas:operar", "x-roles": ["editor", "administrador"], "responses": { "204": { "description": "Eliminada" }, "default": { "$ref": "#/components/responses/Problema" } } }
     },
     "/api/v1/plantillas/{id}/versiones": {
@@ -35,6 +38,7 @@
       "Sesion": { "type": "apiKey", "in": "cookie", "name": "sesion" }
     },
     "parameters": {
+      "IdempotencyKey": { "name": "Idempotency-Key", "in": "header", "required": false, "description": "Reutiliza la clave para reintentar la misma escritura. El servidor reproduce la primera respuesta exitosa para el mismo actor y operación. Usar la clave con otra petición devuelve 409.", "schema": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]{1,128}$" } },
       "ID": { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/UUID" }, "example": "11111111-1111-4111-8111-111111111111" },
       "Page": { "name": "page", "in": "query", "schema": { "allOf": [{ "$ref": "#/components/schemas/Pagina" }], "default": 1 } },
       "Limit": { "name": "limit", "in": "query", "schema": { "allOf": [{ "$ref": "#/components/schemas/Limite" }], "default": 20 } }

@@ -3,7 +3,7 @@
 ## Flujo funcional principal
 
 El despliegue local aplica `db/migrations/` en el servicio `migrate` antes de iniciar
-la API. El frontend consulta eventos persistidos. Las rutas de logs de prueba se mantienen obsoletas para compatibilidad y sus datos simulados no son evidencia de persistencia.
+la API. El frontend consulta eventos persistidos. Las rutas antiguas se mantienen por compatibilidad y proyectan eventos persistidos.
 
 Documento de resiliencia y modos de falla del microservicio de auditoría según el estándar **DAS (Desarrollo de Microservicios)**.
 
@@ -22,7 +22,7 @@ Documento de resiliencia y modos de falla del microservicio de auditoría según
 | **MF-07** | Solicitud OPTIONS / CORS desde orígenes externos | Peticiones preflight desde navegadores de orígenes no autorizados | Middleware centralizado `CORSMiddleware` (`ALLOWED_ORIGIN` con fallback a `FRONTEND_URL`) | `200 OK` en preflight con cabecera `Access-Control-Allow-Origin` | `TestAllowedOriginAndCORSMiddleware` y `TestRouterRoutes` en `main_test.go` |
 | **MF-08** | Fallo en lectura o timeouts en conexiones | Consultas lentas o bloqueo de tablas | Uso obligatorio de `context.WithTimeout` (máximo 5 s) en todas las consultas y transacciones | `500 Internal Server Error` (`application/problem+json`) | Cancelación por contexto en `PostgresEventRepository` |
 | **MF-09** | Inyección SQL en filtros o agregaciones temporales | Entrada maliciosa en query params (`service`, `interval`, `group_by`) | Consultas estáticas generadas con sqlc, filtros y agrupación parametrizados e intervalo validado por lista blanca | Los datos de entrada se envían como parámetros al driver | `TestIntervalToSQL` y prueba de integración de `postgres_event_store_test.go` |
-| **MF-10** | Saturación de memoria en endpoint temporal `/api/v1/registros/prueba` o caída del backend en SPA | Polling frecuente o acumulación indefinida en buffer | Buffer circular acotado a 100 registros protegido con `sync.RWMutex`; el frontend usa `AbortController` y botón de reintento ante fallos | `200 OK` (máx. 100 registros) / alerta recuperable en `LogsPrueba.jsx` | `TestGeneradorLogsPruebaEmitePeriodicamente` y `TestGetLogsPrueba` |
+| **MF-10** | Caída del backend en SPA o consulta de registros antiguos | Polling frecuente o consulta de base de datos fallida | Las rutas antiguas consultan hasta 100 eventos mediante el servicio; el frontend usa `AbortController` y botón de reintento ante fallos | `200 OK` (máx. 100 registros) / alerta recuperable en `LogsPrueba.jsx` | `TestLogsObsoletosUsanEventosPersistidos` y `TestLogsObsoletosVaciosYError` |
 
 ---
 
@@ -68,20 +68,24 @@ un pipeline en verde del commit de entrega.
 
 | Integración o falla | Evidencia disponible | Limitación o pendiente |
 |:---|:---|:---|
-| Formularios | `TestAuditoriaFormularios` verifica consulta, paginación y encabezados; se consultó el servicio local. | Mantener comprobaciones frente a la versión efectiva del proveedor. |
-| Gestor de Información, Extractor OCR y Gestor Documental | Existen handlers de lectura vinculados al evento por `lote_id`, `extraccion_id` y `documento_id`; se realizaron verificaciones locales con sus proveedores. | Repetir verificaciones de permisos, 404 y vinculación cuando cambien los contratos o versiones de los proveedores. |
-| Booking | `TestReservaBooking` comprueba respuestas, encabezados y timeout; existe un handler de consulta por `reserva_id`. | Conservar evidencia reproducible de los casos con reserva real y 404 para reservas inexistentes o ajenas sobre la versión entregada. |
-| Plantillas de Reportes | `TestPlantillaReportes` cubre 200, 401, 403, 404, encabezados y timeout. La API local respondió 200, 401 y 404. | El proveedor verificado usa datos demo en memoria; su 403 se comprobó con proveedor simulado, no con una identidad real sin permiso de lectura. El productor debe incluir `metadata.plantilla_id`. |
-| Notificaciones | `TestNotificacionVinculadaAlEvento`, `TestNotificacionNoVinculadaYErrores` y `TestNotificacionTimeoutCincoSegundos` cubren filtrado, errores y timeout. El handler se probó contra el proveedor local con un UUID demo. | El proveedor entrega el historial completo sin filtro ni paginación; Auditoría filtra en memoria. El productor debe incluir `metadata.notificacion_id`. El contrato actual no declara permiso para ese GET. |
-| Usuarios y Roles | `TestActorUsuarioConsultadoEnIdentidad` y `TestActorUsuarioPermisosYErrores` verifican la proyección y errores. Se comprobó el handler contra una copia de `origin/main` del proveedor: 200 con permiso y 403 sin él. | La prueba real usó un evento de prueba en memoria; queda por verificar el recorrido completo de consulta del actor desde PostgreSQL hasta el proveedor para el commit de entrega. |
+| Formularios | Consulta de solo lectura al servicio local. `TestAuditoriaFormularios` verifica paginación y encabezados. | Repetir si cambia el proveedor. |
+| Gestor de Información | Consulta por `metadata.lote_id` verificada con el proveedor real, incluidos permisos y 404. | El productor debe incluir el UUID del lote en el evento. |
+| Extractor OCR | Consulta por `metadata.extraccion_id` verificada con el proveedor real, incluidos 200, 401, 403 y 404. | El productor debe incluir el UUID de extracción. |
+| Gestor Documental | Consulta por `metadata.documento_id` verificada con el proveedor real, incluidos permisos y 404. | El productor debe incluir el UUID del documento. |
+| Booking | Consulta por `metadata.reserva_id` verificada con una reserva real: 200, 401, 403 y 404 para UUID inexistente o ajeno. Las pruebas del cliente cubren encabezados y timeout. | El productor debe incluir el UUID de la reserva. |
+| Plantillas de Reportes | `TestPlantillaReportes` cubre errores y timeout. El proveedor local respondió 200, 403 y 404 con identidad de prueba. | El proveedor usa datos demo en memoria. El productor debe incluir `metadata.plantilla_id`. |
+| Notificaciones | Consulta real de solo lectura verificada con 200, 401, 403 y 404 en Auditoría. El router exige `notificaciones:leer` y `auditoria:consultar`. | El proveedor probado no valida JWT en su GET; debe corregirlo su equipo. Devuelve el historial completo y Auditoría filtra en memoria por `metadata.notificacion_id`. |
+| Usuarios y Roles | API y PostgreSQL reales consultaron el actor guardado desde el `sub` del JWT. Se verificaron 200, 401, 403 y 404 con tokens emitidos por el proveedor en desarrollo. Las pruebas unitarias cubren proyección y timeout. | Se usaron tokens de desarrollo con permisos de prueba. Repetir si cambia el proveedor. |
 | Reportes | El contrato externo y cliente generado existen; la prueba Prism consulta salud. | **Pendiente:** el proveedor publique un endpoint de lectura de reportes generados y acuerde cómo vincularlo con el evento. Su POST genera un archivo y registra una generación nueva. |
 | Logs y datos sensibles | `TestLogsSolicitudesProtegenDatosYCorrelacion` comprueba JSON, propagación y ruta normalizada. El binario real respondió a dos solicitudes con el mismo ID y registró la misma huella SHA-256 sin escribir el valor recibido. `/readyz` se probó con PostgreSQL disponible y detenido. | El encabezado válido se sigue propagando sin modificar: la protección de logs de otros servicios depende de ellos. SHA-256 no es un secreto y permite adivinar valores de baja entropía; no reemplaza el uso de identificadores aleatorios ni protege otros campos de entrada. |
 
 ## 5. Pendientes de entrega
 
-- Las rutas `/api/v1/registros/prueba` y `/api/v1/logs/prueba` siguen devolviendo
-  datos simulados. Están marcadas como obsoletas para migrar consumidores, por lo
-  que el requisito de eliminar respuestas simuladas aún no puede darse por cerrado.
+- Las rutas `/api/v1/registros/prueba` y `/api/v1/logs/prueba` están obsoletas y
+  proyectan hasta 100 eventos persistidos al formato anterior. Se eliminó el
+  generador simulado. Se verificaron ambas rutas vacías y con un evento en
+  PostgreSQL real, en modo desarrollo. `oasdiff` no detectó cambios incompatibles
+  frente a `origin/main`.
 - El job `calidad` prepara cobertura del E2E, pero falta comprobar en una corrida
   remota del commit de entrega que SonarQube la importe y que el Quality Gate esté
   en verde. También faltan los resultados verdes de `seguridad` e `imagen` para ese
