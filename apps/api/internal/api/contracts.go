@@ -142,17 +142,18 @@ func ValidateOptionalText(name, value string, max int) error {
 }
 
 type Event struct {
-	EventID    string         `json:"event_id" example:"550e8400-e29b-41d4-a716-446655440000"`
-	Timestamp  time.Time      `json:"timestamp" example:"2026-10-30T14:30:00Z"`
-	Level      string         `json:"level" example:"info"`
-	Service    string         `json:"service" example:"servicio-autenticacion"`
-	EventType  string         `json:"event_type" example:"user_login"`
-	Message    string         `json:"message" example:"Inicio de sesion exitoso"`
-	RequestID  string         `json:"request_id,omitempty" example:"req_8f31a2"`
-	TraceID    string         `json:"trace_id,omitempty" example:"trace_31c9bd"`
-	Source     string         `json:"source,omitempty" example:"auth-controller"`
-	Metadata   map[string]any `json:"metadata,omitempty"`
-	ReceivedAt time.Time      `json:"received_at" example:"2026-10-30T14:30:02Z"`
+	EventID      string         `json:"event_id" example:"550e8400-e29b-41d4-a716-446655440000"`
+	Timestamp    time.Time      `json:"timestamp" example:"2026-10-30T14:30:00Z"`
+	Level        string         `json:"level" example:"info"`
+	Service      string         `json:"service" example:"servicio-autenticacion"`
+	EventType    string         `json:"event_type" example:"user_login"`
+	Message      string         `json:"message" example:"Inicio de sesion exitoso"`
+	RequestID    string         `json:"request_id,omitempty" example:"req_8f31a2"`
+	TraceID      string         `json:"trace_id,omitempty" example:"trace_31c9bd"`
+	Source       string         `json:"source,omitempty" example:"auth-controller"`
+	ActorSubject string         `json:"-"`
+	Metadata     map[string]any `json:"metadata,omitempty"`
+	ReceivedAt   time.Time      `json:"received_at" example:"2026-10-30T14:30:02Z"`
 }
 
 type EventBatchRequest struct {

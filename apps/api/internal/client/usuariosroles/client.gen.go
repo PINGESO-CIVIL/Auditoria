@@ -824,7 +824,7 @@ type ClientInterface interface {
 
 	// IniciarSesionWithBody Inicia sesión con correo y contraseña
 	//
-	// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta.
+	// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta. Después de 5 intentos fallidos con el mismo correo en 15 minutos, ese correo queda bloqueado 15 minutos y responde 429, exista o no.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -833,7 +833,7 @@ type ClientInterface interface {
 
 	// IniciarSesion Inicia sesión con correo y contraseña
 	//
-	// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta.
+	// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta. Después de 5 intentos fallidos con el mismo correo en 15 minutos, ese correo queda bloqueado 15 minutos y responde 429, exista o no.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -852,27 +852,27 @@ type ClientInterface interface {
 	// Corresponds with GET /api/sesiones/actual (the `ObtenerSesionActual` operationId).
 	ObtenerSesionActual(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CambiarContrasenaWithBody Cambia la contraseña del usuario de la sesión (simulado)
+	// CambiarContrasenaWithBody Cambia la contraseña del usuario de la sesión
 	//
-	// Simulado en el Hito 1: valida el formato y no cambia la contraseña.
+	// Verifica la contraseña actual (422 si no coincide), valida la nueva (de 8 a 72 bytes) y la guarda. Desde ese momento la anterior deja de servir. Si la cuenta ya no está activa responde 401.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /api/sesiones/actual/contrasena (the `CambiarContrasena` operationId).
 	CambiarContrasenaWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CambiarContrasena Cambia la contraseña del usuario de la sesión (simulado)
+	// CambiarContrasena Cambia la contraseña del usuario de la sesión
 	//
-	// Simulado en el Hito 1: valida el formato y no cambia la contraseña.
+	// Verifica la contraseña actual (422 si no coincide), valida la nueva (de 8 a 72 bytes) y la guarda. Desde ese momento la anterior deja de servir. Si la cuenta ya no está activa responde 401.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /api/sesiones/actual/contrasena (the `CambiarContrasena` operationId).
 	CambiarContrasena(ctx context.Context, body CambiarContrasenaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RenovarSesion Renueva el token de la sesión (simulado)
+	// RenovarSesion Renueva el token de la sesión
 	//
-	// Simulado en el Hito 1: emite un token nuevo con los mismos roles y permisos.
+	// Vuelve a leer el estado, los roles y los permisos del usuario y emite un token nuevo con ellos. Si la cuenta ya no existe o no está activa responde 401, sin cookie nueva.
 	//
 	// Corresponds with POST /api/sesiones/actual/renovacion (the `RenovarSesion` operationId).
 	RenovarSesion(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1184,7 +1184,7 @@ func (c *Client) ActualizarRol(ctx context.Context, id openapi_types.UUID, body 
 
 // IniciarSesionWithBody Inicia sesión con correo y contraseña
 //
-// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta.
+// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta. Después de 5 intentos fallidos con el mismo correo en 15 minutos, ese correo queda bloqueado 15 minutos y responde 429, exista o no.
 //
 // Takes any type of body and a specified content type.
 //
@@ -1203,7 +1203,7 @@ func (c *Client) IniciarSesionWithBody(ctx context.Context, contentType string, 
 
 // IniciarSesion Inicia sesión con correo y contraseña
 //
-// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta.
+// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta. Después de 5 intentos fallidos con el mismo correo en 15 minutos, ese correo queda bloqueado 15 minutos y responde 429, exista o no.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -1252,9 +1252,9 @@ func (c *Client) ObtenerSesionActual(ctx context.Context, reqEditors ...RequestE
 	return c.Client.Do(req)
 }
 
-// CambiarContrasenaWithBody Cambia la contraseña del usuario de la sesión (simulado)
+// CambiarContrasenaWithBody Cambia la contraseña del usuario de la sesión
 //
-// Simulado en el Hito 1: valida el formato y no cambia la contraseña.
+// Verifica la contraseña actual (422 si no coincide), valida la nueva (de 8 a 72 bytes) y la guarda. Desde ese momento la anterior deja de servir. Si la cuenta ya no está activa responde 401.
 //
 // Takes any type of body and a specified content type.
 //
@@ -1271,9 +1271,9 @@ func (c *Client) CambiarContrasenaWithBody(ctx context.Context, contentType stri
 	return c.Client.Do(req)
 }
 
-// CambiarContrasena Cambia la contraseña del usuario de la sesión (simulado)
+// CambiarContrasena Cambia la contraseña del usuario de la sesión
 //
-// Simulado en el Hito 1: valida el formato y no cambia la contraseña.
+// Verifica la contraseña actual (422 si no coincide), valida la nueva (de 8 a 72 bytes) y la guarda. Desde ese momento la anterior deja de servir. Si la cuenta ya no está activa responde 401.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -1290,9 +1290,9 @@ func (c *Client) CambiarContrasena(ctx context.Context, body CambiarContrasenaJS
 	return c.Client.Do(req)
 }
 
-// RenovarSesion Renueva el token de la sesión (simulado)
+// RenovarSesion Renueva el token de la sesión
 //
-// Simulado en el Hito 1: emite un token nuevo con los mismos roles y permisos.
+// Vuelve a leer el estado, los roles y los permisos del usuario y emite un token nuevo con ellos. Si la cuenta ya no existe o no está activa responde 401, sin cookie nueva.
 //
 // Corresponds with POST /api/sesiones/actual/renovacion (the `RenovarSesion` operationId).
 func (c *Client) RenovarSesion(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -2605,7 +2605,7 @@ type ClientWithResponsesInterface interface {
 
 	// IniciarSesionWithBodyWithResponse Inicia sesión con correo y contraseña
 	//
-	// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta.
+	// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta. Después de 5 intentos fallidos con el mismo correo en 15 minutos, ese correo queda bloqueado 15 minutos y responde 429, exista o no.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -2614,7 +2614,7 @@ type ClientWithResponsesInterface interface {
 
 	// IniciarSesionWithResponse Inicia sesión con correo y contraseña
 	//
-	// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta.
+	// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta. Después de 5 intentos fallidos con el mismo correo en 15 minutos, ese correo queda bloqueado 15 minutos y responde 429, exista o no.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -2637,27 +2637,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/sesiones/actual (the `ObtenerSesionActual` operationId).
 	ObtenerSesionActualWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ObtenerSesionActualResponse, error)
 
-	// CambiarContrasenaWithBodyWithResponse Cambia la contraseña del usuario de la sesión (simulado)
+	// CambiarContrasenaWithBodyWithResponse Cambia la contraseña del usuario de la sesión
 	//
-	// Simulado en el Hito 1: valida el formato y no cambia la contraseña.
+	// Verifica la contraseña actual (422 si no coincide), valida la nueva (de 8 a 72 bytes) y la guarda. Desde ese momento la anterior deja de servir. Si la cuenta ya no está activa responde 401.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /api/sesiones/actual/contrasena (the `CambiarContrasena` operationId).
 	CambiarContrasenaWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CambiarContrasenaResponse, error)
 
-	// CambiarContrasenaWithResponse Cambia la contraseña del usuario de la sesión (simulado)
+	// CambiarContrasenaWithResponse Cambia la contraseña del usuario de la sesión
 	//
-	// Simulado en el Hito 1: valida el formato y no cambia la contraseña.
+	// Verifica la contraseña actual (422 si no coincide), valida la nueva (de 8 a 72 bytes) y la guarda. Desde ese momento la anterior deja de servir. Si la cuenta ya no está activa responde 401.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /api/sesiones/actual/contrasena (the `CambiarContrasena` operationId).
 	CambiarContrasenaWithResponse(ctx context.Context, body CambiarContrasenaJSONRequestBody, reqEditors ...RequestEditorFn) (*CambiarContrasenaResponse, error)
 
-	// RenovarSesionWithResponse Renueva el token de la sesión (simulado)
+	// RenovarSesionWithResponse Renueva el token de la sesión
 	//
-	// Simulado en el Hito 1: emite un token nuevo con los mismos roles y permisos.
+	// Vuelve a leer el estado, los roles y los permisos del usuario y emite un token nuevo con ellos. Si la cuenta ya no existe o no está activa responde 401, sin cookie nueva.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -3344,6 +3344,8 @@ type IniciarSesionResponse struct {
 	ApplicationproblemJSON403 *ErrorModel
 	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
 	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ErrorModel
 	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
 	ApplicationproblemJSON500 *ErrorModel
 	// Headers200 the parsed response headers for an HTTP 200 response
@@ -3368,6 +3370,11 @@ func (r IniciarSesionResponse) GetApplicationproblemJSON403() *ErrorModel {
 // GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
 func (r IniciarSesionResponse) GetApplicationproblemJSON422() *ErrorModel {
 	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r IniciarSesionResponse) GetApplicationproblemJSON429() *ErrorModel {
+	return r.ApplicationproblemJSON429
 }
 
 // GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
@@ -4586,7 +4593,7 @@ func (c *ClientWithResponses) ActualizarRolWithResponse(ctx context.Context, id 
 
 // IniciarSesionWithBodyWithResponse Inicia sesión con correo y contraseña
 //
-// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta.
+// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta. Después de 5 intentos fallidos con el mismo correo en 15 minutos, ese correo queda bloqueado 15 minutos y responde 429, exista o no.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -4601,7 +4608,7 @@ func (c *ClientWithResponses) IniciarSesionWithBodyWithResponse(ctx context.Cont
 
 // IniciarSesionWithResponse Inicia sesión con correo y contraseña
 //
-// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta.
+// Fija la cookie `sesion` con el JWT y devuelve el usuario. El token no va en el body. Un correo inexistente y una contraseña incorrecta dan el mismo 401. El 403 (cuenta no activa) solo aparece con la contraseña correcta. Después de 5 intentos fallidos con el mismo correo en 15 minutos, ese correo queda bloqueado 15 minutos y responde 429, exista o no.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -4642,9 +4649,9 @@ func (c *ClientWithResponses) ObtenerSesionActualWithResponse(ctx context.Contex
 	return ParseObtenerSesionActualResponse(rsp)
 }
 
-// CambiarContrasenaWithBodyWithResponse Cambia la contraseña del usuario de la sesión (simulado)
+// CambiarContrasenaWithBodyWithResponse Cambia la contraseña del usuario de la sesión
 //
-// Simulado en el Hito 1: valida el formato y no cambia la contraseña.
+// Verifica la contraseña actual (422 si no coincide), valida la nueva (de 8 a 72 bytes) y la guarda. Desde ese momento la anterior deja de servir. Si la cuenta ya no está activa responde 401.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -4657,9 +4664,9 @@ func (c *ClientWithResponses) CambiarContrasenaWithBodyWithResponse(ctx context.
 	return ParseCambiarContrasenaResponse(rsp)
 }
 
-// CambiarContrasenaWithResponse Cambia la contraseña del usuario de la sesión (simulado)
+// CambiarContrasenaWithResponse Cambia la contraseña del usuario de la sesión
 //
-// Simulado en el Hito 1: valida el formato y no cambia la contraseña.
+// Verifica la contraseña actual (422 si no coincide), valida la nueva (de 8 a 72 bytes) y la guarda. Desde ese momento la anterior deja de servir. Si la cuenta ya no está activa responde 401.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -4672,9 +4679,9 @@ func (c *ClientWithResponses) CambiarContrasenaWithResponse(ctx context.Context,
 	return ParseCambiarContrasenaResponse(rsp)
 }
 
-// RenovarSesionWithResponse Renueva el token de la sesión (simulado)
+// RenovarSesionWithResponse Renueva el token de la sesión
 //
-// Simulado en el Hito 1: emite un token nuevo con los mismos roles y permisos.
+// Vuelve a leer el estado, los roles y los permisos del usuario y emite un token nuevo con ellos. Si la cuenta ya no existe o no está activa responde 401, sin cookie nueva.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -5370,6 +5377,13 @@ func ParseIniciarSesionResponse(rsp *http.Response) (*IniciarSesionResponse, err
 			return nil, err
 		}
 		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorModel

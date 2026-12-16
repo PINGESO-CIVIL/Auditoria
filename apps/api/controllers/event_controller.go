@@ -2,14 +2,14 @@ package controllers
 
 import (
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
 
 	"auditoria/internal/api"
-	"auditoria/internal/repository"
 	"auditoria/internal/service"
+	"auditoria/internal/store"
 	"auditoria/models"
 )
 
@@ -32,15 +32,15 @@ func (c *EventController) handleServiceError(w http.ResponseWriter, r *http.Requ
 		WriteProblem(w, r, http.StatusBadRequest, "Solicitud inválida", badErr.Message)
 		return
 	}
-	if errors.Is(err, repository.ErrEventNotFound) {
+	if errors.Is(err, store.ErrEventNotFound) {
 		WriteProblem(w, r, http.StatusNotFound, "Evento no encontrado", "No existe un evento con el identificador indicado")
 		return
 	}
-	if errors.Is(err, repository.ErrInvalidCursor) {
+	if errors.Is(err, store.ErrInvalidCursor) {
 		WriteProblem(w, r, http.StatusBadRequest, "Cursor inválido", "El parámetro 'cursor' no es válido")
 		return
 	}
-	log.Printf("Error interno en %s %s: %v", r.Method, r.URL.Path, err)
+	slog.Error("procesamiento_evento_fallido")
 	WriteProblem(w, r, http.StatusInternalServerError, "Error interno del servidor", "No fue posible procesar la solicitud en este momento")
 }
 

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"auditoria/internal/repository"
 	"auditoria/internal/service"
+	"auditoria/internal/store"
 	"auditoria/models"
 )
 
@@ -45,14 +45,14 @@ func (m *mockRepo) GetEventByID(_ context.Context, eventID string) (*models.Even
 		return nil, m.err
 	}
 	if m.notFound {
-		return nil, repository.ErrEventNotFound
+		return nil, store.ErrEventNotFound
 	}
 	for i := range m.events {
 		if m.events[i].EventID == eventID {
 			return &m.events[i], nil
 		}
 	}
-	return nil, repository.ErrEventNotFound
+	return nil, store.ErrEventNotFound
 }
 
 func (m *mockRepo) ListEvents(_ context.Context, _ models.EventFilter) ([]models.Event, *string, error) {

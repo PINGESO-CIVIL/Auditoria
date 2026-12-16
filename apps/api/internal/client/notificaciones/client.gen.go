@@ -56,50 +56,62 @@ type NotificacionRequest struct {
 
 // NotificacionResponse defines model for NotificacionResponse.
 type NotificacionResponse struct {
-	// Asunto Asunto del correo electrónico
-	Asunto string `json:"asunto"`
+	Asunto       string              `json:"asunto"`
+	Cuerpo       string              `json:"cuerpo"`
+	Destinatario openapi_types.Email `json:"destinatario"`
 
-	// Cuerpo Contenido textual o HTML del correo electrónico
-	Cuerpo string `json:"cuerpo"`
-
-	// Destinatario Dirección de correo electrónico de destino
-	Destinatario  openapi_types.Email         `json:"destinatario"`
-	Estado        *NotificacionResponseEstado `json:"estado,omitempty"`
-	FechaCreacion *time.Time                  `json:"fecha_creacion,omitempty"`
+	// Estado Estado del despacho del correo
+	Estado        NotificacionResponseEstado `json:"estado"`
+	FechaCreacion time.Time                  `json:"fecha_creacion"`
 
 	// Id Identificador único de la notificación
-	Id *openapi_types.UUID `json:"id,omitempty"`
+	Id openapi_types.UUID `json:"id"`
 }
 
-// NotificacionResponseEstado defines model for NotificacionResponse.Estado.
+// NotificacionResponseEstado Estado del despacho del correo
 type NotificacionResponseEstado string
 
-// ProblemaRFC9457 defines model for ProblemaRFC9457.
+// ProblemaRFC9457 Detalle de error según RFC 9457 (Problem Details for HTTP APIs)
 type ProblemaRFC9457 struct {
 	Detail   *string `json:"detail,omitempty"`
 	Instance *string `json:"instance,omitempty"`
-	Status   *int    `json:"status,omitempty"`
-	Title    *string `json:"title,omitempty"`
-	Type     *string `json:"type,omitempty"`
+	Status   int     `json:"status"`
+	Title    string  `json:"title"`
+	Type     string  `json:"type"`
 }
 
-// BadRequest defines model for BadRequest.
+// XRequestId defines model for XRequestId.
+type XRequestId = string
+
+// BadRequest Detalle de error según RFC 9457 (Problem Details for HTTP APIs)
 type BadRequest = ProblemaRFC9457
 
-// InternalServerError defines model for InternalServerError.
+// InternalServerError Detalle de error según RFC 9457 (Problem Details for HTTP APIs)
 type InternalServerError = ProblemaRFC9457
 
-// PostApiV1NotificacionesParams defines parameters for PostApiV1Notificaciones.
-type PostApiV1NotificacionesParams struct {
+// NoAutenticado Detalle de error según RFC 9457 (Problem Details for HTTP APIs)
+type NoAutenticado = ProblemaRFC9457
+
+// SinPermisos Detalle de error según RFC 9457 (Problem Details for HTTP APIs)
+type SinPermisos = ProblemaRFC9457
+
+// ListarNotificacionesParams defines parameters for ListarNotificaciones.
+type ListarNotificacionesParams struct {
+	// XRequestId Identificador de correlación propagado entre microservicios. Si no se envía, el servicio genera un UUID v4.
+	XRequestId *XRequestId `json:"X-Request-Id,omitempty"`
+}
+
+// EnviarNotificacionParams defines parameters for EnviarNotificacion.
+type EnviarNotificacionParams struct {
 	// IdempotencyKey Clave opcional para evitar envíos duplicados ante reintentos de red.
 	IdempotencyKey *openapi_types.UUID `json:"Idempotency-Key,omitempty"`
 
-	// XRequestId Identificador de correlación propagado entre microservicios.
-	XRequestId *string `json:"X-Request-Id,omitempty"`
+	// XRequestId Identificador de correlación propagado entre microservicios. Si no se envía, el servicio genera un UUID v4.
+	XRequestId *XRequestId `json:"X-Request-Id,omitempty"`
 }
 
-// PostApiV1NotificacionesJSONRequestBody defines body for PostApiV1Notificaciones for application/json ContentType.
-type PostApiV1NotificacionesJSONRequestBody = NotificacionRequest
+// EnviarNotificacionJSONRequestBody defines body for EnviarNotificacion for application/json ContentType.
+type EnviarNotificacionJSONRequestBody = NotificacionRequest
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -175,53 +187,67 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 // The interface specification for the client above.
 type ClientInterface interface {
 
-	// GetApiV1Notificaciones Lista el historial de notificaciones
+	// ListarNotificaciones Lista el historial de notificaciones
 	//
 	// Retorna el listado de notificaciones registradas en el gateway.
 	//
-	// Corresponds with GET /api/v1/notificaciones (the `GetApiV1Notificaciones` operationId).
-	GetApiV1Notificaciones(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// **Permiso requerido:** `notificaciones:leer`.
+	//
+	// Corresponds with GET /api/v1/notificaciones (the `ListarNotificaciones` operationId).
+	ListarNotificaciones(ctx context.Context, params *ListarNotificacionesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostApiV1NotificacionesWithBody Envía o encola una notificación por correo
+	// EnviarNotificacionWithBody Envía o encola una notificación por correo
 	//
 	// Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
+	//
+	// Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+	// se responde `200` con la notificación registrada originalmente.
+	//
+	// **Permiso requerido:** `notificaciones:operar`.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /api/v1/notificaciones (the `PostApiV1Notificaciones` operationId).
-	PostApiV1NotificacionesWithBody(ctx context.Context, params *PostApiV1NotificacionesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /api/v1/notificaciones (the `EnviarNotificacion` operationId).
+	EnviarNotificacionWithBody(ctx context.Context, params *EnviarNotificacionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostApiV1Notificaciones Envía o encola una notificación por correo
+	// EnviarNotificacion Envía o encola una notificación por correo
 	//
 	// Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
 	//
+	// Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+	// se responde `200` con la notificación registrada originalmente.
+	//
+	// **Permiso requerido:** `notificaciones:operar`.
+	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /api/v1/notificaciones (the `PostApiV1Notificaciones` operationId).
-	PostApiV1Notificaciones(ctx context.Context, params *PostApiV1NotificacionesParams, body PostApiV1NotificacionesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /api/v1/notificaciones (the `EnviarNotificacion` operationId).
+	EnviarNotificacion(ctx context.Context, params *EnviarNotificacionParams, body EnviarNotificacionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetHealthz Liveness check
+	// VerificarVida Liveness check
 	//
-	// Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo.
+	// Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo. No requiere autenticación.
 	//
-	// Corresponds with GET /healthz (the `GetHealthz` operationId).
-	GetHealthz(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /healthz (the `VerificarVida` operationId).
+	VerificarVida(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetReadyz Readiness check
+	// VerificarDisponibilidad Readiness check
 	//
-	// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
+	// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar. No requiere autenticación.
 	//
-	// Corresponds with GET /readyz (the `GetReadyz` operationId).
-	GetReadyz(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /readyz (the `VerificarDisponibilidad` operationId).
+	VerificarDisponibilidad(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
-// GetApiV1Notificaciones Lista el historial de notificaciones
+// ListarNotificaciones Lista el historial de notificaciones
 //
 // Retorna el listado de notificaciones registradas en el gateway.
 //
-// Corresponds with GET /api/v1/notificaciones (the `GetApiV1Notificaciones` operationId).
-func (c *Client) GetApiV1Notificaciones(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetApiV1NotificacionesRequest(c.Server)
+// **Permiso requerido:** `notificaciones:leer`.
+//
+// Corresponds with GET /api/v1/notificaciones (the `ListarNotificaciones` operationId).
+func (c *Client) ListarNotificaciones(ctx context.Context, params *ListarNotificacionesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListarNotificacionesRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -232,15 +258,20 @@ func (c *Client) GetApiV1Notificaciones(ctx context.Context, reqEditors ...Reque
 	return c.Client.Do(req)
 }
 
-// PostApiV1NotificacionesWithBody Envía o encola una notificación por correo
+// EnviarNotificacionWithBody Envía o encola una notificación por correo
 //
 // Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
+//
+// Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+// se responde `200` con la notificación registrada originalmente.
+//
+// **Permiso requerido:** `notificaciones:operar`.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /api/v1/notificaciones (the `PostApiV1Notificaciones` operationId).
-func (c *Client) PostApiV1NotificacionesWithBody(ctx context.Context, params *PostApiV1NotificacionesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostApiV1NotificacionesRequestWithBody(c.Server, params, contentType, body)
+// Corresponds with POST /api/v1/notificaciones (the `EnviarNotificacion` operationId).
+func (c *Client) EnviarNotificacionWithBody(ctx context.Context, params *EnviarNotificacionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEnviarNotificacionRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -251,15 +282,20 @@ func (c *Client) PostApiV1NotificacionesWithBody(ctx context.Context, params *Po
 	return c.Client.Do(req)
 }
 
-// PostApiV1Notificaciones Envía o encola una notificación por correo
+// EnviarNotificacion Envía o encola una notificación por correo
 //
 // Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
 //
+// Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+// se responde `200` con la notificación registrada originalmente.
+//
+// **Permiso requerido:** `notificaciones:operar`.
+//
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /api/v1/notificaciones (the `PostApiV1Notificaciones` operationId).
-func (c *Client) PostApiV1Notificaciones(ctx context.Context, params *PostApiV1NotificacionesParams, body PostApiV1NotificacionesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostApiV1NotificacionesRequest(c.Server, params, body)
+// Corresponds with POST /api/v1/notificaciones (the `EnviarNotificacion` operationId).
+func (c *Client) EnviarNotificacion(ctx context.Context, params *EnviarNotificacionParams, body EnviarNotificacionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEnviarNotificacionRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -270,13 +306,13 @@ func (c *Client) PostApiV1Notificaciones(ctx context.Context, params *PostApiV1N
 	return c.Client.Do(req)
 }
 
-// GetHealthz Liveness check
+// VerificarVida Liveness check
 //
-// Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo.
+// Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo. No requiere autenticación.
 //
-// Corresponds with GET /healthz (the `GetHealthz` operationId).
-func (c *Client) GetHealthz(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetHealthzRequest(c.Server)
+// Corresponds with GET /healthz (the `VerificarVida` operationId).
+func (c *Client) VerificarVida(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVerificarVidaRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -287,13 +323,13 @@ func (c *Client) GetHealthz(ctx context.Context, reqEditors ...RequestEditorFn) 
 	return c.Client.Do(req)
 }
 
-// GetReadyz Readiness check
+// VerificarDisponibilidad Readiness check
 //
-// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
+// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar. No requiere autenticación.
 //
-// Corresponds with GET /readyz (the `GetReadyz` operationId).
-func (c *Client) GetReadyz(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetReadyzRequest(c.Server)
+// Corresponds with GET /readyz (the `VerificarDisponibilidad` operationId).
+func (c *Client) VerificarDisponibilidad(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVerificarDisponibilidadRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -304,8 +340,8 @@ func (c *Client) GetReadyz(ctx context.Context, reqEditors ...RequestEditorFn) (
 	return c.Client.Do(req)
 }
 
-// NewGetApiV1NotificacionesRequest constructs an http.Request for the GetApiV1Notificaciones method
-func NewGetApiV1NotificacionesRequest(server string) (*http.Request, error) {
+// NewListarNotificacionesRequest constructs an http.Request for the ListarNotificaciones method
+func NewListarNotificacionesRequest(server string, params *ListarNotificacionesParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -328,22 +364,37 @@ func NewGetApiV1NotificacionesRequest(server string) (*http.Request, error) {
 		return nil, err
 	}
 
+	if params != nil {
+
+		if params.XRequestId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Request-Id", *params.XRequestId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Request-Id", headerParam0)
+		}
+
+	}
+
 	return req, nil
 }
 
-// NewPostApiV1NotificacionesRequest calls the generic PostApiV1Notificaciones builder with application/json body
-func NewPostApiV1NotificacionesRequest(server string, params *PostApiV1NotificacionesParams, body PostApiV1NotificacionesJSONRequestBody) (*http.Request, error) {
+// NewEnviarNotificacionRequest calls the generic EnviarNotificacion builder with application/json body
+func NewEnviarNotificacionRequest(server string, params *EnviarNotificacionParams, body EnviarNotificacionJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostApiV1NotificacionesRequestWithBody(server, params, "application/json", bodyReader)
+	return NewEnviarNotificacionRequestWithBody(server, params, "application/json", bodyReader)
 }
 
-// NewPostApiV1NotificacionesRequestWithBody constructs an http.Request for the PostApiV1Notificaciones method, with any body, and a specified content type
-func NewPostApiV1NotificacionesRequestWithBody(server string, params *PostApiV1NotificacionesParams, contentType string, body io.Reader) (*http.Request, error) {
+// NewEnviarNotificacionRequestWithBody constructs an http.Request for the EnviarNotificacion method, with any body, and a specified content type
+func NewEnviarNotificacionRequestWithBody(server string, params *EnviarNotificacionParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -397,8 +448,8 @@ func NewPostApiV1NotificacionesRequestWithBody(server string, params *PostApiV1N
 	return req, nil
 }
 
-// NewGetHealthzRequest constructs an http.Request for the GetHealthz method
-func NewGetHealthzRequest(server string) (*http.Request, error) {
+// NewVerificarVidaRequest constructs an http.Request for the VerificarVida method
+func NewVerificarVidaRequest(server string) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -424,8 +475,8 @@ func NewGetHealthzRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewGetReadyzRequest constructs an http.Request for the GetReadyz method
-func NewGetReadyzRequest(server string) (*http.Request, error) {
+// NewVerificarDisponibilidadRequest constructs an http.Request for the VerificarDisponibilidad method
+func NewVerificarDisponibilidadRequest(server string) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -495,78 +546,111 @@ func WithBaseURL(baseURL string) ClientOption {
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
 
-	// GetApiV1NotificacionesWithResponse Lista el historial de notificaciones
+	// ListarNotificacionesWithResponse Lista el historial de notificaciones
 	//
 	// Retorna el listado de notificaciones registradas en el gateway.
 	//
+	// **Permiso requerido:** `notificaciones:leer`.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /api/v1/notificaciones (the `GetApiV1Notificaciones` operationId).
-	GetApiV1NotificacionesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetApiV1NotificacionesResponse, error)
+	// Corresponds with GET /api/v1/notificaciones (the `ListarNotificaciones` operationId).
+	ListarNotificacionesWithResponse(ctx context.Context, params *ListarNotificacionesParams, reqEditors ...RequestEditorFn) (*ListarNotificacionesResponse, error)
 
-	// PostApiV1NotificacionesWithBodyWithResponse Envía o encola una notificación por correo
+	// EnviarNotificacionWithBodyWithResponse Envía o encola una notificación por correo
 	//
 	// Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
+	//
+	// Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+	// se responde `200` con la notificación registrada originalmente.
+	//
+	// **Permiso requerido:** `notificaciones:operar`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /api/v1/notificaciones (the `PostApiV1Notificaciones` operationId).
-	PostApiV1NotificacionesWithBodyWithResponse(ctx context.Context, params *PostApiV1NotificacionesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostApiV1NotificacionesResponse, error)
+	// Corresponds with POST /api/v1/notificaciones (the `EnviarNotificacion` operationId).
+	EnviarNotificacionWithBodyWithResponse(ctx context.Context, params *EnviarNotificacionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*EnviarNotificacionResponse, error)
 
-	// PostApiV1NotificacionesWithResponse Envía o encola una notificación por correo
+	// EnviarNotificacionWithResponse Envía o encola una notificación por correo
 	//
 	// Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
 	//
+	// Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+	// se responde `200` con la notificación registrada originalmente.
+	//
+	// **Permiso requerido:** `notificaciones:operar`.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /api/v1/notificaciones (the `PostApiV1Notificaciones` operationId).
-	PostApiV1NotificacionesWithResponse(ctx context.Context, params *PostApiV1NotificacionesParams, body PostApiV1NotificacionesJSONRequestBody, reqEditors ...RequestEditorFn) (*PostApiV1NotificacionesResponse, error)
+	// Corresponds with POST /api/v1/notificaciones (the `EnviarNotificacion` operationId).
+	EnviarNotificacionWithResponse(ctx context.Context, params *EnviarNotificacionParams, body EnviarNotificacionJSONRequestBody, reqEditors ...RequestEditorFn) (*EnviarNotificacionResponse, error)
 
-	// GetHealthzWithResponse Liveness check
+	// VerificarVidaWithResponse Liveness check
 	//
-	// Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo.
+	// Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo. No requiere autenticación.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /healthz (the `GetHealthz` operationId).
-	GetHealthzWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthzResponse, error)
+	// Corresponds with GET /healthz (the `VerificarVida` operationId).
+	VerificarVidaWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VerificarVidaResponse, error)
 
-	// GetReadyzWithResponse Readiness check
+	// VerificarDisponibilidadWithResponse Readiness check
 	//
-	// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
+	// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar. No requiere autenticación.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /readyz (the `GetReadyz` operationId).
-	GetReadyzWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetReadyzResponse, error)
+	// Corresponds with GET /readyz (the `VerificarDisponibilidad` operationId).
+	VerificarDisponibilidadWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VerificarDisponibilidadResponse, error)
 }
 
-type GetApiV1NotificacionesResponse struct {
+// ListarNotificacionesResponse200Headers the declared response headers of an HTTP 200 response for ListarNotificaciones
+type ListarNotificacionesResponse200Headers struct {
+	XRequestId *string
+}
+
+type ListarNotificacionesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *[]NotificacionResponse
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *NoAutenticado
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *SinPermisos
 	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
 	ApplicationproblemJSON500 *InternalServerError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ListarNotificacionesResponse200Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetApiV1NotificacionesResponse) GetJSON200() *[]NotificacionResponse {
+func (r ListarNotificacionesResponse) GetJSON200() *[]NotificacionResponse {
 	return r.JSON200
 }
 
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListarNotificacionesResponse) GetApplicationproblemJSON401() *NoAutenticado {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListarNotificacionesResponse) GetApplicationproblemJSON403() *SinPermisos {
+	return r.ApplicationproblemJSON403
+}
+
 // GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
-func (r GetApiV1NotificacionesResponse) GetApplicationproblemJSON500() *InternalServerError {
+func (r ListarNotificacionesResponse) GetApplicationproblemJSON500() *InternalServerError {
 	return r.ApplicationproblemJSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetApiV1NotificacionesResponse) GetBody() []byte {
+func (r ListarNotificacionesResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetApiV1NotificacionesResponse) Status() string {
+func (r ListarNotificacionesResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -574,7 +658,7 @@ func (r GetApiV1NotificacionesResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetApiV1NotificacionesResponse) StatusCode() int {
+func (r ListarNotificacionesResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -582,46 +666,81 @@ func (r GetApiV1NotificacionesResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetApiV1NotificacionesResponse) ContentType() string {
+func (r ListarNotificacionesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostApiV1NotificacionesResponse struct {
+// EnviarNotificacionResponse200Headers the declared response headers of an HTTP 200 response for EnviarNotificacion
+type EnviarNotificacionResponse200Headers struct {
+	XRequestId *string
+}
+
+// EnviarNotificacionResponse201Headers the declared response headers of an HTTP 201 response for EnviarNotificacion
+type EnviarNotificacionResponse201Headers struct {
+	XRequestId *string
+}
+
+type EnviarNotificacionResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *NotificacionResponse
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *NotificacionResponse
 	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
 	ApplicationproblemJSON400 *BadRequest
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *NoAutenticado
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *SinPermisos
 	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
 	ApplicationproblemJSON500 *InternalServerError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *EnviarNotificacionResponse200Headers
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *EnviarNotificacionResponse201Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r EnviarNotificacionResponse) GetJSON200() *NotificacionResponse {
+	return r.JSON200
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
-func (r PostApiV1NotificacionesResponse) GetJSON201() *NotificacionResponse {
+func (r EnviarNotificacionResponse) GetJSON201() *NotificacionResponse {
 	return r.JSON201
 }
 
 // GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
-func (r PostApiV1NotificacionesResponse) GetApplicationproblemJSON400() *BadRequest {
+func (r EnviarNotificacionResponse) GetApplicationproblemJSON400() *BadRequest {
 	return r.ApplicationproblemJSON400
 }
 
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r EnviarNotificacionResponse) GetApplicationproblemJSON401() *NoAutenticado {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r EnviarNotificacionResponse) GetApplicationproblemJSON403() *SinPermisos {
+	return r.ApplicationproblemJSON403
+}
+
 // GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
-func (r PostApiV1NotificacionesResponse) GetApplicationproblemJSON500() *InternalServerError {
+func (r EnviarNotificacionResponse) GetApplicationproblemJSON500() *InternalServerError {
 	return r.ApplicationproblemJSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PostApiV1NotificacionesResponse) GetBody() []byte {
+func (r EnviarNotificacionResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostApiV1NotificacionesResponse) Status() string {
+func (r EnviarNotificacionResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -629,7 +748,7 @@ func (r PostApiV1NotificacionesResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostApiV1NotificacionesResponse) StatusCode() int {
+func (r EnviarNotificacionResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -637,25 +756,25 @@ func (r PostApiV1NotificacionesResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostApiV1NotificacionesResponse) ContentType() string {
+func (r EnviarNotificacionResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetHealthzResponse struct {
+type VerificarVidaResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 }
 
 // GetBody returns the raw response body bytes
-func (r GetHealthzResponse) GetBody() []byte {
+func (r VerificarVidaResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetHealthzResponse) Status() string {
+func (r VerificarVidaResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -663,7 +782,7 @@ func (r GetHealthzResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetHealthzResponse) StatusCode() int {
+func (r VerificarVidaResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -671,25 +790,25 @@ func (r GetHealthzResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetHealthzResponse) ContentType() string {
+func (r VerificarVidaResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetReadyzResponse struct {
+type VerificarDisponibilidadResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 }
 
 // GetBody returns the raw response body bytes
-func (r GetReadyzResponse) GetBody() []byte {
+func (r VerificarDisponibilidadResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetReadyzResponse) Status() string {
+func (r VerificarDisponibilidadResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -697,7 +816,7 @@ func (r GetReadyzResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetReadyzResponse) StatusCode() int {
+func (r VerificarDisponibilidadResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -705,97 +824,109 @@ func (r GetReadyzResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetReadyzResponse) ContentType() string {
+func (r VerificarDisponibilidadResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-// GetApiV1NotificacionesWithResponse Lista el historial de notificaciones
+// ListarNotificacionesWithResponse Lista el historial de notificaciones
 //
 // Retorna el listado de notificaciones registradas en el gateway.
 //
+// **Permiso requerido:** `notificaciones:leer`.
+//
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /api/v1/notificaciones (the `GetApiV1Notificaciones` operationId).
-func (c *ClientWithResponses) GetApiV1NotificacionesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetApiV1NotificacionesResponse, error) {
-	rsp, err := c.GetApiV1Notificaciones(ctx, reqEditors...)
+// Corresponds with GET /api/v1/notificaciones (the `ListarNotificaciones` operationId).
+func (c *ClientWithResponses) ListarNotificacionesWithResponse(ctx context.Context, params *ListarNotificacionesParams, reqEditors ...RequestEditorFn) (*ListarNotificacionesResponse, error) {
+	rsp, err := c.ListarNotificaciones(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetApiV1NotificacionesResponse(rsp)
+	return ParseListarNotificacionesResponse(rsp)
 }
 
-// PostApiV1NotificacionesWithBodyWithResponse Envía o encola una notificación por correo
+// EnviarNotificacionWithBodyWithResponse Envía o encola una notificación por correo
 //
 // Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
+//
+// Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+// se responde `200` con la notificación registrada originalmente.
+//
+// **Permiso requerido:** `notificaciones:operar`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /api/v1/notificaciones (the `PostApiV1Notificaciones` operationId).
-func (c *ClientWithResponses) PostApiV1NotificacionesWithBodyWithResponse(ctx context.Context, params *PostApiV1NotificacionesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostApiV1NotificacionesResponse, error) {
-	rsp, err := c.PostApiV1NotificacionesWithBody(ctx, params, contentType, body, reqEditors...)
+// Corresponds with POST /api/v1/notificaciones (the `EnviarNotificacion` operationId).
+func (c *ClientWithResponses) EnviarNotificacionWithBodyWithResponse(ctx context.Context, params *EnviarNotificacionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*EnviarNotificacionResponse, error) {
+	rsp, err := c.EnviarNotificacionWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostApiV1NotificacionesResponse(rsp)
+	return ParseEnviarNotificacionResponse(rsp)
 }
 
-// PostApiV1NotificacionesWithResponse Envía o encola una notificación por correo
+// EnviarNotificacionWithResponse Envía o encola una notificación por correo
 //
 // Recibe destinatario, asunto y cuerpo para despachar un correo electrónico.
 //
+// Si se envía `Idempotency-Key` y la clave ya fue procesada, no se crea un nuevo envío:
+// se responde `200` con la notificación registrada originalmente.
+//
+// **Permiso requerido:** `notificaciones:operar`.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /api/v1/notificaciones (the `PostApiV1Notificaciones` operationId).
-func (c *ClientWithResponses) PostApiV1NotificacionesWithResponse(ctx context.Context, params *PostApiV1NotificacionesParams, body PostApiV1NotificacionesJSONRequestBody, reqEditors ...RequestEditorFn) (*PostApiV1NotificacionesResponse, error) {
-	rsp, err := c.PostApiV1Notificaciones(ctx, params, body, reqEditors...)
+// Corresponds with POST /api/v1/notificaciones (the `EnviarNotificacion` operationId).
+func (c *ClientWithResponses) EnviarNotificacionWithResponse(ctx context.Context, params *EnviarNotificacionParams, body EnviarNotificacionJSONRequestBody, reqEditors ...RequestEditorFn) (*EnviarNotificacionResponse, error) {
+	rsp, err := c.EnviarNotificacion(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostApiV1NotificacionesResponse(rsp)
+	return ParseEnviarNotificacionResponse(rsp)
 }
 
-// GetHealthzWithResponse Liveness check
+// VerificarVidaWithResponse Liveness check
 //
-// Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo.
+// Retorna 200 si el proceso del servicio se encuentra vivo y respondiendo. No requiere autenticación.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /healthz (the `GetHealthz` operationId).
-func (c *ClientWithResponses) GetHealthzWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthzResponse, error) {
-	rsp, err := c.GetHealthz(ctx, reqEditors...)
+// Corresponds with GET /healthz (the `VerificarVida` operationId).
+func (c *ClientWithResponses) VerificarVidaWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VerificarVidaResponse, error) {
+	rsp, err := c.VerificarVida(ctx, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetHealthzResponse(rsp)
+	return ParseVerificarVidaResponse(rsp)
 }
 
-// GetReadyzWithResponse Readiness check
+// VerificarDisponibilidadWithResponse Readiness check
 //
-// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar.
+// Retorna 200 si la base de datos PostgreSQL está conectada y lista para operar. No requiere autenticación.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /readyz (the `GetReadyz` operationId).
-func (c *ClientWithResponses) GetReadyzWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetReadyzResponse, error) {
-	rsp, err := c.GetReadyz(ctx, reqEditors...)
+// Corresponds with GET /readyz (the `VerificarDisponibilidad` operationId).
+func (c *ClientWithResponses) VerificarDisponibilidadWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VerificarDisponibilidadResponse, error) {
+	rsp, err := c.VerificarDisponibilidad(ctx, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetReadyzResponse(rsp)
+	return ParseVerificarDisponibilidadResponse(rsp)
 }
 
-// ParseGetApiV1NotificacionesResponse parses an HTTP response from a GetApiV1NotificacionesWithResponse call
-func ParseGetApiV1NotificacionesResponse(rsp *http.Response) (*GetApiV1NotificacionesResponse, error) {
+// ParseListarNotificacionesResponse parses an HTTP response from a ListarNotificacionesWithResponse call
+func ParseListarNotificacionesResponse(rsp *http.Response) (*ListarNotificacionesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetApiV1NotificacionesResponse{
+	response := &ListarNotificacionesResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -808,6 +939,20 @@ func ParseGetApiV1NotificacionesResponse(rsp *http.Response) (*GetApiV1Notificac
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest NoAutenticado
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest SinPermisos
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalServerError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -817,23 +962,43 @@ func ParseGetApiV1NotificacionesResponse(rsp *http.Response) (*GetApiV1Notificac
 
 	}
 
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ListarNotificacionesResponse200Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers200 = &headers
+	}
+
 	return response, nil
 }
 
-// ParsePostApiV1NotificacionesResponse parses an HTTP response from a PostApiV1NotificacionesWithResponse call
-func ParsePostApiV1NotificacionesResponse(rsp *http.Response) (*PostApiV1NotificacionesResponse, error) {
+// ParseEnviarNotificacionResponse parses an HTTP response from a EnviarNotificacionWithResponse call
+func ParseEnviarNotificacionResponse(rsp *http.Response) (*EnviarNotificacionResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostApiV1NotificacionesResponse{
+	response := &EnviarNotificacionResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest NotificacionResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
 		var dest NotificacionResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -848,6 +1013,20 @@ func ParsePostApiV1NotificacionesResponse(rsp *http.Response) (*PostApiV1Notific
 		}
 		response.ApplicationproblemJSON400 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest NoAutenticado
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest SinPermisos
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalServerError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -857,18 +1036,41 @@ func ParsePostApiV1NotificacionesResponse(rsp *http.Response) (*PostApiV1Notific
 
 	}
 
+	switch {
+	case rsp.StatusCode == 200:
+		var headers EnviarNotificacionResponse200Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 201:
+		var headers EnviarNotificacionResponse201Headers
+		if values := rsp.Header.Values("X-Request-Id"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-Id", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestId = &value
+		}
+		response.Headers201 = &headers
+	}
+
 	return response, nil
 }
 
-// ParseGetHealthzResponse parses an HTTP response from a GetHealthzWithResponse call
-func ParseGetHealthzResponse(rsp *http.Response) (*GetHealthzResponse, error) {
+// ParseVerificarVidaResponse parses an HTTP response from a VerificarVidaWithResponse call
+func ParseVerificarVidaResponse(rsp *http.Response) (*VerificarVidaResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetHealthzResponse{
+	response := &VerificarVidaResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -876,15 +1078,15 @@ func ParseGetHealthzResponse(rsp *http.Response) (*GetHealthzResponse, error) {
 	return response, nil
 }
 
-// ParseGetReadyzResponse parses an HTTP response from a GetReadyzWithResponse call
-func ParseGetReadyzResponse(rsp *http.Response) (*GetReadyzResponse, error) {
+// ParseVerificarDisponibilidadResponse parses an HTTP response from a VerificarDisponibilidadWithResponse call
+func ParseVerificarDisponibilidadResponse(rsp *http.Response) (*VerificarDisponibilidadResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetReadyzResponse{
+	response := &VerificarDisponibilidadResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

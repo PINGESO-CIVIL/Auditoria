@@ -57,12 +57,12 @@ export default function App() {
           <button
             className={`nav-item ${vista === 'logs' ? 'nav-item-activo' : ''}`}
             type="button"
-            title="Logs de prueba"
+            title="Eventos de auditoría"
             aria-current={vista === 'logs' ? 'page' : undefined}
             onClick={() => setVista('logs')}
           >
             <IconoMicroservicio />
-            <span className="nav-texto">Logs de prueba</span>
+            <span className="nav-texto">Eventos de auditoría</span>
           </button>
         </nav>
       </aside>

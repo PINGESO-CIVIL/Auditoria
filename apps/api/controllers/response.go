@@ -2,18 +2,65 @@ package controllers
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"auditoria/internal/api"
 	outboundclient "auditoria/internal/client"
 )
 
+// Version se establece al compilar la imagen; dev identifica compilaciones locales.
+var Version = "dev"
+
 var requestLogger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+// ConfigureLogging aplica el mismo logger JSON a las salidas del proceso.
+func ConfigureLogging() {
+	requestLogger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})).With("servicio", "auditoria", "version", Version)
+	slog.SetDefault(requestLogger)
+}
+
+func validRequestID(id string) bool {
+	if len(id) == 0 || len(id) > 128 {
+		return false
+	}
+	for _, c := range id {
+		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':') {
+			return false
+		}
+	}
+	return true
+}
+
+// requestIDFingerprint permite correlacionar solicitudes sin registrar el valor recibido.
+func requestIDFingerprint(id string) string {
+	sum := sha256.Sum256([]byte(id))
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+func safeMethod(method string) string {
+	switch method {
+	case http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions, http.MethodHead:
+		return method
+	default:
+		return "OTRO"
+	}
+}
+func routePattern(r *http.Request) string {
+	pattern := r.Pattern
+	if pattern == "" {
+		return "sin_coincidencia"
+	}
+	if _, path, ok := strings.Cut(pattern, " "); ok {
+		pattern = path
+	}
+	return pattern
+}
 
 const (
 	MaxEventBodyBytes int64 = 1 << 20  // 1 MiB
@@ -79,7 +126,7 @@ func newRequestID() string {
 func RequestIDMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestID := r.Header.Get("X-Request-Id")
-		if requestID == "" {
+		if !validRequestID(requestID) {
 			requestID = newRequestID()
 		}
 		w.Header().Set("X-Request-Id", requestID)
@@ -103,10 +150,9 @@ func RequestIDMiddleware(next http.Handler) http.Handler {
 			status = http.StatusOK
 		}
 		requestLogger.Info("http_request",
-			"servicio", "auditoria",
-			"request_id", requestID,
-			"metodo", r.Method,
-			"ruta", r.URL.Path,
+			"request_id", requestIDFingerprint(requestID),
+			"metodo", safeMethod(r.Method),
+			"ruta", routePattern(r),
 			"estado", status,
 			"duracion_ms", time.Since(started).Milliseconds(),
 		)

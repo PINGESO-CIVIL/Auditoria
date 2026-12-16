@@ -72,14 +72,14 @@ func TestGeneratedClientsAgainstPrism(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	notificacionesResponse, err := notificacionesClient.GetHealthzWithResponse(ctx)
+	notificacionesResponse, err := notificacionesClient.VerificarVidaWithResponse(ctx)
 	assertPrismResponse(t, "notificaciones", notificacionesResponse, err)
 
 	extractorClient, err := extractorocr.NewClientWithResponses(os.Getenv("PRISM_EXTRACTOR_OCR_URL"), extractorocr.WithHTTPClient(httpClient))
 	if err != nil {
 		t.Fatal(err)
 	}
-	extractorResponse, err := extractorClient.GetHealthzWithResponse(ctx)
+	extractorResponse, err := extractorClient.SaludProcesoWithResponse(ctx)
 	assertPrismResponse(t, "extractor-ocr", extractorResponse, err)
 
 	reportesClient, err := reportes.NewClientWithResponses(os.Getenv("PRISM_REPORTES_URL"), reportes.WithHTTPClient(httpClient))

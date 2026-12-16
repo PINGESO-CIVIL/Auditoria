@@ -1,0 +1,14 @@
+{
+  "rejected_batch": {
+    "http_status": 500,
+    "problem_status": 500,
+    "detail": "No fue posible procesar la solicitud en este momento",
+    "persisted_rows": 0
+  },
+  "accepted_batch": {
+    "http_status": 202,
+    "status": "accepted",
+    "accepted_count": 2,
+    "persisted_rows": 2
+  }
+}

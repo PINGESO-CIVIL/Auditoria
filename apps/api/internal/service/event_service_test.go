@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"auditoria/internal/repository"
+	"auditoria/internal/store"
 	"auditoria/models"
 )
 
@@ -264,7 +264,7 @@ func TestListEvents(t *testing.T) {
 		t.Error("esperaba error por cursor inválido")
 	}
 
-	validCursor := repository.EncodeCursor(t0, "550e8400-e29b-41d4-a716-446655440010")
+	validCursor := store.EncodeCursor(t0, "550e8400-e29b-41d4-a716-446655440010")
 	resp, err := svc.ListEvents(context.Background(), models.EventFilter{Cursor: validCursor})
 	if err != nil {
 		t.Fatalf("no esperaba error, obtuve %v", err)
