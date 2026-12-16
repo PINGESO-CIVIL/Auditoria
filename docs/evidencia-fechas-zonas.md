@@ -65,7 +65,7 @@ todas las combinaciones posibles de fechas y filtros.
 ## Repetición con imagen corregida y sin montajes
 
 El 4 de diciembre de 2026 se reconstruyó la imagen de la API con los datos de
-zonas incluidos en la distribución Go 1.26.11 fijada en el Dockerfile. Se
+zonas incluidos en la distribución Go 1.26.11 que estaba fijada en el Dockerfile en esa fecha. Se
 levantaron dos contenedores de API sin montajes y una base PostgreSQL 17.11
 nueva, migrada con Goose. Un ejecutable Go auxiliar copiado temporalmente dentro
 de cada contenedor confirmó la zona efectiva para el 4 de diciembre:
